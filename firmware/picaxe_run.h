@@ -4,6 +4,8 @@
 #define OP_HIGH     0x00U   // 00000
 #define OP_LOW      0x01U   // 00001
 #define OP_TOGGLE   0x04U   // 00100
+#define OP_RANDOM   0x10U   // 10000
+#define RANDOM_TAPS 0x8016U // bits 1, 2, 4 y 15
 #define OP_LET      0x0AU   // 01010
 #define OP_READ     0x0BU   // 01011
 #define OP_WRITE    0x0CU   // 01100
@@ -16,6 +18,7 @@
 #define OP_MATH     0x15U   // 10101
 #define OP_NEXT     0x17U   // 10111
 #define OP_GOTO     0x19U   // 11001
+#define OP_LOOK     0x1AU   // 11010: lookup y lookdown
 #define OP_RETURN   0x1BU   // 11011
 #define GOTO_BASE   22U
 #define STACK_DEPTH 8U
@@ -258,6 +261,46 @@ static void run_sertxd(void)
     }
 }
 
+// lookup: el valor número «key». lookdown: el número del último valor igual a
+// «key» (así responde el 20M2). Si no hay, el destino no cambia.
+static void run_look(void)
+{
+    uint8_t kind = (uint8_t)take(4);    // 0001 lookup, 0010 lookdown
+    uint16_t key = take_operand();
+    uint8_t dest = (uint8_t)take(7);
+    uint16_t result = 0;
+    bool found = false;
+    uint16_t index = 0;
+    do {
+        uint16_t value = take_operand();
+        if (kind == 1U ? index == key : value == key) {
+            found = true;
+            result = kind == 1U ? value : index;
+        }
+        ++index;
+    } while (pc < length && take(1));
+    if (found) {
+        var_write(dest, result);
+    }
+}
+
+// El mismo registro de desplazamiento que el 20M2; con 0 arranca como con 1.
+// En una variable de byte la parte alta cuenta como 0.
+static void run_random(void)
+{
+    uint8_t var = (uint8_t)take(7);
+    uint16_t value = var_read(var);
+    if (!value) {
+        value = 1;
+    }
+    uint16_t taps = value & RANDOM_TAPS;
+    uint8_t parity = (uint8_t)(taps ^ (taps >> 8));
+    parity ^= (uint8_t)(parity >> 4);
+    parity ^= (uint8_t)(parity >> 2);
+    parity ^= (uint8_t)(parity >> 1);
+    var_write(var, (uint16_t)(value << 1) | (parity & 1U));
+}
+
 // Ejecuta una orden y devuelve los milisegundos que hay que esperar.
 // Una orden desconocida detiene el programa.
 static uint16_t run_step(void)
@@ -311,6 +354,12 @@ static uint16_t run_step(void)
         }
         break;
     }
+    case OP_RANDOM:
+        run_random();
+        break;
+    case OP_LOOK:
+        run_look();
+        break;
     case OP_SEROUT:
         run_sertxd();
         break;

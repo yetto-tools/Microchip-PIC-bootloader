@@ -48,7 +48,7 @@ Control|and / or en if|S|if b0 = 1 and b1 = 2 then;end;endif
 Control|for…next|C|for b0 = 1 to 3;next b0
 Control|do…loop, while, until|S|do while b0 < 3;inc b0;loop
 Control|exit|-|do;exit;loop
-Control|select case|-|select case b0;case 1;inc b1;else;dec b1;endselect
+Control|select case|O|select case b0;case 1;inc b1;else;dec b1;endselect
 Control|on…goto|-|main:;on b0 goto main,main
 Control|on…gosub|-|on b0 gosub s,s;end;s:;return
 Control|branch|-|main:;branch b0,(main,main)
@@ -76,9 +76,9 @@ Datos|symbol|O|symbol x = b0;x = 1
 Datos|swap|-|swap b0,b1
 Datos|setbit / clearbit / togglebit|-|setbit b0,1
 Datos|bit0…bit31|-|bit0 = 1
-Datos|random|-|random w0
-Datos|lookup|-|lookup b0,(1,2,3),b1
-Datos|lookdown|-|lookdown b0,(1,2,3),b1
+Datos|random|O|random w0
+Datos|lookup|O|lookup b0,(1,2,3),b1
+Datos|lookdown|O|lookdown b0,(1,2,3),b1
 Datos|bcdtoascii|-|bcdtoascii b0,b1,b2
 Datos|bintoascii|-|bintoascii b0,b1,b2,b3
 Datos|peek / poke|O|poke 50,1;peek 50,b0

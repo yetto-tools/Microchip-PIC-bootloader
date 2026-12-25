@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **99** entradas que el compilador acepta: 7 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 77 pendiente.
+De **99** entradas que el compilador acepta: 11 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 73 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -47,7 +47,7 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | for…next | probada en el chip | `for b0 = 1 to 3 : next b0` |
 | do…loop, while, until | solo en simulador | `do while b0 < 3 : inc b0 : loop` |
 | exit | **pendiente** | `do : exit : loop` |
-| select case | **pendiente** | `select case b0 : case 1 : inc b1 : else : dec b1 : endselect` |
+| select case | comparada con el original | `select case b0 : case 1 : inc b1 : else : dec b1 : endselect` |
 | on…goto | **pendiente** | `main: : on b0 goto main,main` |
 | on…gosub | **pendiente** | `on b0 gosub s,s : end : s: : return` |
 | branch | **pendiente** | `main: : branch b0,(main,main)` |
@@ -74,9 +74,9 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | symbol | comparada con el original | `symbol x = b0 : x = 1` |
 | swap | **pendiente** | `swap b0,b1` |
 | bit0…bit31 | **pendiente** | `bit0 = 1` |
-| random | **pendiente** | `random w0` |
-| lookup | **pendiente** | `lookup b0,(1,2,3),b1` |
-| lookdown | **pendiente** | `lookdown b0,(1,2,3),b1` |
+| random | comparada con el original | `random w0` |
+| lookup | comparada con el original | `lookup b0,(1,2,3),b1` |
+| lookdown | comparada con el original | `lookdown b0,(1,2,3),b1` |
 | bcdtoascii | **pendiente** | `bcdtoascii b0,b1,b2` |
 | bintoascii | **pendiente** | `bintoascii b0,b1,b2,b3` |
 | peek / poke | comparada con el original | `poke 50,1 : peek 50,b0` |

@@ -39,6 +39,10 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `write` | `01100` + dirección (operando) + valor (operando) + `0` |
 | `peek` | como `read`, pero termina en `10` |
 | `poke` | como `write`, pero termina en `10` |
+| `lookup`, `lookdown` | `11010` + `0001` o `0010` + clave (operando) + variable + primer valor (operando) + por cada otro `1` + operando + `0` |
+| `random` | `10000` + variable |
+
+`lookup` toma el valor número «clave», desde 0; `lookdown` devuelve el número del **último** valor igual a la clave. Si no hay, la variable no cambia. `random` desplaza la variable a la izquierda y mete la paridad de sus bits 1, 2, 4 y 15; el 0 cuenta como 1. `select case` se compila como `if` y `goto`.
 
 En `if`, los 5 bits son 2 de unión (`00` último término, `10` `and`, `11` `or`) y 3 de comparación (`001` <, `010` >, `011` <>, `100` =, `101` <=, `110` >=). Salta si se cumple; los bloques `then`/`else`/`endif` se compilan con la condición negada y `goto`, y `do…loop` con `if` y `goto`. Un pin de entrada es una variable de tipo `00` (`pinC.6` = `0001110`).
 

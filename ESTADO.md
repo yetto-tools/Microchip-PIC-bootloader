@@ -35,6 +35,8 @@ Niveles de comprobación usados abajo:
 | `if…then…else` | Chip (LED, `if_then.bas`) |
 | Todas las comparaciones, `and`/`or`, `do…loop` | Simulador |
 | `sertxd` | **Original** |
+| `lookup`, `lookdown`, `select case` | **Original** (`listas_select.bas`) |
+| `random`, en variables de byte y de palabra | **Original** (`random.bas`) |
 | `end` | Simulador |
 | Leer entradas (`pinC.6`, `pinB.n`) | **Sin probar** con una señal real |
 
@@ -53,7 +55,6 @@ Niveles de comprobación usados abajo:
 - [ ] Fallo aislado al borrar: `Verification error ... at byte 170`, una vez; los 4 reintentos pasaron. Sin causa conocida.
 - [ ] Entradas digitales con un pulsador.
 - [ ] Comparar con el original lo que está en «Simulador» o «Chip»: ampliar los `.esperado` usando `sertxd`.
-- [ ] Ejecutar `pruebas/comparar.ps1` de principio a fin (al escribirlo, `COM7` estaba ocupado).
 - [ ] Velocidad: el programa de cálculos tarda 1125 ms por vuelta y el original 1100 ms (medido con `COM7`, no con el analizador).
 
 ### Memoria que falta
@@ -66,14 +67,14 @@ Lista completa, orden por orden, en [`pruebas/ORDENES.md`](pruebas/ORDENES.md): 
 
 | Grupo | Ejemplos | Hardware para probar |
 | --- | --- | --- |
-| Datos y matemáticas | `lookup`, `random`, `swap`, `and`/`or`/`max`/`min` en `let` | ninguno |
-| Control | `select case`, `on…goto`, `branch`, `exit` | ninguno |
+| Datos y matemáticas | `swap`, `and`/`or`/`max`/`min` en `let`, `dig`, `bit0`… | ninguno |
+| Control | `on…goto`, `on…gosub`, `branch`, `exit` | ninguno |
 | Tareas en paralelo (hasta 8) | `start0:`…`start7:`, `suspend`, `resume`, `restart` | LED |
 | Analógico y PWM | `readadc`, `pwmout` (4 canales), `hpwm`, `touch` | potenciómetro, LED |
 | Sonido, servo, sensores | `sound`, `tune`, `servo`, `pulsin`, `count` | según el caso |
 | Comunicaciones | `serin`, `serout`, I2C, `irin`, `kbin` | según el caso |
 
-`select case`, `exit` o `do…loop` los puede traducir el compilador a órdenes que ya funcionan; hay que capturarlos para saberlo. `symbol` y `#define` los resuelve el compilador.
+`exit` o `do…loop` los puede traducir el compilador a órdenes que ya funcionan; hay que capturarlos para saberlo. `symbol` y `#define` los resuelve el compilador.
 
 ### Fuera de alcance por ahora
 

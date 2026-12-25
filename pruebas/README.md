@@ -26,6 +26,8 @@ Sirve igual para el 20M2 original y para el PIC16F1829: así se compara.
 | `sertxd_calculos` | Aritmética de 16 bits, desbordes, orden de evaluación | `12345 7 7 8571 100 251 65531` cada segundo |
 | `eeprom` | `eeprom`, `read`, `write`, `word` | Primera línea con `0` en la dirección 50; después `123` |
 | `ram` | `peek`, `poke`, `bptr`, vuelta en 512, `b0` = dirección 0 | Una línea de 15 valores |
+| `listas_select` | `lookup`, `lookdown`, `select case`, índices fuera de la lista | Dos líneas, iguales al `.esperado` |
+| `random` | Secuencia de `random` en palabra y byte | Cuatro líneas, iguales al `.esperado` |
 | `blink` | `toggle`, `pause`, `goto` | `B.2` y `B.3` alternan cada medio segundo |
 | `gosub` | `gosub`, `return`, `wait` | `B.2` y `B.3` alternan |
 | `for_next` | `for` subiendo y bajando | `B.2` 3 destellos, `B.3` 5 |
