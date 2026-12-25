@@ -34,6 +34,7 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `let` con operaciones, `inc`, `dec` | `10101` + operando + variable + operación (4 bits) + «sigue» (1 bit); si sigue, otro operando y otra operación |
 | `next` | `10111` + paso + variable + sentido (1 sube, 0 baja) + mayor + menor + destino |
 | `if` | `11000` + términos (operando derecho + variable izquierda + 5 bits) + destino |
+| `sertxd` | `10011` + `10001101000011` + por cada valor `1` + operando + `#` (1 = número en texto) + `0` |
 
 En `if`, los 5 bits son 2 de unión (`00` último término, `10` `and`, `11` `or`) y 3 de comparación (`001` <, `010` >, `011` <>, `100` =, `101` <=, `110` >=). Salta si se cumple; los bloques `then`/`else`/`endif` se compilan con la condición negada y `goto`, y `do…loop` con `if` y `goto`. Un pin de entrada es una variable de tipo `00` (`pinC.6` = `0001110`).
 

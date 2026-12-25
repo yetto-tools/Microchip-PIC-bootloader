@@ -195,6 +195,11 @@ static void send(uint8_t byte)
     wait_until(start, edge + BIT);
 }
 
+static void serial_out(uint8_t byte)
+{
+    send(byte);
+}
+
 static uint16_t row[ROW_WORDS];
 static uint16_t first_row[ROW_WORDS];   // se escribe al final: valida el programa
 

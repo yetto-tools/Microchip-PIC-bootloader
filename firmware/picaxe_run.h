@@ -1,5 +1,6 @@
 // Intérprete del formato observado (ver PROTOCOLO.md). Sin dependencias del
-// PIC: firmware/loader20m2.c aporta program_word(), pin_write() y pin_read().
+// PIC: firmware/loader20m2.c aporta program_word(), pin_write(), pin_read() y
+// serial_out().
 #define OP_HIGH     0x00U   // 00000
 #define OP_LOW      0x01U   // 00001
 #define OP_TOGGLE   0x04U   // 00100
@@ -8,6 +9,8 @@
 #define OP_GOSUB    0x0EU   // 01110
 #define OP_PAUSE    0x0FU   // 01111
 #define OP_IF       0x18U   // 11000
+#define OP_SEROUT   0x13U   // 10011
+#define SERTXD      0x2343U // 14 bits fijos de sertxd: pata y velocidad
 #define OP_MATH     0x15U   // 10101
 #define OP_NEXT     0x17U   // 10111
 #define OP_GOTO     0x19U   // 11001
@@ -22,6 +25,7 @@
 static uint16_t program_word(uint16_t index);       // palabras de 14 bits
 static void pin_write(uint8_t pin, uint8_t action); // 0..7 = B, 8..15 = C
 static uint8_t pin_read(uint8_t pin);               // 0 o 1
+static void serial_out(uint8_t byte);
 
 static uint16_t pc;          // posición en bits
 static uint16_t length;      // bits del programa; 0 = nada que ejecutar
@@ -174,6 +178,36 @@ static void run_if(void)
     }
 }
 
+static void send_number(uint16_t value)
+{
+    char digits[5];
+    uint8_t n = 0;
+    do {
+        digits[n++] = (char)('0' + value % 10U);
+        value /= 10U;
+    } while (value);
+    while (n) {
+        serial_out((uint8_t)digits[--n]);
+    }
+}
+
+// Cada valor: 1 + operando + «#». Un 0 cierra la lista.
+static void run_sertxd(void)
+{
+    if (take(14) != SERTXD) {
+        length = 0;     // serout a otra pata: sin implementar
+        return;
+    }
+    while (pc < length && take(1)) {
+        uint16_t value = take_operand();
+        if (take(1)) {
+            send_number(value);
+        } else {
+            serial_out((uint8_t)value);
+        }
+    }
+}
+
 // Ejecuta una orden y devuelve los milisegundos que hay que esperar.
 // Una orden desconocida detiene el programa.
 static uint16_t run_step(void)
@@ -202,6 +236,9 @@ static uint16_t run_step(void)
     }
     case OP_MATH:
         run_math();
+        break;
+    case OP_SEROUT:
+        run_sertxd();
         break;
     case OP_IF:
         run_if();
