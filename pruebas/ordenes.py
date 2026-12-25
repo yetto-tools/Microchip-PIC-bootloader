@@ -64,16 +64,16 @@ Control|suspend / resume|-|start0:;suspend 1;resume 1;goto start0;start1:;goto s
 Control|restart|-|start0:;restart 1;goto start0;start1:;goto start1
 Datos|let + - * /|O|b0 = b1 + 2 * 3 / 4
 Datos|let //|S|b0 = b1 // 2
-Datos|let and / or / xor|-|b0 = b1 and 3
-Datos|let max / min|-|b0 = b1 max 3
-Datos|let ** y */|-|w0 = w1 ** 3
+Datos|let and / or / xor, nand, nor, xnor, andnot, ornot|O|b0 = b1 and 3
+Datos|let max / min|O|b0 = b1 max 3
+Datos|let **|O|w0 = w1 ** 3
 Datos|let & \| ^|-|b0 = b1 & 3
 Datos|let << >>|-|b0 = b1 << 2
 Datos|let / dig ncd dcd rev|-|b0 = w1 dig 1
 Datos|unarias sqr sin inv not|-|b0 = sqr w1
 Datos|inc / dec|S|inc b0
 Datos|symbol|O|symbol x = b0;x = 1
-Datos|swap|-|swap b0,b1
+Datos|swap|O|swap b0,b1
 Datos|setbit / clearbit / togglebit|-|setbit b0,1
 Datos|bit0…bit31|-|bit0 = 1
 Datos|random|O|random w0

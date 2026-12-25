@@ -32,6 +32,7 @@ Sirve igual para el 20M2 original y para el PIC16F1829: así se compara.
 | `listas_select` | `lookup`, `lookdown`, `select case`, índices fuera de la lista | Dos líneas, iguales al `.esperado` |
 | `random` | Secuencia de `random` en palabra y byte | Cuatro líneas, iguales al `.esperado` |
 | `saltos` | `on…goto`, `on…gosub`, `branch`, `exit` | `abcx A.B.. PQ- 123 4 5 nnmnnmnnm` |
+| `operaciones` | `and`, `or`, `xor`, `nand`, `nor`, `xnor`, `andnot`, `ornot`, `**`, `max`, `min`, `swap` | Tres líneas, iguales al `.esperado` |
 | `blink` | `toggle`, `pause`, `goto` | `B.2` y `B.3` alternan cada medio segundo |
 | `gosub` | `gosub`, `return`, `wait` | `B.2` y `B.3` alternan |
 | `for_next` | `for` subiendo y bajando | `B.2` 3 destellos, `B.3` 5 |

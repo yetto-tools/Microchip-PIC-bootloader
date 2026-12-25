@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **99** entradas que el compilador acepta: 15 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 69 pendiente.
+De **99** entradas que el compilador acepta: 19 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 65 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -66,13 +66,13 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | --- | --- | --- |
 | let + - * / | comparada con el original | `b0 = b1 + 2 * 3 / 4` |
 | let // | solo en simulador | `b0 = b1 // 2` |
-| let and / or / xor | **pendiente** | `b0 = b1 and 3` |
-| let max / min | **pendiente** | `b0 = b1 max 3` |
-| let ** y */ | **pendiente** | `w0 = w1 ** 3` |
+| let and / or / xor, nand, nor, xnor, andnot, ornot | comparada con el original | `b0 = b1 and 3` |
+| let max / min | comparada con el original | `b0 = b1 max 3` |
+| let ** | comparada con el original | `w0 = w1 ** 3` |
 | let & \| ^ | **pendiente** | `b0 = b1 & 3` |
 | inc / dec | solo en simulador | `inc b0` |
 | symbol | comparada con el original | `symbol x = b0 : x = 1` |
-| swap | **pendiente** | `swap b0,b1` |
+| swap | comparada con el original | `swap b0,b1` |
 | bit0…bit31 | **pendiente** | `bit0 = 1` |
 | random | comparada con el original | `random w0` |
 | lookup | comparada con el original | `lookup b0,(1,2,3),b1` |

@@ -31,6 +31,8 @@
 #define VAR_AT      0x79U   // @bptr
 #define VAR_AT_INC  0x7BU
 #define VAR_AT_DEC  0x7DU
+#define VAR_TEMP    0x71U   // temporal que usa swap
+#define SWAP_LOCK   36U     // dirección que swap marca al empezar y al acabar
 #define PIN_LOW     0U
 #define PIN_HIGH    1U
 #define PIN_TOGGLE  2U
@@ -49,6 +51,7 @@ static uint16_t stack[STACK_DEPTH];   // direcciones de retorno
 static uint8_t depth;
 static uint8_t ram[RAM_BYTES];
 static uint16_t bptr;
+static uint16_t temp;
 
 static void run_reset(void)
 {
@@ -91,6 +94,9 @@ static void ram_write(uint16_t address, uint8_t value)
 // Código de variable (7 bits): banco (b0..b13 / b14..b27), bit de palabra e índice + 2.
 static uint16_t var_read(uint8_t code)
 {
+    if (code == VAR_TEMP) {
+        return temp;
+    }
     if (code == VAR_BPTR) {
         return bptr % RAM_BYTES;    // de 511 pasa a 0
     }
@@ -113,6 +119,10 @@ static uint16_t var_read(uint8_t code)
 
 static void var_write(uint8_t code, uint16_t value)
 {
+    if (code == VAR_TEMP) {
+        temp = value;
+        return;
+    }
     if (code == VAR_BPTR) {
         bptr = value;
         return;
@@ -168,8 +178,17 @@ static void run_math(void)
         case 0x2: result -= value; break;                       // -
         case 0x3: result += value; break;                       // +
         case 0x4: result *= value; break;                       // *
+        case 0x5: result = (uint16_t)(((uint32_t)result * value) >> 16); break;   // **
         case 0x6: if (value) { result %= value; } break;        // //
         case 0x7: if (value) { result /= value; } break;        // /
+        case 0x8: result &= (uint16_t)~value; break;            // andnot
+        case 0x9: result &= value; break;                       // and
+        case 0xA: result |= (uint16_t)~value; break;            // ornot
+        case 0xB: result |= value; break;                       // or
+        case 0xC: result = (uint16_t)~(result ^ value); break;  // xnor
+        case 0xD: result ^= value; break;                       // xor
+        case 0xE: if (result < value) { result = value; } break;    // min
+        case 0xF: if (result > value) { result = value; } break;    // max
         default: length = 0; return;
         }
         if (!take(1)) {
@@ -363,8 +382,11 @@ static uint16_t run_step(void)
         uint16_t address = take_operand();
         uint8_t value = (uint8_t)take_operand();
         if (take(1)) {
-            (void)take(1);
-            ram_write(address, value);
+            if (!take(1)) {
+                ram_write(address, value);
+            } else if (address != SWAP_LOCK) {
+                length = 0;     // otra escritura especial: sin implementar
+            }
         } else {
             data_write((uint8_t)address, value);
         }

@@ -35,6 +35,7 @@ Niveles de comprobación usados abajo:
 | `if…then…else` | Chip (LED, `if_then.bas`) |
 | Todas las comparaciones, `and`/`or`, `do…loop` | Simulador |
 | `sertxd` | **Original** |
+| `and`, `or`, `xor`, `nand`, `nor`, `xnor`, `andnot`, `ornot`, `**`, `max`, `min`, `swap` | **Original** (`operaciones.bas`) |
 | `on…goto`, `on…gosub`, `branch`, `exit` | **Original** (`saltos.bas`) |
 | `lookup`, `lookdown`, `select case` | **Original** (`listas_select.bas`) |
 | `random`, en variables de byte y de palabra | **Original** (`random.bas`) |
@@ -68,7 +69,7 @@ Lista completa, orden por orden, en [`pruebas/ORDENES.md`](pruebas/ORDENES.md): 
 
 | Grupo | Ejemplos | Hardware para probar |
 | --- | --- | --- |
-| Datos y matemáticas | `swap`, `and`/`or`/`max`/`min` en `let`, `dig`, `bit0`… | ninguno |
+| Datos y matemáticas | `dig`, `bit0`… | ninguno |
 | Tareas en paralelo (hasta 8) | `start0:`…`start7:`, `suspend`, `resume`, `restart` | LED |
 | Analógico y PWM | `readadc`, `pwmout` (4 canales), `hpwm`, `touch` | potenciómetro, LED |
 | Sonido, servo, sensores | `sound`, `tune`, `servo`, `pulsin`, `count` | según el caso |

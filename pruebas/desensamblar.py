@@ -36,6 +36,16 @@ def desensamblar(palabras, bits):
         elif op == 0x0D:
             s = "end"
             t(min(1, bits - p))
+        elif op in (0x0B, 0x0C):
+            direccion = operando()
+            valor = operando() if op == 0x0C else f"-> v{t(7):#04x}"
+            marca = str(t(1))
+            if marca == "1":
+                marca += str(t(1))
+            s = f"{'read' if op == 0x0B else 'write'} {direccion} {valor} marca {marca}"
+        elif op == 0x0A:
+            origen = operando()
+            s = f"let v{t(7):#04x} = {origen}"
         elif op == 0x1A and flujo[p:p + 4] == "0000":
             t(4)
             clave, destinos = operando(), [t(14) - 22]

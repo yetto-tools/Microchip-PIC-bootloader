@@ -43,6 +43,10 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `lookup`, `lookdown` | `11010` + `0001` o `0010` + clave (operando) + variable + primer valor (operando) + por cada otro `1` + operando + `0` |
 | `random` | `10000` + variable |
 
+Otras operaciones de `let` (código de 4 bits): `0101` `**`, `1000` `andnot`, `1001` `and`, `1010` `ornot`, `1011` `or`, `1100` `xnor`, `1101` `xor`, `1110` `min`, `1111` `max`. `nand` y `nor` se compilan como `and` u `or` seguido de `xor 65535`. El compilador del 20M2 rechaza `*/`.
+
+`swap` no tiene orden propia: marca la dirección 36 con una escritura de marca `11`, pasa los valores por la variable temporal `0x71` y vuelve a marcar 36. El cargador ignora la marca y no toca esa RAM.
+
 `lookup` toma el valor número «clave», desde 0; `lookdown` devuelve el número del **último** valor igual a la clave. Si no hay, la variable no cambia. `random` desplaza la variable a la izquierda y mete la paridad de sus bits 1, 2, 4 y 15; el 0 cuenta como 1. `select case` se compila como `if` y `goto`.
 
 En `if`, los 5 bits son 2 de unión (`00` último término, `10` `and`, `11` `or`) y 3 de comparación (`001` <, `010` >, `011` <>, `100` =, `101` <=, `110` >=). Salta si se cumple; los bloques `then`/`else`/`endif` se compilan con la condición negada y `goto`, y `do…loop` con `if` y `goto`. Un pin de entrada es una variable de tipo `00` (`pinC.6` = `0001110`).
