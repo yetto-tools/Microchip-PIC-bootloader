@@ -1,12 +1,19 @@
 // Intérprete del formato observado (ver PROTOCOLO.md). Sin dependencias del
 // PIC: firmware/loader20m2.c aporta program_word() y pin_write().
-#define OP_HIGH     0x01U   // 000001
-#define OP_LOW      0x03U   // 000011
-#define OP_TOGGLE   0x09U   // 001001
-#define OP_END      0x1BU   // 011011
-#define OP_PAUSE    0x1FU   // 011111
-#define OP_GOTO5    0x19U   // 11001 (5 bits)
+#define OP_HIGH     0x00U   // 00000
+#define OP_LOW      0x01U   // 00001
+#define OP_TOGGLE   0x04U   // 00100
+#define OP_LET      0x0AU   // 01010
+#define OP_END      0x0DU   // 01101
+#define OP_GOSUB    0x0EU   // 01110
+#define OP_PAUSE    0x0FU   // 01111
+#define OP_MATH     0x15U   // 10101
+#define OP_NEXT     0x17U   // 10111
+#define OP_GOTO     0x19U   // 11001
+#define OP_RETURN   0x1BU   // 11011
 #define GOTO_BASE   22U
+#define STACK_DEPTH 8U
+#define VAR_BYTES   28U     // b0..b27
 #define PIN_LOW     0U
 #define PIN_HIGH    1U
 #define PIN_TOGGLE  2U
@@ -17,8 +24,16 @@ static void pin_write(uint8_t pin, uint8_t action); // 0..7 = B, 8..15 = C
 static uint16_t pc;          // posición en bits
 static uint16_t length;      // bits del programa; 0 = nada que ejecutar
 
+static uint16_t stack[STACK_DEPTH];   // direcciones de retorno
+static uint8_t depth;
+static uint8_t vars[VAR_BYTES];
+
 static void run_reset(void)
 {
+    depth = 0;
+    for (uint8_t i = 0; i < VAR_BYTES; ++i) {
+        vars[i] = 0;
+    }
     uint16_t total = program_word(0);  // bits + 24
     length = (total > 24U && total <= 24U + (STORE_WORDS - 1U) * 14U) ? total - 24U : 0U;
     pc = 0;
@@ -35,13 +50,88 @@ static uint16_t take(uint8_t count)
     return value;
 }
 
-static uint16_t take_number(void)
+// Código de variable (7 bits): banco (b0..b13 / b14..b27), bit de palabra e índice + 2.
+static uint16_t var_read(uint8_t code)
 {
+    uint8_t at = (uint8_t)((code & 0x0FU) - 2U + (code >> 6) * 14U);
+    if (code & 0x10U) {
+        return at < VAR_BYTES - 1U ? (uint16_t)(vars[at] | ((uint16_t)vars[at + 1U] << 8)) : 0U;
+    }
+    return at < VAR_BYTES ? vars[at] : 0U;
+}
+
+static void var_write(uint8_t code, uint16_t value)
+{
+    uint8_t at = (uint8_t)((code & 0x0FU) - 2U + (code >> 6) * 14U);
+    if (at >= VAR_BYTES) {
+        return;
+    }
+    vars[at] = (uint8_t)value;
+    if ((code & 0x10U) && at < VAR_BYTES - 1U) {
+        vars[at + 1U] = (uint8_t)(value >> 8);
+    }
+}
+
+// Operando: 1 + constante, o 0 + variable.
+static uint16_t take_operand(void)
+{
+    if (!take(1)) {
+        return var_read((uint8_t)take(7));
+    }
     switch (take(2)) {
     case 0: return take(1);
     case 1: return take(4);
     case 2: return take(8);
     default: return take(16);
+    }
+}
+
+static void jump(uint16_t target)
+{
+    target -= GOTO_BASE;
+    pc = target < length ? target : length;
+}
+
+// let con operaciones, de izquierda a derecha y en 16 bits.
+static void run_math(void)
+{
+    uint16_t value = take_operand();
+    uint8_t dest = (uint8_t)take(7);
+    uint16_t result = var_read(dest);
+    for (;;) {
+        uint8_t op = (uint8_t)take(4);
+        switch (op) {
+        case 0x1: result = value; break;                        // =
+        case 0x2: result -= value; break;                       // -
+        case 0x3: result += value; break;                       // +
+        case 0x4: result *= value; break;                       // *
+        case 0x6: if (value) { result %= value; } break;        // //
+        case 0x7: if (value) { result /= value; } break;        // /
+        default: length = 0; return;
+        }
+        if (!take(1)) {
+            break;
+        }
+        value = take_operand();
+    }
+    var_write(dest, result);
+}
+
+static void run_next(void)
+{
+    uint16_t step = take_operand();
+    uint8_t var = (uint8_t)take(7);
+    uint8_t up = (uint8_t)take(1);
+    uint16_t high = take_operand();    // el mayor de inicio y fin,
+    uint16_t low = take_operand();     // sea cual sea el sentido
+    uint16_t target = take(14);
+
+    uint16_t old = var_read(var);
+    uint16_t value = up ? old + step : old - step;
+    bool wrapped = up ? (value < old || (!(var & 0x10U) && value > 255U)) : value > old;
+    var_write(var, value);
+    if (!wrapped && value >= low && value <= high) {
+        jump(target);
     }
 }
 
@@ -53,26 +143,52 @@ static uint16_t run_step(void)
         return 0;
     }
     uint8_t op = (uint8_t)take(5);
-    if (op == OP_GOTO5) {
-        uint16_t target = take(14) - GOTO_BASE;
-        pc = target < length ? target : length;
-        return 0;
-    }
-    op = (uint8_t)(op << 1) | (uint8_t)take(1);
     switch (op) {
     case OP_HIGH:
-        pin_write((uint8_t)take_number(), PIN_HIGH);
+        pin_write((uint8_t)take_operand(), PIN_HIGH);
         break;
     case OP_LOW:
-        pin_write((uint8_t)take_number(), PIN_LOW);
+        pin_write((uint8_t)take_operand(), PIN_LOW);
         break;
     case OP_TOGGLE:
-        pin_write((uint8_t)take_number(), PIN_TOGGLE);
+        pin_write((uint8_t)take_operand(), PIN_TOGGLE);
         (void)take(3);
         break;
     case OP_PAUSE:
-        return take_number();
-    default:
+        return take_operand();
+    case OP_LET: {
+        uint16_t value = take_operand();
+        var_write((uint8_t)take(7), value);
+        break;
+    }
+    case OP_MATH:
+        run_math();
+        break;
+    case OP_NEXT:
+        run_next();
+        break;
+    case OP_GOTO:
+        jump(take(14));
+        break;
+    case OP_GOSUB: {
+        (void)take(8);  // número de la llamada; aquí basta la pila
+        uint16_t target = take(14);
+        if (depth == STACK_DEPTH) {
+            length = 0;
+            break;
+        }
+        stack[depth++] = pc;
+        jump(target);
+        break;
+    }
+    case OP_RETURN:
+        if (depth) {
+            pc = stack[--depth];
+        } else {
+            length = 0;  // return sin gosub
+        }
+        break;
+    default:             // incluye OP_END
         length = 0;
         break;
     }
