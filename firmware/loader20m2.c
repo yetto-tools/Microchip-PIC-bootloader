@@ -1,5 +1,5 @@
 // Cargador e intérprete 20M2 para PIC16F1829 (ver PROTOCOLO.md). Guarda la
-// descarga en Flash y ejecuta high, low, toggle, pause, goto y el fin.
+// descarga en Flash y la ejecuta con picaxe_run.h.
 #include <stdbool.h>
 #include <stdint.h>
 #include <xc.h>
@@ -101,6 +101,13 @@ static void pin_write(uint8_t pin, uint8_t action)
         *lat &= (uint8_t)~mask;
     }
     *tris &= (uint8_t)~mask;
+}
+
+static uint8_t pin_read(uint8_t pin)
+{
+    uint8_t where = pin == 14U ? 0x03 : pin_map[pin & 15U];  // C.6 = RA3
+    uint8_t port = (where >> 4) == 1U ? PORTB : (where >> 4) == 2U ? PORTC : PORTA;
+    return (port >> (where & 0x0F)) & 1U;
 }
 
 #include "picaxe_run.h"

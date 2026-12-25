@@ -1,5 +1,5 @@
 // Intérprete del formato observado (ver PROTOCOLO.md). Sin dependencias del
-// PIC: firmware/loader20m2.c aporta program_word() y pin_write().
+// PIC: firmware/loader20m2.c aporta program_word(), pin_write() y pin_read().
 #define OP_HIGH     0x00U   // 00000
 #define OP_LOW      0x01U   // 00001
 #define OP_TOGGLE   0x04U   // 00100
@@ -7,6 +7,7 @@
 #define OP_END      0x0DU   // 01101
 #define OP_GOSUB    0x0EU   // 01110
 #define OP_PAUSE    0x0FU   // 01111
+#define OP_IF       0x18U   // 11000
 #define OP_MATH     0x15U   // 10101
 #define OP_NEXT     0x17U   // 10111
 #define OP_GOTO     0x19U   // 11001
@@ -20,6 +21,7 @@
 
 static uint16_t program_word(uint16_t index);       // palabras de 14 bits
 static void pin_write(uint8_t pin, uint8_t action); // 0..7 = B, 8..15 = C
+static uint8_t pin_read(uint8_t pin);               // 0 o 1
 
 static uint16_t pc;          // posición en bits
 static uint16_t length;      // bits del programa; 0 = nada que ejecutar
@@ -53,6 +55,9 @@ static uint16_t take(uint8_t count)
 // Código de variable (7 bits): banco (b0..b13 / b14..b27), bit de palabra e índice + 2.
 static uint16_t var_read(uint8_t code)
 {
+    if (!(code & 0x30U)) {   // pinB.n, pinC.n
+        return pin_read(code & 0x0FU);
+    }
     uint8_t at = (uint8_t)((code & 0x0FU) - 2U + (code >> 6) * 14U);
     if (code & 0x10U) {
         return at < VAR_BYTES - 1U ? (uint16_t)(vars[at] | ((uint16_t)vars[at + 1U] << 8)) : 0U;
@@ -63,7 +68,7 @@ static uint16_t var_read(uint8_t code)
 static void var_write(uint8_t code, uint16_t value)
 {
     uint8_t at = (uint8_t)((code & 0x0FU) - 2U + (code >> 6) * 14U);
-    if (at >= VAR_BYTES) {
+    if (!(code & 0x20U) || at >= VAR_BYTES) {
         return;
     }
     vars[at] = (uint8_t)value;
@@ -135,6 +140,40 @@ static void run_next(void)
     }
 }
 
+// Comparaciones encadenadas con and/or, de izquierda a derecha; si se cumple, salta.
+static void run_if(void)
+{
+    bool result = false;
+    uint8_t join = 0;
+    do {
+        uint16_t value = take_operand();
+        uint16_t left = var_read((uint8_t)take(7));
+        uint8_t code = (uint8_t)take(5);   // 2 bits de unión + 3 de comparación
+        bool test;
+        switch (code & 7U) {
+        case 1: test = left < value; break;
+        case 2: test = left > value; break;
+        case 3: test = left != value; break;
+        case 4: test = left == value; break;
+        case 5: test = left <= value; break;
+        case 6: test = left >= value; break;
+        default: length = 0; return;
+        }
+        if (join == 2U) {
+            result = result && test;
+        } else if (join == 3U) {
+            result = result || test;
+        } else {
+            result = test;
+        }
+        join = code >> 3;
+    } while (join >= 2U);
+    uint16_t target = take(14);
+    if (result) {
+        jump(target);
+    }
+}
+
 // Ejecuta una orden y devuelve los milisegundos que hay que esperar.
 // Una orden desconocida detiene el programa.
 static uint16_t run_step(void)
@@ -163,6 +202,9 @@ static uint16_t run_step(void)
     }
     case OP_MATH:
         run_math();
+        break;
+    case OP_IF:
+        run_if();
         break;
     case OP_NEXT:
         run_next();

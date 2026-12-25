@@ -30,16 +30,18 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `gosub` | `01110` + número de llamada (8 bits) + destino (14 bits, como `goto`) |
 | `return` | `11011` |
 | `end`, y final del programa | `011011` + `11` |
-
 | `let v = x` | `01010` + operando + variable |
 | `let` con operaciones, `inc`, `dec` | `10101` + operando + variable + operación (4 bits) + «sigue» (1 bit); si sigue, otro operando y otra operación |
 | `next` | `10111` + paso + variable + sentido (1 sube, 0 baja) + mayor + menor + destino |
+| `if` | `11000` + términos (operando derecho + variable izquierda + 5 bits) + destino |
+
+En `if`, los 5 bits son 2 de unión (`00` último término, `10` `and`, `11` `or`) y 3 de comparación (`001` <, `010` >, `011` <>, `100` =, `101` <=, `110` >=). Salta si se cumple; los bloques `then`/`else`/`endif` se compilan con la condición negada y `goto`, y `do…loop` con `if` y `goto`. Un pin de entrada es una variable de tipo `00` (`pinC.6` = `0001110`).
 
 Un **operando** es `1` + constante o `0` + variable. Una **variable** son 7 bits: 1 de banco (`b14` a `b27`), 2 de tipo (`10` byte, `11` palabra) y 4 con el índice dentro del banco más 2. Operaciones: `0001` =, `0010` -, `0011` +, `0100` *, `0110` //, `0111` /. `for` es un `let` del inicio; `next` cierra el ciclo.
 
 `wait n` se compila como `pause` n×1000. Tras el final del programa hay una tabla de retornos que el cargador no usa: guarda su propia pila de 8 niveles.
 
-Número: `00`+1 bit, `01`+4 bits, `10`+8 bits o `11`+16 bits. Pines: `B.0`–`B.7` son 0–7 y `C.0`–`C.7` son 8–15. No se han estudiado las demás órdenes, las variables, los datos ni los programas de más de 768 bytes.
+Número: `00`+1 bit, `01`+4 bits, `10`+8 bits o `11`+16 bits. Pines: `B.0`–`B.7` son 0–7 y `C.0`–`C.7` son 8–15. No se han estudiado las demás órdenes ni los datos EEPROM.
 
 ## Reparto de los bytes
 
