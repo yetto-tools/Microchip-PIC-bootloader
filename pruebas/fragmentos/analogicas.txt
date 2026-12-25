@@ -1,0 +1,12 @@
+a_adc1|readadc B.4,b0
+a_adc2|readadc C.7,b2
+a_adc10|readadc10 B.4,w0
+a_adcv|readadc b1,b2
+a_pwm1|pwmout B.1,99,200
+a_pwm2|pwmout C.2,255,1023
+a_pwmv|pwmout C.3,b0,w1
+a_pwmoff|pwmout C.5,off
+a_pwm4|pwmout pwmdiv4,B.1,99,200
+a_pwm64|pwmout pwmdiv64,B.1,99,200
+a_duty|pwmduty B.1,100
+a_dutyv|pwmduty C.2,w1

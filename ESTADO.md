@@ -35,6 +35,8 @@ Niveles de comprobación usados abajo:
 | `if…then…else` | Chip (LED, `if_then.bas`) |
 | Todas las comparaciones, `and`/`or`, `do…loop` | Simulador |
 | `sertxd` | **Original** |
+| `readadc`, `readadc10`: recorrido de 3 a 1023 con potenciómetro en `B.6` | **Chip** (`analogicas.bas`); las demás patas, sin probar |
+| `pwmout`, `pwmduty`: brillo de un LED en `B.1` | **Chip**, a simple vista; frecuencia y ciclo sin medir |
 | `table` (512 bytes), `readtable`, `tablecopy`; la tabla se conserva si el programa no la cambia | **Original** (`table*.bas`) |
 | `and`, `or`, `xor`, `nand`, `nor`, `xnor`, `andnot`, `ornot`, `**`, `max`, `min`, `swap` | **Original** (`operaciones.bas`) |
 | `on…goto`, `on…gosub`, `branch`, `exit` | **Original** (`saltos.bas`) |
@@ -72,7 +74,7 @@ Lista completa, orden por orden, en [`pruebas/ORDENES.md`](pruebas/ORDENES.md): 
 | --- | --- | --- |
 | Datos y matemáticas | `dig`, `bit0`… | ninguno |
 | Tareas en paralelo (hasta 8) | `start0:`…`start7:`, `suspend`, `resume`, `restart` | LED |
-| Analógico y PWM | `readadc`, `pwmout` (4 canales), `hpwm`, `touch` | potenciómetro, LED |
+| Analógico y PWM | `hpwm`, `touch`, `calibadc`, `dacsetup` | potenciómetro, LED |
 | Sonido, servo, sensores | `sound`, `tune`, `servo`, `pulsin`, `count` | según el caso |
 | Comunicaciones | `serin`, `serout`, I2C, `irin`, `kbin` | según el caso |
 
@@ -88,4 +90,6 @@ Algunas órdenes pendientes las puede traducir el compilador a otras que ya func
 1. Las comprobaciones pendientes que no necesitan hardware nuevo.
 2. Un programa real del usuario, para ver qué órdenes le faltan.
 3. Capturar las órdenes de datos y control que no piden hardware.
-4. `readadc` y `pwmout`.
+4. Medir el PWM con el analizador y compararlo con el original.
+
+`pwmout pwmdiv64` apaga la pata: a 16 MHz pediría un prescaler ×256 que el PIC16F1829 no tiene. No está comprobado si en el 20M2 cada pata `pwmout` puede llevar un periodo distinto; aquí `C.3` y `C.5` lo comparten.

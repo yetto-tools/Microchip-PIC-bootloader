@@ -36,6 +36,8 @@ Sirve igual para el 20M2 original y para el PIC16F1829: así se compara.
 | `table` | `table`, `readtable`, `tablecopy` | Dos líneas, iguales al `.esperado` |
 | `table_conserva`, `table_parcial` | Que la tabla se conserve. Ejecutar **después** de `table` | Una línea, igual al `.esperado` |
 | `entradas` | Lectura de `pinC.6` | Con un pulsador a 0 V ([montaje](diagramas/entradas-pulsador.svg)): `B.2` pulsado, `B.3` suelto y `pulsado n` por serie |
+| `analogicas` | `readadc`, `readadc10`, `pwmout`, `pwmduty` | Con el [montaje](diagramas/analogicas.svg): el LED sigue al potenciómetro y salen lecturas cada 0,5 s |
+| `analogicas_fluido` | Lo mismo sin pausa | El brillo cambia de forma continua |
 | `blink` | `toggle`, `pause`, `goto` | `B.2` y `B.3` alternan cada medio segundo |
 | `gosub` | `gosub`, `return`, `wait` | `B.2` y `B.3` alternan |
 | `for_next` | `for` subiendo y bajando | `B.2` 3 destellos, `B.3` 5 |

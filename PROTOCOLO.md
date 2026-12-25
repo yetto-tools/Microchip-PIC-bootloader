@@ -42,6 +42,9 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `poke` | como `write`, pero termina en `10` |
 | `lookup`, `lookdown` | `11010` + `0001` o `0010` + clave (operando) + variable + primer valor (operando) + por cada otro `1` + operando + `0` |
 | `random` | `10000` + variable |
+| `readadc`, `readadc10` | `00111` + pata (operando) + `0` (8 bits) o `1` (10 bits) + variable |
+| `pwmout` | `10110` + pata + periodo + ciclo (operandos) + `0` + valor de `T2CON` (operando: 4, 5, 7 = ×1, ×4, ×64; 0 apaga) |
+| `pwmduty` | secuencia `11111` que escribe registros del 20M2; ver debajo |
 | `readtable` | `11010` + `1110` + dirección (operando) + `1` + variable |
 | `tablecopy` | `11111` + `11001110101` + inicio (operando) + cantidad (operando) |
 
@@ -70,6 +73,10 @@ Medido en el 20M2 original con programas de 5, 753, 1410 y 2028 bytes; los cuatr
 3. 256 bytes de datos EEPROM.
 
 La imagen es un `00` seguido de las palabras de 16 bits, así que las palabras cruzan de un bloque al siguiente. El eco induce a veces un `FF` espurio en la línea del PC, unos 2,7 ms después de un byte; hay que descartarlo al decodificar capturas.
+
+### `pwmduty`
+
+El compilador lo convierte en una secuencia fija de accesos a registros, entre dos marcas en la dirección 36. Solo cambian 11 bits tras el primer `11111`, que identifican la pata (`0x6D3` = `B.1`, `0x6DA` = `C.2`, `0x6BA` = `C.3`, `0x6B3` = `C.5`), y el ciclo, que aparece dos veces como operando. El cargador reconoce la secuencia; no emula los registros.
 
 ### Datos `table`
 

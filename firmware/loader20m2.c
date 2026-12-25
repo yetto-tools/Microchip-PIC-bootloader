@@ -11,6 +11,7 @@
 #define RX          PORTAbits.RA5   // pin 2, invertido: reposo en 0
 #define TX          LATAbits.LATA0  // pin 19, invertido
 #define BIT         833U            // ticks de Timer1 (4 MHz) a 4800 baudios
+#define MS          4000U           // ticks de Timer1 en 1 ms
 // Páginas de 512 bytes; cada par de bytes es una palabra de 14 bits, una de
 // Flash. Las páginas 0 a 4 son el programa (2048 bytes para el usuario); la 5 y
 // la 6, los 512 bytes de table, un byte por palabra. El editor solo envía hasta
@@ -145,11 +146,98 @@ static uint8_t pin_read(uint8_t pin)
     return (port >> (where & 0x0F)) & 1U;
 }
 
+// Canal ADC de cada B.n y C.n; 0xFF si la pata no tiene.
+static const uint8_t adc_map[16] = {
+    1, 2, 4, 5, 6, 10, 11, 0xFF,
+    0xFF, 9, 8, 7, 0xFF, 0xFF, 0xFF, 3
+};
+
+static uint16_t adc_read(uint8_t pin)
+{
+    if (pin > 15U || adc_map[pin] == 0xFF) {
+        return 0;
+    }
+    uint8_t mask = (uint8_t)(1U << (pin_map[pin] & 0x0F));
+    volatile unsigned char *ansel = &ANSELA;
+    volatile unsigned char *tris = &TRISA;
+    if ((pin_map[pin] >> 4) == 1U) {
+        ansel = &ANSELB;
+        tris = &TRISB;
+    } else if ((pin_map[pin] >> 4) == 2U) {
+        ansel = &ANSELC;
+        tris = &TRISC;
+    }
+    *tris |= mask;
+    *ansel |= mask;
+    ADCON1 = 0xA0;                      // justificado a la derecha, Fosc/32, VDD
+    ADCON0 = (uint8_t)((adc_map[pin] << 2) | 1U);
+    __delay_us(20);                     // carga del condensador de muestreo
+    ADCON0bits.GO = 1;
+    while (ADCON0bits.GO) {
+    }
+    uint16_t value = ((uint16_t)ADRESH << 8) | ADRESL;
+    ADCON0 = 0;
+    *ansel &= (uint8_t)~mask;           // vuelve a ser digital
+    return value;
+}
+
+// pwmout: B.1 = CCP3 con Timer2, C.2 = CCP4 con Timer4, C.3 = CCP2 y C.5 =
+// CCP1 con Timer6. A 16 MHz el prescaler ×4 da los tiempos del 20M2 a 4 MHz.
+static void pwm_duty(uint8_t pin, uint16_t duty)
+{
+    uint8_t high = (uint8_t)(duty >> 2);
+    uint8_t mode = (uint8_t)(0x0CU | ((duty & 3U) << 4));
+    switch (pin) {
+    case 1:  CCPR3L = high; CCP3CON = mode; break;
+    case 10: CCPR4L = high; CCP4CON = mode; break;
+    case 11: CCPR2L = high; CCP2CON = mode; break;
+    case 13: CCPR1L = high; CCP1CON = mode; break;
+    default: break;
+    }
+}
+
+// timer es el T2CON que usa el 20M2: 0 apaga; 4, 5 y 6 son prescaler 1, 4 y 16.
+// pwmdiv64 (7) pediría ×256, que este PIC no tiene: la pata queda apagada.
+static void pwm_start(uint8_t pin, uint8_t period, uint16_t duty, uint8_t timer)
+{
+    static const uint8_t scale[3] = { 0x05, 0x06, 0x07 };   // ×4, ×16, ×64
+    if (timer < 4U || timer > 6U) {
+        switch (pin) {
+        case 1:  CCP3CON = 0; break;
+        case 10: CCP4CON = 0; break;
+        case 11: CCP2CON = 0; break;
+        case 13: CCP1CON = 0; break;
+        default: return;
+        }
+        pin_write(pin, 0);
+        return;
+    }
+    uint8_t control = scale[timer - 4U];
+    switch (pin) {
+    case 1:  PR2 = period; TMR2 = 0; T2CON = control; break;
+    case 10: PR4 = period; TMR4 = 0; T4CON = control; break;
+    case 11:
+    case 13: PR6 = period; TMR6 = 0; T6CON = control; break;
+    default: return;
+    }
+    pwm_duty(pin, duty);
+    pin_write(pin, 0);                  // la pata como salida; manda el CCP
+}
+
+static void pwm_stop(void)
+{
+    CCP1CON = 0;
+    CCP2CON = 0;
+    CCP3CON = 0;
+    CCP4CON = 0;
+}
+
 #include "picaxe_run.h"
 
 // Parada segura: todos los pines de usuario vuelven a ser entradas.
 static void pins_safe(void)
 {
+    pwm_stop();
     TRISA |= 0x16;  // RA1, RA2, RA4; RA0 sigue como salida serie
     TRISB = 0xFF;
     TRISC = 0xFF;
@@ -176,11 +264,10 @@ static void wait_until(uint16_t start, uint16_t offset)
 
 static bool wait_rx(uint8_t level, uint16_t timeout_ms)
 {
-    TMR2 = 0;
-    PIR1bits.TMR2IF = 0;
+    uint16_t tick = now();
     while (RX != level) {
-        if (PIR1bits.TMR2IF) {  // cada 1 ms
-            PIR1bits.TMR2IF = 0;
+        if ((uint16_t)(now() - tick) >= MS) {
+            tick += MS;
             if (--timeout_ms == 0) {
                 return false;
             }
@@ -334,15 +421,15 @@ void main(void)
     TX = 0;
     TRISAbits.TRISA0 = 0;
     T1CON = 0x01;  // Timer1, Fosc/4
-    PR2 = 249;
-    T2CON = 0x06;  // Fosc/4, 1:16: bandera cada 1 ms
+    CCPTMRS = 0x4A;  // CCP1 y CCP2 con Timer6, CCP3 con Timer2, CCP4 con Timer4
 
     run_reset();
     uint16_t pause_ms = 0;
     uint8_t high_ms = 0;
+    uint16_t tick = now();
     for (;;) {
-        if (PIR1bits.TMR2IF) {  // cada 1 ms
-            PIR1bits.TMR2IF = 0;
+        if ((uint16_t)(now() - tick) >= MS) {
+            tick += MS;
             if (pause_ms) {
                 --pause_ms;
             }
@@ -355,6 +442,7 @@ void main(void)
                 run_reset();
                 pause_ms = 0;
                 high_ms = 0;
+                tick = now();
             }
         }
         if (!pause_ms) {

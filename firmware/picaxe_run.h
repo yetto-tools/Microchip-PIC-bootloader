@@ -1,6 +1,7 @@
 // Intérprete del formato observado (ver PROTOCOLO.md). Sin dependencias del
 // PIC: firmware/loader20m2.c aporta program_word(), pin_write(), pin_read(),
-// serial_out(), data_read() y data_write().
+// serial_out(), data_read(), data_write(), adc_read(), pwm_start(),
+// pwm_duty() y pwm_stop().
 #define OP_HIGH     0x00U   // 00000
 #define OP_LOW      0x01U   // 00001
 #define OP_TOGGLE   0x04U   // 00100
@@ -10,6 +11,8 @@
 #define OP_READ     0x0BU   // 01011
 #define OP_WRITE    0x0CU   // 01100
 #define OP_END      0x0DU   // 01101
+#define OP_READADC  0x07U   // 00111: readadc y readadc10
+#define OP_PWMOUT   0x16U   // 10110
 #define OP_GOSUB    0x0EU   // 01110
 #define OP_PAUSE    0x0FU   // 01111
 #define OP_IF       0x18U   // 11000
@@ -46,6 +49,10 @@ static uint8_t pin_read(uint8_t pin);               // 0 o 1
 static void serial_out(uint8_t byte);
 static uint8_t data_read(uint8_t address);
 static void data_write(uint8_t address, uint8_t value);
+static uint16_t adc_read(uint8_t pin);              // 0..1023
+static void pwm_start(uint8_t pin, uint8_t period, uint16_t duty, uint8_t timer);
+static void pwm_duty(uint8_t pin, uint16_t duty);
+static void pwm_stop(void);
 
 static uint16_t pc;          // posición en bits
 static uint16_t length;      // bits del programa; 0 = nada que ejecutar
@@ -290,10 +297,34 @@ static uint8_t table_read(uint16_t address)
     return (uint8_t)program_word((uint16_t)(STORE_WORDS - 1U + address % TABLE_BYTES));
 }
 
-static void run_tablecopy(void)
+// El compilador convierte pwmduty en escrituras a registros del 20M2. La
+// secuencia es fija salvo la pata (estos 11 bits) y el ciclo, que va dos veces;
+// se reconoce y se saltan los bits de en medio y del final.
+static void run_pwmduty(uint16_t pin_bits)
 {
-    if (take(11) != TABLECOPY_TAIL) {
-        length = 0;
+    uint8_t pin;
+    switch (pin_bits) {
+    case 0x6D3U: pin = 1; break;        // B.1
+    case 0x6DAU: pin = 10; break;       // C.2
+    case 0x6BAU: pin = 11; break;       // C.3
+    case 0x6B3U: pin = 13; break;       // C.5
+    default:
+        length = 0;                     // otra orden 11111: sin implementar
+        return;
+    }
+    pc += 37U;
+    uint16_t duty = take_operand();
+    pc += 70U;
+    (void)take_operand();
+    pc += 74U;
+    pwm_duty(pin, duty);
+}
+
+static void run_extended(void)
+{
+    uint16_t tail = take(11);
+    if (tail != TABLECOPY_TAIL) {
+        run_pwmduty(tail);
         return;
     }
     uint16_t at = take_operand();
@@ -423,8 +454,23 @@ static uint16_t run_step(void)
         run_random();
         break;
     case OP_TABLECOPY:
-        run_tablecopy();
+        run_extended();
         break;
+    case OP_READADC: {
+        uint8_t pin = (uint8_t)take_operand();
+        bool wide = take(1) != 0U;
+        uint16_t value = adc_read(pin);
+        var_write((uint8_t)take(7), wide ? value : value >> 2);
+        break;
+    }
+    case OP_PWMOUT: {
+        uint8_t pin = (uint8_t)take_operand();
+        uint8_t period = (uint8_t)take_operand();
+        uint16_t duty = take_operand();
+        (void)take(1);                  // 0: sigue el valor del temporizador
+        pwm_start(pin, period, duty, (uint8_t)take_operand());
+        break;
+    }
     case OP_LOOK:
         run_look();
         break;
@@ -463,6 +509,7 @@ static uint16_t run_step(void)
         }
         break;
     default:             // incluye OP_END
+        pwm_stop();
         length = 0;
         break;
     }

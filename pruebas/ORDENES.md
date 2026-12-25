@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **99** entradas que el compilador acepta: 23 comparada con el original, 9 probada en el chip, 5 solo en simulador, 0 parcial, 62 pendiente.
+De **99** entradas que el compilador acepta: 23 comparada con el original, 12 probada en el chip, 5 solo en simulador, 0 parcial, 59 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -110,14 +110,14 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 
 | Orden | Estado | Ejemplo compilado |
 | --- | --- | --- |
-| readadc | **pendiente** | `readadc C.1,b0` |
-| readadc10 | **pendiente** | `readadc10 C.1,w0` |
+| readadc | probada en el chip | `readadc C.1,b0` |
+| readadc10 | probada en el chip | `readadc10 C.1,w0` |
 | adcconfig / adcsetup | **pendiente** | `adcsetup = %0` |
 | calibadc | **pendiente** | `calibadc w0` |
 | fvrsetup | **pendiente** | `fvrsetup FVR2048` |
 | daclevel / dacsetup / readdac | **pendiente** | `dacsetup %10100000 : daclevel 10` |
 | touch / touch16 | **pendiente** | `touch C.1,b0` |
-| pwmout / pwmduty | **pendiente** | `pwmout C.5,49,100` |
+| pwmout / pwmduty | probada en el chip | `pwmout C.5,49,100` |
 | hpwm | **pendiente** | `hpwm 0,0,0,49,100` |
 | srlatch / srset / srreset | **pendiente** | `srset` |
 

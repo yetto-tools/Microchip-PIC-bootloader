@@ -51,6 +51,12 @@ def fuente_c(casos):
         "static void serial_out(uint8_t b) { if (got < want_len) { bad |= (uint8_t)(b != (uint8_t)want[got]); ++got; } }",
         "static uint8_t data_read(uint8_t a) { return a == 200 ? 65 : a == 201 ? 66 : a < 64 ? ee[a] : 0; }",
         "static void data_write(uint8_t a, uint8_t v) { if (a < 64) ee[a] = v; }",
+        # Analógicas simuladas: cada pata "mide" pata*61+5 y el PWM se anota por serie.
+        "static uint16_t adc_read(uint8_t p) { return (uint16_t)(p * 61U + 5U); }",
+        "static void hex(uint16_t v, uint8_t n) { while (n--) { uint8_t d = (v >> (4U * n)) & 15U; serial_out(d < 10U ? '0' + d : 'A' + d - 10U); } }",
+        "static void pwm_start(uint8_t p, uint8_t per, uint16_t d, uint8_t t) { serial_out('P'); hex(p, 1); hex(per, 2); hex(d, 3); hex(t, 1); }",
+        "static void pwm_duty(uint8_t p, uint16_t d) { serial_out('D'); hex(p, 1); hex(d, 3); }",
+        "static void pwm_stop(void) { }",
         f"static volatile uint8_t out[{len(casos)}][{FILA}];",
         f"static const uint8_t keep[] = {{{','.join(map(str, VARS))}}};",
         "static void test(uint8_t k, const uint16_t *p, uint16_t n, const char *s, uint16_t len)", "{",
