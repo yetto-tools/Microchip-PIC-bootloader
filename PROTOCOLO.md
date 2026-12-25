@@ -37,14 +37,18 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `sertxd` | `10011` + `10001101000011` + por cada valor `1` + operando + `#` (1 = número en texto) + `0` |
 | `read` | `01011` + dirección (operando) + variable + `0` |
 | `write` | `01100` + dirección (operando) + valor (operando) + `0` |
+| `peek` | como `read`, pero termina en `10` |
+| `poke` | como `write`, pero termina en `10` |
 
 En `if`, los 5 bits son 2 de unión (`00` último término, `10` `and`, `11` `or`) y 3 de comparación (`001` <, `010` >, `011` <>, `100` =, `101` <=, `110` >=). Salta si se cumple; los bloques `then`/`else`/`endif` se compilan con la condición negada y `goto`, y `do…loop` con `if` y `goto`. Un pin de entrada es una variable de tipo `00` (`pinC.6` = `0001110`).
 
 Un **operando** es `1` + constante o `0` + variable. Una **variable** son 7 bits: 1 de banco (`b14` a `b27`), 2 de tipo (`10` byte, `11` palabra) y 4 con el índice dentro del banco más 2. Operaciones: `0001` =, `0010` -, `0011` +, `0100` *, `0110` //, `0111` /. `for` es un `let` del inicio; `next` cierra el ciclo.
 
+La RAM son 512 bytes y los 28 primeros son `b0`–`b27`. Las direcciones y `bptr` dan la vuelta en 512. Códigos especiales de variable: `bptr` `1110111`, `@bptr` `1111001`, `@bptrinc` `1111011`, `@bptrdec` `1111101`.
+
 `wait n` se compila como `pause` n×1000. Tras el final del programa hay una tabla de retornos que el cargador no usa: guarda su propia pila de 8 niveles.
 
-Número: `00`+1 bit, `01`+4 bits, `10`+8 bits o `11`+16 bits. Pines: `B.0`–`B.7` son 0–7 y `C.0`–`C.7` son 8–15. `read` y `write` con `word` o con varias variables llegan como órdenes sueltas. No se han estudiado las demás órdenes ni la RAM (`peek`, `poke`).
+Número: `00`+1 bit, `01`+4 bits, `10`+8 bits o `11`+16 bits. Pines: `B.0`–`B.7` son 0–7 y `C.0`–`C.7` son 8–15. `read` y `write` con `word` o con varias variables llegan como órdenes sueltas. No se han estudiado las demás órdenes.
 
 ## Reparto de los bytes
 

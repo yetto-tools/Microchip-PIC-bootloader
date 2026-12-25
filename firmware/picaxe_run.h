@@ -20,6 +20,13 @@
 #define GOTO_BASE   22U
 #define STACK_DEPTH 8U
 #define VAR_BYTES   28U     // b0..b27
+#ifndef RAM_BYTES
+#define RAM_BYTES   512U    // como el 20M2; las direcciones 0..27 son b0..b27
+#endif
+#define VAR_BPTR    0x77U   // códigos de variable especiales
+#define VAR_AT      0x79U   // @bptr
+#define VAR_AT_INC  0x7BU
+#define VAR_AT_DEC  0x7DU
 #define PIN_LOW     0U
 #define PIN_HIGH    1U
 #define PIN_TOGGLE  2U
@@ -36,14 +43,16 @@ static uint16_t length;      // bits del programa; 0 = nada que ejecutar
 
 static uint16_t stack[STACK_DEPTH];   // direcciones de retorno
 static uint8_t depth;
-static uint8_t vars[VAR_BYTES];
+static uint8_t ram[RAM_BYTES];
+static uint16_t bptr;
 
 static void run_reset(void)
 {
     depth = 0;
-    for (uint8_t i = 0; i < VAR_BYTES; ++i) {
-        vars[i] = 0;
+    for (uint16_t i = 0; i < RAM_BYTES; ++i) {
+        ram[i] = 0;
     }
+    bptr = 0;
     uint16_t total = program_word(0);  // bits + 24
     length = (total > 24U && total <= 24U + (STORE_WORDS - 1U) * 14U) ? total - 24U : 0U;
     pc = 0;
@@ -65,28 +74,59 @@ static uint16_t take(uint8_t count)
     return value;
 }
 
+static uint8_t ram_read(uint16_t address)
+{
+    return ram[address % RAM_BYTES];
+}
+
+static void ram_write(uint16_t address, uint8_t value)
+{
+    ram[address % RAM_BYTES] = value;
+}
+
 // Código de variable (7 bits): banco (b0..b13 / b14..b27), bit de palabra e índice + 2.
 static uint16_t var_read(uint8_t code)
 {
+    if (code == VAR_BPTR) {
+        return bptr % RAM_BYTES;    // de 511 pasa a 0
+    }
+    if (code == VAR_AT || code == VAR_AT_INC || code == VAR_AT_DEC) {
+        uint8_t value = ram_read(bptr);
+        if (code != VAR_AT) {
+            bptr += code == VAR_AT_INC ? 1U : 0xFFFFU;
+        }
+        return value;
+    }
     if (!(code & 0x30U)) {   // pinB.n, pinC.n
         return pin_read(code & 0x0FU);
     }
     uint8_t at = (uint8_t)((code & 0x0FU) - 2U + (code >> 6) * 14U);
     if (code & 0x10U) {
-        return at < VAR_BYTES - 1U ? (uint16_t)(vars[at] | ((uint16_t)vars[at + 1U] << 8)) : 0U;
+        return at < VAR_BYTES - 1U ? (uint16_t)(ram[at] | ((uint16_t)ram[at + 1U] << 8)) : 0U;
     }
-    return at < VAR_BYTES ? vars[at] : 0U;
+    return at < VAR_BYTES ? ram[at] : 0U;
 }
 
 static void var_write(uint8_t code, uint16_t value)
 {
+    if (code == VAR_BPTR) {
+        bptr = value;
+        return;
+    }
+    if (code == VAR_AT || code == VAR_AT_INC || code == VAR_AT_DEC) {
+        ram_write(bptr, (uint8_t)value);
+        if (code != VAR_AT) {
+            bptr += code == VAR_AT_INC ? 1U : 0xFFFFU;
+        }
+        return;
+    }
     uint8_t at = (uint8_t)((code & 0x0FU) - 2U + (code >> 6) * 14U);
     if (!(code & 0x20U) || at >= VAR_BYTES) {
         return;
     }
-    vars[at] = (uint8_t)value;
+    ram[at] = (uint8_t)value;
     if ((code & 0x10U) && at < VAR_BYTES - 1U) {
-        vars[at + 1U] = (uint8_t)(value >> 8);
+        ram[at + 1U] = (uint8_t)(value >> 8);
     }
 }
 
@@ -115,7 +155,8 @@ static void run_math(void)
 {
     uint16_t value = take_operand();
     uint8_t dest = (uint8_t)take(7);
-    uint16_t result = var_read(dest);
+    // Leer el destino no debe mover bptr: @bptrinc y @bptrdec se leen como @bptr.
+    uint16_t result = var_read((dest & VAR_AT) == VAR_AT ? VAR_AT : dest);
     for (;;) {
         uint8_t op = (uint8_t)take(4);
         switch (op) {
@@ -246,18 +287,28 @@ static uint16_t run_step(void)
     case OP_MATH:
         run_math();
         break;
+    // read/write usan la EEPROM; con la marca «RAM» son peek/poke.
+    // «word» llega como dos órdenes.
     case OP_READ: {
-        uint8_t address = (uint8_t)take_operand();
+        uint16_t address = take_operand();
         uint8_t var = (uint8_t)take(7);
-        (void)take(1);      // siempre 0; «word» llega como dos órdenes
-        var_write(var, data_read(address));
+        if (take(1)) {
+            (void)take(1);
+            var_write(var, ram_read(address));
+        } else {
+            var_write(var, data_read((uint8_t)address));
+        }
         break;
     }
     case OP_WRITE: {
-        uint8_t address = (uint8_t)take_operand();
+        uint16_t address = take_operand();
         uint8_t value = (uint8_t)take_operand();
-        (void)take(1);
-        data_write(address, value);
+        if (take(1)) {
+            (void)take(1);
+            ram_write(address, value);
+        } else {
+            data_write((uint8_t)address, value);
+        }
         break;
     }
     case OP_SEROUT:
