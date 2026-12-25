@@ -21,6 +21,7 @@ $targetSettings = @{
         Pack = 'Microchip.PIC12-16F1xxx_DFP.1.10.270.atpack'
         Output = 'picaxe-20m2-loader'
         Source = 'firmware\loader20m2.c'
+        Options = @('-mreserve=rom@0x1B00:0x1FFF')
     }
     'Analyzer2550' = @{
         Cpu = '18F2550'
@@ -60,7 +61,7 @@ Push-Location -LiteralPath $outputPath
 try {
     $source = Join-Path $PSScriptRoot ($settings.Source ?? 'firmware\main.c')
     $image = $settings.Output
-    & $compiler "-mcpu=$($settings.Cpu)" "-mdfp=$dfpPath" '-O1' "-Wl,-Map=$image.map" '-o' "$image.elf" $source
+    & $compiler "-mcpu=$($settings.Cpu)" "-mdfp=$dfpPath" '-O1' @($settings.Options | Where-Object { $_ }) "-Wl,-Map=$image.map" '-o' "$image.elf" $source
     if ($LASTEXITCODE -ne 0) {
         throw "XC8 terminó con código $LASTEXITCODE."
     }
