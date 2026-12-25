@@ -1,6 +1,6 @@
 # Estado: PIC16F1829 como PICAXE 20M2
 
-**Hito 1 (25-12-2026): PICAXE Editor 6 programa el PIC16F1829 como un 20M2, con la misma memoria que el original y un primer conjunto de órdenes.** Etiqueta git `hito-1-memoria-20m2`.
+**Hito 1 (25-12-2026): PICAXE Editor 6 programa el PIC16F1829 como un 20M2, con la misma memoria de programa, EEPROM y RAM que el original y un primer conjunto de órdenes.** Etiqueta git `hito-1-memoria-20m2`.
 
 Niveles de comprobación usados abajo:
 
@@ -56,20 +56,24 @@ Niveles de comprobación usados abajo:
 - [ ] Ejecutar `pruebas/comparar.ps1` de principio a fin (al escribirlo, `COM7` estaba ocupado).
 - [ ] Velocidad: el programa de cálculos tarda 1125 ms por vuelta y el original 1100 ms (medido con `COM7`, no con el analizador).
 
+### Memoria que falta
+
+- [ ] **Datos `table`, 512 bytes** (`table`, `readtable`, `tablecopy`). Figuran en el apéndice 6 del manual 2; no se ha capturado cómo viajan en la descarga.
+
 ### Órdenes por implementar
 
-Una orden sin implementar **detiene el programa**.
+Lista completa, orden por orden, en [`pruebas/ORDENES.md`](pruebas/ORDENES.md): sale del manual 2 de PICAXE y de lo que acepta el compilador del 20M2. Una orden sin implementar **detiene el programa**.
 
-| Grupo | Órdenes | Hardware para probar |
+| Grupo | Ejemplos | Hardware para probar |
 | --- | --- | --- |
-| Entradas analógicas | `readadc`, `readadc10` | potenciómetro |
-| PWM | `pwmout`, `pwmduty` | LED |
-| Sonido y servo | `sound`, `tune`, `servo` | zumbador, servo |
-| Serie | `serin`, `serout`, `serrxd` | USB-TTL |
-| Control y datos | `select case`, `on…goto`, `branch`, `lookup`, `random`, operadores `and`/`or`/`max`/`min` en `let` | ninguno |
-| Otros | `setfreq`, `sleep`, `nap`, `disconnect`, `reconnect`, `symbol` con casos especiales, `debug`, multitarea | según el caso |
+| Datos y matemáticas | `lookup`, `random`, `swap`, `and`/`or`/`max`/`min` en `let` | ninguno |
+| Control | `select case`, `on…goto`, `branch`, `exit` | ninguno |
+| Tareas en paralelo (hasta 8) | `start0:`…`start7:`, `suspend`, `resume`, `restart` | LED |
+| Analógico y PWM | `readadc`, `pwmout` (4 canales), `hpwm`, `touch` | potenciómetro, LED |
+| Sonido, servo, sensores | `sound`, `tune`, `servo`, `pulsin`, `count` | según el caso |
+| Comunicaciones | `serin`, `serout`, I2C, `irin`, `kbin` | según el caso |
 
-La lista no es exhaustiva: sale de los grupos habituales de PICAXE BASIC, no de una revisión del manual completo. `symbol` y `#define` los resuelve el compilador.
+`select case`, `exit` o `do…loop` los puede traducir el compilador a órdenes que ya funcionan; hay que capturarlos para saberlo. `symbol` y `#define` los resuelve el compilador.
 
 ### Fuera de alcance por ahora
 
@@ -80,4 +84,5 @@ La lista no es exhaustiva: sale de los grupos habituales de PICAXE BASIC, no de 
 
 1. Las comprobaciones pendientes que no necesitan hardware nuevo.
 2. Un programa real del usuario, para ver qué órdenes le faltan.
-3. `readadc` y `pwmout`.
+3. Capturar las órdenes de datos y control que no piden hardware.
+4. `table`, y después `readadc` y `pwmout`.

@@ -8,6 +8,7 @@
 | `capturas/` | Capturas del analizador de la primera fase (`.bin` original y `.vcd`) |
 | `comparar.ps1` | Descarga a un chip real y compara la salida |
 | `simular.py` | Ejecuta el intérprete en el simulador de MPLAB, sin hardware |
+| `ORDENES.md` | Todas las órdenes del 20M2 y su estado; lo genera `ordenes.py` |
 
 ## Con un chip real
 
