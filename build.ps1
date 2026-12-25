@@ -1,6 +1,6 @@
 param(
     [string]$DevicePack,
-    [ValidateSet('40X2', '20M2', 'Analyzer2550')]
+    [ValidateSet('40X2', '20M2', '20M2Loader', 'Analyzer2550')]
     [string]$Target = '40X2'
 )
 
@@ -15,6 +15,12 @@ $targetSettings = @{
         Cpu = '16F1829'
         Pack = 'Microchip.PIC12-16F1xxx_DFP.1.10.270.atpack'
         Output = 'picaxe-20m2-bringup'
+    }
+    '20M2Loader' = @{
+        Cpu = '16F1829'
+        Pack = 'Microchip.PIC12-16F1xxx_DFP.1.10.270.atpack'
+        Output = 'picaxe-20m2-loader'
+        Source = 'firmware\loader20m2.c'
     }
     'Analyzer2550' = @{
         Cpu = '18F2550'

@@ -11,7 +11,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $encoding = [Text.Encoding]::ASCII
-$signature = "P2550E1`n"
+$signature = "P2550E2`n"
 $outputPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 
 if ([IO.Path]::GetExtension($outputPath) -ne '.vcd') {
@@ -107,7 +107,7 @@ try {
         $state = $bytes[$index] -band 3
 
         if ($state -ne $previousState -or $index -eq $length - 3) {
-            $vcd.WriteLine('#' + ($ticks * 500))
+            $vcd.WriteLine('#' + ($ticks * 400))
             if ($previousState -eq -1 -or (($state -bxor $previousState) -band 1)) {
                 $vcd.WriteLine(($state -band 1).ToString() + 'A')
             }
