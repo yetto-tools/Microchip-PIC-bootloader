@@ -41,7 +41,8 @@ Niveles de comprobación usados abajo:
 | `lookup`, `lookdown`, `select case` | **Original** (`listas_select.bas`) |
 | `random`, en variables de byte y de palabra | **Original** (`random.bas`) |
 | `end` | Simulador |
-| Leer entradas (`pinC.6`, `pinB.n`) | **Sin probar** con una señal real |
+| Leer la entrada `pinC.6`, con pulsador | **Original** (`entradas.bas`) |
+| Leer otras entradas (`pinB.n`, resto de `pinC.n`) | **Sin probar** con una señal real |
 
 ### Herramientas
 
@@ -56,7 +57,7 @@ Niveles de comprobación usados abajo:
 
 - [ ] Que los LED se apaguen al borrar desde PE6.
 - [ ] Fallo aislado al borrar: `Verification error ... at byte 170`, una vez; los 4 reintentos pasaron. Sin causa conocida.
-- [ ] Entradas digitales con un pulsador.
+- [ ] Entradas digitales distintas de `C.6` con una señal real.
 - [ ] Comparar con el original lo que está en «Simulador» o «Chip»: ampliar los `.esperado` usando `sertxd`.
 - [ ] Velocidad: el programa de cálculos tarda 1125 ms por vuelta y el original 1100 ms (medido con `COM7`, no con el analizador).
 

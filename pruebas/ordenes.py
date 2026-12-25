@@ -28,7 +28,7 @@ Pines|let pins|-|let pinsB = 5
 Pines|let dirs|-|let dirsB = 255
 Pines|pullup|-|pullup %00000001
 Pines|inputtype|-|inputtype 0, 0, 0
-Pines|leer pinX.n|S|b0 = pinC.6
+Pines|leer pinX.n|O|b0 = pinC.6
 Pines|button|-|main:;button C.1,0,200,100,b0,1,main
 Tiempo|pause|C|pause 10
 Tiempo|wait|C|wait 1

@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **99** entradas que el compilador acepta: 22 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 62 pendiente.
+De **99** entradas que el compilador acepta: 23 comparada con el original, 9 probada en el chip, 5 solo en simulador, 0 parcial, 62 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -20,7 +20,7 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | let pins | **pendiente** | `let pinsB = 5` |
 | let dirs | **pendiente** | `let dirsB = 255` |
 | pullup | **pendiente** | `pullup %00000001` |
-| leer pinX.n | solo en simulador | `b0 = pinC.6` |
+| leer pinX.n | comparada con el original | `b0 = pinC.6` |
 | button | **pendiente** | `main: : button C.1,0,200,100,b0,1,main` |
 
 ## Tiempo
