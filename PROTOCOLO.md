@@ -42,6 +42,10 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `poke` | como `write`, pero termina en `10` |
 | `lookup`, `lookdown` | `11010` + `0001` o `0010` + clave (operando) + variable + primer valor (operando) + por cada otro `1` + operando + `0` |
 | `random` | `10000` + variable |
+| `reset` | `01101` + `110`; `end` es `01101` + `111` |
+| `disabletime`, `enabletime` | `11111` + `11000011000` + `11000` o `11001` |
+| `-x` | operación `0000`: cambia el signo del operando |
+| `stop` | `goto` a sí mismo |
 | `readadc`, `readadc10` | `00111` + pata (operando) + `0` (8 bits) o `1` (10 bits) + variable |
 | `pwmout` | `10110` + pata + periodo + ciclo (operandos) + `0` + valor de `T2CON` (operando: 4, 5, 7 = ×1, ×4, ×64; 0 apaga) |
 | `pwmduty` | secuencia `11111` que escribe registros del 20M2; ver debajo |
@@ -55,6 +59,8 @@ Otras operaciones de `let` (código de 4 bits): `0101` `**`, `1000` `andnot`, `1
 `lookup` toma el valor número «clave», desde 0; `lookdown` devuelve el número del **último** valor igual a la clave. Si no hay, la variable no cambia. `random` desplaza la variable a la izquierda y mete la paridad de sus bits 1, 2, 4 y 15; el 0 cuenta como 1. `select case` se compila como `if` y `goto`.
 
 En `if`, los 5 bits son 2 de unión (`00` último término, `10` `and`, `11` `or`) y 3 de comparación (`001` <, `010` >, `011` <>, `100` =, `101` <=, `110` >=). Salta si se cumple; los bloques `then`/`else`/`endif` se compilan con la condición negada y `goto`, y `do…loop` con `if` y `goto`. Un pin de entrada es una variable de tipo `00` (`pinC.6` = `0001110`).
+
+Variables especiales: `bit0`–`bit31` son de tipo `01` (número = índice + 16 × banco) y `time` es `0111111`. `bcdtoascii` y `bintoascii` se compilan como divisiones y restos; `not x`, como `xor 65535`. El 20M2 no admite `dig`, `<<`, `>>`, `rev`, `sqr`, `sin`, `setbit`, `push` ni `pop`.
 
 Un **operando** es `1` + constante o `0` + variable. Una **variable** son 7 bits: 1 de banco (`b14` a `b27`), 2 de tipo (`10` byte, `11` palabra) y 4 con el índice dentro del banco más 2. Operaciones: `0001` =, `0010` -, `0011` +, `0100` *, `0110` //, `0111` /. `for` es un `let` del inicio; `next` cierra el ciclo.
 

@@ -38,6 +38,8 @@
 #define VAR_AT_INC  0x7BU
 #define VAR_AT_DEC  0x7DU
 #define VAR_TEMP    0x71U   // temporal que usa swap
+#define VAR_TIME    0x3FU   // segundos desde el arranque
+#define TIME_TAIL   0x618U  // tras 11111: disabletime (+11000) y enabletime (+11001)
 #define SWAP_LOCK   36U     // dirección que swap marca al empezar y al acabar
 #define PIN_LOW     0U
 #define PIN_HIGH    1U
@@ -53,6 +55,7 @@ static uint16_t adc_read(uint8_t pin);              // 0..1023
 static void pwm_start(uint8_t pin, uint8_t period, uint16_t duty, uint8_t timer);
 static void pwm_duty(uint8_t pin, uint16_t duty);
 static void pwm_stop(void);
+static void chip_reset(void);                     // orden reset
 
 static uint16_t pc;          // posición en bits
 static uint16_t length;      // bits del programa; 0 = nada que ejecutar
@@ -62,9 +65,15 @@ static uint8_t depth;
 static uint8_t ram[RAM_BYTES];
 static uint16_t bptr;
 static uint16_t temp;
+static uint16_t seconds;
+static uint16_t milliseconds;
+static bool time_off;
 
 static void run_reset(void)
 {
+    seconds = 0;
+    milliseconds = 0;
+    time_off = false;
     depth = 0;
     for (uint16_t i = 0; i < RAM_BYTES; ++i) {
         ram[i] = 0;
@@ -101,11 +110,25 @@ static void ram_write(uint16_t address, uint8_t value)
     ram[address % RAM_BYTES] = value;
 }
 
+// La plataforma la llama cada milisegundo.
+static void run_ms(void)
+{
+    if (++milliseconds >= 1000U) {
+        milliseconds = 0;
+        if (!time_off) {
+            ++seconds;
+        }
+    }
+}
+
 // Código de variable (7 bits): banco (b0..b13 / b14..b27), bit de palabra e índice + 2.
 static uint16_t var_read(uint8_t code)
 {
     if (code == VAR_TEMP) {
         return temp;
+    }
+    if (code == VAR_TIME) {
+        return seconds;
     }
     if (code == VAR_BPTR) {
         return bptr % RAM_BYTES;    // de 511 pasa a 0
@@ -120,6 +143,10 @@ static uint16_t var_read(uint8_t code)
     if (!(code & 0x30U)) {   // pinB.n, pinC.n
         return pin_read(code & 0x0FU);
     }
+    if ((code & 0x30U) == 0x10U) {   // bit0..bit31: los bits de b0..b3
+        uint8_t n = (uint8_t)((code & 0x0FU) + (code >> 6) * 16U);
+        return (ram[n >> 3] >> (n & 7U)) & 1U;
+    }
     uint8_t at = (uint8_t)((code & 0x0FU) - 2U + (code >> 6) * 14U);
     if (code & 0x10U) {
         return at < VAR_BYTES - 1U ? (uint16_t)(ram[at] | ((uint16_t)ram[at + 1U] << 8)) : 0U;
@@ -131,6 +158,16 @@ static void var_write(uint8_t code, uint16_t value)
 {
     if (code == VAR_TEMP) {
         temp = value;
+        return;
+    }
+    if (code == VAR_TIME) {
+        seconds = value;
+        return;
+    }
+    if ((code & 0x30U) == 0x10U) {
+        uint8_t n = (uint8_t)((code & 0x0FU) + (code >> 6) * 16U);
+        uint8_t mask = (uint8_t)(1U << (n & 7U));
+        ram[n >> 3] = (value & 1U) ? (uint8_t)(ram[n >> 3] | mask) : (uint8_t)(ram[n >> 3] & ~mask);
         return;
     }
     if (code == VAR_BPTR) {
@@ -184,6 +221,7 @@ static void run_math(void)
     for (;;) {
         uint8_t op = (uint8_t)take(4);
         switch (op) {
+        case 0x0: result = (uint16_t)(0U - value); break;       // = -valor
         case 0x1: result = value; break;                        // =
         case 0x2: result -= value; break;                       // -
         case 0x3: result += value; break;                       // +
@@ -323,6 +361,15 @@ static void run_pwmduty(uint16_t pin_bits)
 static void run_extended(void)
 {
     uint16_t tail = take(11);
+    if (tail == TIME_TAIL) {
+        uint8_t which = (uint8_t)take(5);
+        if ((which & 0x1EU) == 0x18U) {
+            time_off = which == 0x18U;
+        } else {
+            length = 0;
+        }
+        return;
+    }
     if (tail != TABLECOPY_TAIL) {
         run_pwmduty(tail);
         return;
@@ -508,7 +555,15 @@ static uint16_t run_step(void)
             length = 0;  // return sin gosub
         }
         break;
-    default:             // incluye OP_END
+    case OP_END:            // 01101 + 111; reset es 01101 + 110
+        if (pc + 3U <= length && take(3) == 6U) {
+            chip_reset();
+            break;
+        }
+        pwm_stop();
+        length = 0;
+        break;
+    default:
         pwm_stop();
         length = 0;
         break;

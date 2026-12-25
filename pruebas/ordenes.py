@@ -40,7 +40,7 @@ Tiempo|hibernate|-|hibernate 1
 Tiempo|halt|-|halt A
 Tiempo|setfreq|-|setfreq m8
 Tiempo|settimer|-|settimer t1s_4
-Tiempo|disabletime / enabletime|-|disabletime
+Tiempo|disabletime / enabletime|O|disabletime
 Control|goto|C|main:;goto main
 Control|gosub / return|C|gosub s;end;s:;return
 Control|if…then / else / endif|C|if b0 = 1 then;inc b0;else;dec b0;endif
@@ -53,8 +53,8 @@ Control|on…goto|O|main:;on b0 goto main,main
 Control|on…gosub|O|on b0 gosub s,s;end;s:;return
 Control|branch|O|main:;branch b0,(main,main)
 Control|end|S|end
-Control|stop|-|stop
-Control|reset|-|reset
+Control|stop|S|stop
+Control|reset|O|reset
 Control|run|-|run 0
 Control|setint (interrupciones)|-|setint %00000010,%00000010;end;interrupt:;return
 Control|setintflags|-|setintflags %0,%1
@@ -67,7 +67,8 @@ Datos|let //|S|b0 = b1 // 2
 Datos|let and / or / xor, nand, nor, xnor, andnot, ornot|O|b0 = b1 and 3
 Datos|let max / min|O|b0 = b1 max 3
 Datos|let **|O|w0 = w1 ** 3
-Datos|let & \| ^|-|b0 = b1 & 3
+Datos|let -x / not x|O|w0 = not w1
+Datos|let & \| ^|O|b0 = b1 & 3
 Datos|let << >>|-|b0 = b1 << 2
 Datos|let / dig ncd dcd rev|-|b0 = w1 dig 1
 Datos|unarias sqr sin inv not|-|b0 = sqr w1
@@ -75,17 +76,17 @@ Datos|inc / dec|S|inc b0
 Datos|symbol|O|symbol x = b0;x = 1
 Datos|swap|O|swap b0,b1
 Datos|setbit / clearbit / togglebit|-|setbit b0,1
-Datos|bit0…bit31|-|bit0 = 1
+Datos|bit0…bit31|O|bit0 = 1
 Datos|random|O|random w0
 Datos|lookup|O|lookup b0,(1,2,3),b1
 Datos|lookdown|O|lookdown b0,(1,2,3),b1
-Datos|bcdtoascii|-|bcdtoascii b0,b1,b2
-Datos|bintoascii|-|bintoascii b0,b1,b2,b3
+Datos|bcdtoascii|O|bcdtoascii b0,b1,b2
+Datos|bintoascii|O|bintoascii b0,b1,b2,b3
 Datos|peek / poke|O|poke 50,1;peek 50,b0
 Datos|bptr / @bptr|O|bptr = 50;@bptrinc = 1
 Datos|push / pop|-|push b0
 Datos|peeksfr / pokesfr|-|peeksfr $0C,b0
-Datos|time|-|w0 = time
+Datos|time|O|w0 = time
 Memoria|eeprom / data|O|eeprom 0,(1,2,3)
 Memoria|read / write|O|write 1,2;read 1,b0
 Memoria|table|O|table 0,(1,2,3)

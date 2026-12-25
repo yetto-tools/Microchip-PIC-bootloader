@@ -232,7 +232,19 @@ static void pwm_stop(void)
     CCP4CON = 0;
 }
 
+// reset: el PIC arranca de nuevo, con todas las patas como entradas.
 #include "picaxe_run.h"
+
+static void chip_reset(void)
+{
+    // Bajar las salidas antes de soltarlas descarga lo que cuelgue de ellas:
+    // el 20M2 lee 0 en una pata con LED después de reset.
+    LATA = 0;
+    LATB = 0;
+    LATC = 0;
+    __delay_ms(5);
+    RESET();
+}
 
 // Parada segura: todos los pines de usuario vuelven a ser entradas.
 static void pins_safe(void)
@@ -417,6 +429,10 @@ void main(void)
     ANSELA = 0;
     ANSELB = 0;
     ANSELC = 0;
+    // Como el 20M2, todas las entradas son TTL; este PIC arranca en Schmitt.
+    INLVLA = 0;
+    INLVLB = 0;
+    INLVLC = 0;
     TRISAbits.TRISA5 = 1;
     TX = 0;
     TRISAbits.TRISA0 = 0;
@@ -430,6 +446,7 @@ void main(void)
     for (;;) {
         if ((uint16_t)(now() - tick) >= MS) {
             tick += MS;
+            run_ms();
             if (pause_ms) {
                 --pause_ms;
             }

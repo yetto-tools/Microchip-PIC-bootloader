@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **99** entradas que el compilador acepta: 26 comparada con el original, 9 probada en el chip, 5 solo en simulador, 0 parcial, 59 pendiente.
+De **100** entradas que el compilador acepta: 34 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 51 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -34,7 +34,7 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | sleep | **pendiente** | `sleep 1` |
 | halt | **pendiente** | `halt A` |
 | setfreq | **pendiente** | `setfreq m8` |
-| disabletime / enabletime | **pendiente** | `disabletime` |
+| disabletime / enabletime | comparada con el original | `disabletime` |
 
 ## Control
 
@@ -52,8 +52,8 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | on…gosub | comparada con el original | `on b0 gosub s,s : end : s: : return` |
 | branch | comparada con el original | `main: : branch b0,(main,main)` |
 | end | solo en simulador | `end` |
-| stop | **pendiente** | `stop` |
-| reset | **pendiente** | `reset` |
+| stop | solo en simulador | `stop` |
+| reset | comparada con el original | `reset` |
 | run | **pendiente** | `run 0` |
 | setint (interrupciones) | **pendiente** | `setint %00000010,%00000010 : end : interrupt: : return` |
 | tareas start0: … start7: | **pendiente** | `start0: : goto start0 : start1: : goto start1` |
@@ -69,20 +69,21 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | let and / or / xor, nand, nor, xnor, andnot, ornot | comparada con el original | `b0 = b1 and 3` |
 | let max / min | comparada con el original | `b0 = b1 max 3` |
 | let ** | comparada con el original | `w0 = w1 ** 3` |
-| let & \| ^ | **pendiente** | `b0 = b1 & 3` |
+| let -x / not x | comparada con el original | `w0 = not w1` |
+| let & \| ^ | comparada con el original | `b0 = b1 & 3` |
 | inc / dec | solo en simulador | `inc b0` |
 | symbol | comparada con el original | `symbol x = b0 : x = 1` |
 | swap | comparada con el original | `swap b0,b1` |
-| bit0…bit31 | **pendiente** | `bit0 = 1` |
+| bit0…bit31 | comparada con el original | `bit0 = 1` |
 | random | comparada con el original | `random w0` |
 | lookup | comparada con el original | `lookup b0,(1,2,3),b1` |
 | lookdown | comparada con el original | `lookdown b0,(1,2,3),b1` |
-| bcdtoascii | **pendiente** | `bcdtoascii b0,b1,b2` |
-| bintoascii | **pendiente** | `bintoascii b0,b1,b2,b3` |
+| bcdtoascii | comparada con el original | `bcdtoascii b0,b1,b2` |
+| bintoascii | comparada con el original | `bintoascii b0,b1,b2,b3` |
 | peek / poke | comparada con el original | `poke 50,1 : peek 50,b0` |
 | bptr / @bptr | comparada con el original | `bptr = 50 : @bptrinc = 1` |
 | peeksfr / pokesfr | **pendiente** | `peeksfr $0C,b0` |
-| time | **pendiente** | `w0 = time` |
+| time | comparada con el original | `w0 = time` |
 
 ## Memoria
 

@@ -35,6 +35,9 @@ Niveles de comprobación usados abajo:
 | `if…then…else` | Chip (LED, `if_then.bas`) |
 | Todas las comparaciones, `and`/`or`, `do…loop` | Simulador |
 | `sertxd` | **Original** |
+| `bit0`–`bit31`, `-x`, `not x`, `bcdtoascii`, `bintoascii`, `time`, `disabletime`, `enabletime`, `reset` | **Original** (`calculo.bas`) |
+| `&`, `\|`, `^` | Se compilan igual que `and`, `or`, `xor` |
+| Entradas TTL, como el 20M2 (este PIC arranca en Schmitt) | **Chip**: las pruebas en serie siguen pasando; el pulsador, sin repetir |
 | `readadc`, `readadc10`: recorrido de 3 a 1023 con potenciómetro en `B.6` | **Original** (`analogicas.bas`); las demás patas, sin probar |
 | `pwmout`, `pwmduty`: brillo de un LED en `B.1` | **Original**: periodo 255 y ciclo 235 dan 254,8 µs y 58,8 µs (original 255,2 y 59,2 µs); las demás patas, sin probar |
 | `table` (512 bytes), `readtable`, `tablecopy`; la tabla se conserva si el programa no la cambia | **Original** (`table*.bas`) |
@@ -72,7 +75,6 @@ Lista completa, orden por orden, en [`pruebas/ORDENES.md`](pruebas/ORDENES.md): 
 
 | Grupo | Ejemplos | Hardware para probar |
 | --- | --- | --- |
-| Datos y matemáticas | `dig`, `bit0`… | ninguno |
 | Tareas en paralelo (hasta 8) | `start0:`…`start7:`, `suspend`, `resume`, `restart` | LED |
 | Analógico y PWM | `hpwm`, `touch`, `calibadc`, `dacsetup` | potenciómetro, LED |
 | Sonido, servo, sensores | `sound`, `tune`, `servo`, `pulsin`, `count` | según el caso |
