@@ -15,14 +15,23 @@
 // par de bytes es una palabra de 14 bits, una de Flash.
 #define PAGES_MAX   5U
 #define PAGE_BYTES  512U
-#define DATA_BYTES  256U            // EEPROM del 20M2: se recibe, aún no se usa
+#define DATA_BYTES  256U            // datos EEPROM, van a la del PIC
 #define ROW_WORDS   32U
 #define STORE       0x1B00U         // Flash reservada en build.ps1
 #define STORE_WORDS (PAGES_MAX * PAGE_BYTES / 2U)
 #define _XTAL_FREQ  16000000UL
 
+// Escribir la EEPROM tarda unos 5 ms y no detiene la CPU; antes de volver a
+// usar los registros EE hay que esperar a que termine.
+static void eeprom_wait(void)
+{
+    while (EECON1bits.WR) {
+    }
+}
+
 static uint16_t flash_read(uint16_t address)
 {
+    eeprom_wait();
     EEADRL = (uint8_t)address;
     EEADRH = (uint8_t)(address >> 8);
     EECON1bits.CFGS = 0;
@@ -44,6 +53,7 @@ static void flash_unlock(void)
 
 static void flash_row(uint16_t address, const uint16_t *words)
 {
+    eeprom_wait();
     EECON1bits.CFGS = 0;
     EECON1bits.EEPGD = 1;
     EECON1bits.WREN = 1;
@@ -63,6 +73,28 @@ static void flash_row(uint16_t address, const uint16_t *words)
             flash_unlock();
         }
     }
+    EECON1bits.WREN = 0;
+}
+
+static uint8_t data_read(uint8_t address)
+{
+    eeprom_wait();
+    EECON1bits.CFGS = 0;
+    EECON1bits.EEPGD = 0;
+    EEADRL = address;
+    EECON1bits.RD = 1;
+    return EEDATL;
+}
+
+// No espera a que termine: durante la descarga hay que seguir recibiendo.
+static void data_write(uint8_t address, uint8_t value)
+{
+    if (data_read(address) == value) {
+        return;         // no gastar la celda
+    }
+    EEDATL = value;
+    EECON1bits.WREN = 1;
+    flash_unlock();
     EECON1bits.WREN = 0;
 }
 
@@ -277,6 +309,7 @@ static bool download(void)
         if (!echo_byte(&byte)) {
             return false;
         }
+        data_write((uint8_t)i, byte);
     }
     if (!receive(&byte, 500) || byte != 0x69) {
         return false;

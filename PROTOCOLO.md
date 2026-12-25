@@ -35,6 +35,8 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `next` | `10111` + paso + variable + sentido (1 sube, 0 baja) + mayor + menor + destino |
 | `if` | `11000` + términos (operando derecho + variable izquierda + 5 bits) + destino |
 | `sertxd` | `10011` + `10001101000011` + por cada valor `1` + operando + `#` (1 = número en texto) + `0` |
+| `read` | `01011` + dirección (operando) + variable + `0` |
+| `write` | `01100` + dirección (operando) + valor (operando) + `0` |
 
 En `if`, los 5 bits son 2 de unión (`00` último término, `10` `and`, `11` `or`) y 3 de comparación (`001` <, `010` >, `011` <>, `100` =, `101` <=, `110` >=). Salta si se cumple; los bloques `then`/`else`/`endif` se compilan con la condición negada y `goto`, y `do…loop` con `if` y `goto`. Un pin de entrada es una variable de tipo `00` (`pinC.6` = `0001110`).
 
@@ -42,7 +44,7 @@ Un **operando** es `1` + constante o `0` + variable. Una **variable** son 7 bits
 
 `wait n` se compila como `pause` n×1000. Tras el final del programa hay una tabla de retornos que el cargador no usa: guarda su propia pila de 8 niveles.
 
-Número: `00`+1 bit, `01`+4 bits, `10`+8 bits o `11`+16 bits. Pines: `B.0`–`B.7` son 0–7 y `C.0`–`C.7` son 8–15. No se han estudiado las demás órdenes ni los datos EEPROM.
+Número: `00`+1 bit, `01`+4 bits, `10`+8 bits o `11`+16 bits. Pines: `B.0`–`B.7` son 0–7 y `C.0`–`C.7` son 8–15. `read` y `write` con `word` o con varias variables llegan como órdenes sueltas. No se han estudiado las demás órdenes ni la RAM (`peek`, `poke`).
 
 ## Reparto de los bytes
 
@@ -54,7 +56,7 @@ Medido en el 20M2 original con programas de 5, 753, 1410 y 2028 bytes; los cuatr
 
 La imagen es un `00` seguido de las palabras de 16 bits, así que las palabras cruzan de un bloque al siguiente. El eco induce a veces un `FF` espurio en la línea del PC, unos 2,7 ms después de un byte; hay que descartarlo al decodificar capturas.
 
-El cargador guarda hasta 2560 bytes de imagen en `0x1B00`–`0x1FFF`. Borra la primera fila al empezar y la escribe tras recibir el `69`, así que una descarga cortada deja el chip sin programa. Los datos EEPROM se reciben y se descartan.
+El cargador guarda hasta 2560 bytes de imagen en `0x1B00`–`0x1FFF`. Borra la primera fila al empezar y la escribe tras recibir el `69`, así que una descarga cortada deja el chip sin programa. Los 256 bytes de datos (la orden `eeprom` del programa) se graban en la EEPROM del PIC, byte `i` en la dirección `i`.
 
 ## Sin confirmar
 

@@ -1,10 +1,12 @@
 // Intérprete del formato observado (ver PROTOCOLO.md). Sin dependencias del
-// PIC: firmware/loader20m2.c aporta program_word(), pin_write(), pin_read() y
-// serial_out().
+// PIC: firmware/loader20m2.c aporta program_word(), pin_write(), pin_read(),
+// serial_out(), data_read() y data_write().
 #define OP_HIGH     0x00U   // 00000
 #define OP_LOW      0x01U   // 00001
 #define OP_TOGGLE   0x04U   // 00100
 #define OP_LET      0x0AU   // 01010
+#define OP_READ     0x0BU   // 01011
+#define OP_WRITE    0x0CU   // 01100
 #define OP_END      0x0DU   // 01101
 #define OP_GOSUB    0x0EU   // 01110
 #define OP_PAUSE    0x0FU   // 01111
@@ -26,6 +28,8 @@ static uint16_t program_word(uint16_t index);       // palabras de 14 bits
 static void pin_write(uint8_t pin, uint8_t action); // 0..7 = B, 8..15 = C
 static uint8_t pin_read(uint8_t pin);               // 0 o 1
 static void serial_out(uint8_t byte);
+static uint8_t data_read(uint8_t address);
+static void data_write(uint8_t address, uint8_t value);
 
 static uint16_t pc;          // posición en bits
 static uint16_t length;      // bits del programa; 0 = nada que ejecutar
@@ -242,6 +246,20 @@ static uint16_t run_step(void)
     case OP_MATH:
         run_math();
         break;
+    case OP_READ: {
+        uint8_t address = (uint8_t)take_operand();
+        uint8_t var = (uint8_t)take(7);
+        (void)take(1);      // siempre 0; «word» llega como dos órdenes
+        var_write(var, data_read(address));
+        break;
+    }
+    case OP_WRITE: {
+        uint8_t address = (uint8_t)take_operand();
+        uint8_t value = (uint8_t)take_operand();
+        (void)take(1);
+        data_write(address, value);
+        break;
+    }
     case OP_SEROUT:
         run_sertxd();
         break;
