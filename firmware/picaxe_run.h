@@ -48,10 +48,15 @@ static void run_reset(void)
 static uint16_t take(uint8_t count)
 {
     uint16_t value = 0;
-    while (count--) {
+    while (count) {
+        // De una vez todos los bits que queden en la palabra: dividir y leer
+        // la Flash bit a bit hacía el programa mucho más lento que el 20M2.
         uint16_t word = program_word(1U + pc / 14U);
-        value = (uint16_t)(value << 1) | ((word >> (13U - pc % 14U)) & 1U);
-        ++pc;
+        uint8_t left = (uint8_t)(14U - pc % 14U);
+        uint8_t n = count < left ? count : left;
+        value = (uint16_t)(value << n) | ((word >> (left - n)) & ((1U << n) - 1U));
+        pc += n;
+        count -= n;
     }
     return value;
 }
