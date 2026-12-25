@@ -6,7 +6,7 @@ Medido el 2026-12-24 con PICAXE Editor 6 y el analizador de [analyzer/](analyzer
 | --- | --- | --- |
 | 1 | PC → PICAXE | Línea activa (*break*) alrededor de 1 s mientras busca el chip |
 | 2 | PICAXE → PC | `F0` × 64, `A5`, `8A` |
-| 3 | PC → PICAXE | `AA N` (sin eco), `N` de 0 a 4 |
+| 3 | PC → PICAXE | `AA N` (sin eco), `N` de 0 a 6 |
 | 4 | PC → PICAXE | 768 + 512·N bytes, uno cada ~16 ms; el PICAXE devuelve eco de cada uno |
 | 5 | PC → PICAXE | `69` (sin eco) |
 
@@ -42,6 +42,8 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `poke` | como `write`, pero termina en `10` |
 | `lookup`, `lookdown` | `11010` + `0001` o `0010` + clave (operando) + variable + primer valor (operando) + por cada otro `1` + operando + `0` |
 | `random` | `10000` + variable |
+| `readtable` | `11010` + `1110` + dirección (operando) + `1` + variable |
+| `tablecopy` | `11111` + `11001110101` + inicio (operando) + cantidad (operando) |
 
 Otras operaciones de `let` (código de 4 bits): `0101` `**`, `1000` `andnot`, `1001` `and`, `1010` `ornot`, `1011` `or`, `1100` `xnor`, `1101` `xor`, `1110` `min`, `1111` `max`. `nand` y `nor` se compilan como `and` u `or` seguido de `xor 65535`. El compilador del 20M2 rechaza `*/`.
 
@@ -69,7 +71,11 @@ Medido en el 20M2 original con programas de 5, 753, 1410 y 2028 bytes; los cuatr
 
 La imagen es un `00` seguido de las palabras de 16 bits, así que las palabras cruzan de un bloque al siguiente. El eco induce a veces un `FF` espurio en la línea del PC, unos 2,7 ms después de un byte; hay que descartarlo al decodificar capturas.
 
-El cargador guarda hasta 2560 bytes de imagen en `0x1B00`–`0x1FFF`. Borra la primera fila al empezar y la escribe tras recibir el `69`, así que una descarga cortada deja el chip sin programa. Los 256 bytes de datos (la orden `eeprom` del programa) se graban en la EEPROM del PIC, byte `i` en la dirección `i`.
+### Datos `table`
+
+Los 512 bytes viajan en las páginas 5 (direcciones 0–255) y 6 (256–511) de la imagen, un byte por palabra: la dirección `a` de una página está en su byte `2a`. El PC solo envía hasta la última página que usa, así que un programa sin `table` deja la tabla como estaba; dentro de una página enviada, lo no declarado vale 0. `readtable` más allá de 511 da la vuelta; `tablecopy` se corta en 511 y copia cada byte a la misma dirección de RAM.
+
+El cargador guarda hasta 3584 bytes de imagen en `0x1900`–`0x1FFF`. Borra la primera fila al empezar y la escribe tras recibir el `69`, así que una descarga cortada deja el chip sin programa. Los 256 bytes de datos (la orden `eeprom` del programa) se graban en la EEPROM del PIC, byte `i` en la dirección `i`.
 
 ## Sin confirmar
 

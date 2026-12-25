@@ -36,9 +36,15 @@ def fuente_c(casos):
         serie = serie.replace("\\x00", "\\000")
         src.append(f'static const char s{k}[] = "{serie}";')
         src.append(f"#define N{k} {len(c['espera']['serie'])}U")
+        tabla = [int(x) for par in c.get("tabla", {}).items() for x in par] + [0xFFFF, 0]
+        src.append(f"static const uint16_t t{k}[] = {{{','.join(map(str, tabla))}}};")
     src += [
         '#include "picaxe_run.h"',
-        "static uint16_t program_word(uint16_t i) { return i < prog_len ? prog[i] : 0; }",
+        "static const uint16_t *tab;",
+        "static uint16_t program_word(uint16_t i) {",
+        "    if (i < STORE_WORDS - 1U) return i < prog_len ? prog[i] : 0;",
+        "    for (const uint16_t *t = tab; t[0] != 0xFFFF; t += 2) { if (t[0] == i - (STORE_WORDS - 1U)) return t[1]; }",
+        "    return 0;", "}",
         "static void pin_write(uint8_t p, uint8_t a) { (void)p; (void)a; ++pulses; }",
         "static uint8_t pin_read(uint8_t p) { (void)p; return 0; }",
         "static uint16_t want_len;",
@@ -55,7 +61,7 @@ def fuente_c(casos):
         f"    out[k][{len(VARS)}] = (uint8_t)pulses; out[k][{len(VARS) + 1}] = (uint8_t)(pulses >> 8);",
         f"    out[k][{len(VARS) + 2}] = (uint8_t)bad; out[k][{len(VARS) + 3}] = (uint8_t)(got == len);",
         "}", "void main(void)", "{"]
-    src += [f"    test({k}, p{k}, sizeof p{k} / 2, s{k}, N{k});" for k in range(len(casos))]
+    src += [f"    tab = t{k}; test({k}, p{k}, sizeof p{k} / 2, s{k}, N{k});" for k in range(len(casos))]
     src += ["    for (;;) { NOP(); } // FIN", "}"]
     return src
 

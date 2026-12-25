@@ -11,14 +11,17 @@
 #define RX          PORTAbits.RA5   // pin 2, invertido: reposo en 0
 #define TX          LATAbits.LATA0  // pin 19, invertido
 #define BIT         833U            // ticks de Timer1 (4 MHz) a 4800 baudios
-// Programa: hasta 5 páginas de 512 bytes (2048 bytes para el usuario). Cada
-// par de bytes es una palabra de 14 bits, una de Flash.
-#define PAGES_MAX   5U
+// Páginas de 512 bytes; cada par de bytes es una palabra de 14 bits, una de
+// Flash. Las páginas 0 a 4 son el programa (2048 bytes para el usuario); la 5 y
+// la 6, los 512 bytes de table, un byte por palabra. El editor solo envía hasta
+// la última que usa, y las demás conservan lo que tenían.
+#define PROG_PAGES  5U
+#define PAGES_MAX   7U
 #define PAGE_BYTES  512U
 #define DATA_BYTES  256U            // datos EEPROM, van a la del PIC
 #define ROW_WORDS   32U
-#define STORE       0x1B00U         // Flash reservada en build.ps1
-#define STORE_WORDS (PAGES_MAX * PAGE_BYTES / 2U)
+#define STORE       0x1900U         // Flash reservada en build.ps1
+#define STORE_WORDS (PROG_PAGES * PAGE_BYTES / 2U)
 #define _XTAL_FREQ  16000000UL
 
 // Escribir la EEPROM tarda unos 5 ms y no detiene la CPU; antes de volver a
@@ -260,7 +263,10 @@ static bool download(void)
         !receive(&extra, 100) || extra >= PAGES_MAX) {
         return false;
     }
-    uint8_t next_low = 0;
+    // La última palabra de las páginas 4 y 5 guarda el primer byte de la
+    // siguiente mitad de table: si esta no llega, hay que conservarlo.
+    uint8_t next_low = extra >= PROG_PAGES - 1U
+        ? (uint8_t)flash_read(STORE + (uint16_t)extra * 256U + 255U) : 0U;
     for (uint8_t page = extra;; --page) {
         uint8_t first, high = 0;
         if (!receive(&first, 500)) {

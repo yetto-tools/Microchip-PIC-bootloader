@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **99** entradas que el compilador acepta: 19 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 65 pendiente.
+De **99** entradas que el compilador acepta: 22 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 62 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -90,9 +90,9 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | --- | --- | --- |
 | eeprom / data | comparada con el original | `eeprom 0,(1,2,3)` |
 | read / write | comparada con el original | `write 1,2 : read 1,b0` |
-| table | **pendiente** | `table 0,(1,2,3)` |
-| readtable | **pendiente** | `readtable 0,b0` |
-| tablecopy | **pendiente** | `tablecopy 0,4` |
+| table | comparada con el original | `table 0,(1,2,3)` |
+| readtable | comparada con el original | `readtable 0,b0` |
+| tablecopy | comparada con el original | `tablecopy 0,4` |
 
 ## Serie
 

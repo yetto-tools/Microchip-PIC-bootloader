@@ -35,6 +35,7 @@ Niveles de comprobación usados abajo:
 | `if…then…else` | Chip (LED, `if_then.bas`) |
 | Todas las comparaciones, `and`/`or`, `do…loop` | Simulador |
 | `sertxd` | **Original** |
+| `table` (512 bytes), `readtable`, `tablecopy`; la tabla se conserva si el programa no la cambia | **Original** (`table*.bas`) |
 | `and`, `or`, `xor`, `nand`, `nor`, `xnor`, `andnot`, `ornot`, `**`, `max`, `min`, `swap` | **Original** (`operaciones.bas`) |
 | `on…goto`, `on…gosub`, `branch`, `exit` | **Original** (`saltos.bas`) |
 | `lookup`, `lookdown`, `select case` | **Original** (`listas_select.bas`) |
@@ -61,7 +62,6 @@ Niveles de comprobación usados abajo:
 
 ### Memoria que falta
 
-- [ ] **Datos `table`, 512 bytes** (`table`, `readtable`, `tablecopy`). Figuran en el apéndice 6 del manual 2; no se ha capturado cómo viajan en la descarga.
 
 ### Órdenes por implementar
 
@@ -87,4 +87,4 @@ Algunas órdenes pendientes las puede traducir el compilador a otras que ya func
 1. Las comprobaciones pendientes que no necesitan hardware nuevo.
 2. Un programa real del usuario, para ver qué órdenes le faltan.
 3. Capturar las órdenes de datos y control que no piden hardware.
-4. `table`, y después `readadc` y `pwmout`.
+4. `readadc` y `pwmout`.

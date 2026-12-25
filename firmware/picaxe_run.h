@@ -18,9 +18,12 @@
 #define OP_MATH     0x15U   // 10101
 #define OP_NEXT     0x17U   // 10111
 #define OP_GOTO     0x19U   // 11001
-#define OP_LOOK     0x1AU   // 11010: lookup y lookdown
+#define OP_LOOK     0x1AU   // 11010: lookup, lookdown, on…goto y readtable
 #define OP_RETURN   0x1BU   // 11011
+#define OP_TABLECOPY 0x1FU  // 11111
 #define GOTO_BASE   22U
+#define TABLE_BYTES 512U    // datos de table, tras las páginas de programa
+#define TABLECOPY_TAIL 0x675U   // bits que siguen a su código de orden
 #define TABLE_GAP   16U     // bits entre el programa y la tabla de retornos
 #define STACK_DEPTH 8U
 #define VAR_BYTES   28U     // b0..b27
@@ -281,12 +284,36 @@ static void run_sertxd(void)
     }
 }
 
+// table empieza en la última palabra de la página 4 del programa.
+static uint8_t table_read(uint16_t address)
+{
+    return (uint8_t)program_word((uint16_t)(STORE_WORDS - 1U + address % TABLE_BYTES));
+}
+
+static void run_tablecopy(void)
+{
+    if (take(11) != TABLECOPY_TAIL) {
+        length = 0;
+        return;
+    }
+    uint16_t at = take_operand();
+    uint16_t count = take_operand();
+    for (; count && at < TABLE_BYTES; --count, ++at) {
+        ram_write(at, table_read(at));
+    }
+}
+
 // lookup: el valor número «key». lookdown: el número del último valor igual a
 // «key» (así responde el 20M2). Si no hay, el destino no cambia.
 static void run_look(void)
 {
     uint8_t kind = (uint8_t)take(4);    // 0000 on…goto, 0001 lookup, 0010 lookdown
     uint16_t key = take_operand();
+    if (kind == 0xEU) {                 // readtable: key es la dirección
+        (void)take(1);                  // siempre 1: una variable por orden
+        var_write((uint8_t)take(7), table_read(key));
+        return;
+    }
     if (kind == 0U) {                   // también branch
         uint16_t index = 0, target = 0;
         bool found = false;
@@ -394,6 +421,9 @@ static uint16_t run_step(void)
     }
     case OP_RANDOM:
         run_random();
+        break;
+    case OP_TABLECOPY:
+        run_tablecopy();
         break;
     case OP_LOOK:
         run_look();

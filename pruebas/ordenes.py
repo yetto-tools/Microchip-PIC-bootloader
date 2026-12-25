@@ -88,9 +88,9 @@ Datos|peeksfr / pokesfr|-|peeksfr $0C,b0
 Datos|time|-|w0 = time
 Memoria|eeprom / data|O|eeprom 0,(1,2,3)
 Memoria|read / write|O|write 1,2;read 1,b0
-Memoria|table|-|table 0,(1,2,3)
-Memoria|readtable|-|readtable 0,b0
-Memoria|tablecopy|-|tablecopy 0,4
+Memoria|table|O|table 0,(1,2,3)
+Memoria|readtable|O|readtable 0,b0
+Memoria|tablecopy|O|tablecopy 0,4
 Memoria|readmem / writemem|-|readmem 0,b0
 Serie|sertxd|O|sertxd("a")
 Serie|serout|-|serout B.1,T4800_4,("a")
