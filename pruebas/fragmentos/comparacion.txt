@@ -1,1 +1,1 @@
-a_cmp|w1=700;pwmout B.1,99,200;pwmduty B.1,w1;sertxd("a");pwmduty C.5,37;readadc10 B.4,w2;sertxd(#w2);pwmout B.1,off;sertxd("z")
+a_prog|pwmout B.1,255,0;main:;readadc10 B.6,w1;readadc B.6,b0;pwmduty B.1,w1;sertxd(#w1," ",#b0,13,10);pause 500;goto main

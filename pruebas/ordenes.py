@@ -99,15 +99,15 @@ Serie|serrxd|-|serrxd b0
 Serie|hsersetup / hserin / hserout|-|hsersetup B9600_4,%00;hserout 0,("a")
 Serie|debug|-|debug
 Serie|disconnect / reconnect|-|disconnect;reconnect
-Analógico y PWM|readadc|C|readadc C.1,b0
-Analógico y PWM|readadc10|C|readadc10 C.1,w0
+Analógico y PWM|readadc|O|readadc C.1,b0
+Analógico y PWM|readadc10|O|readadc10 C.1,w0
 Analógico y PWM|adcconfig / adcsetup|-|adcsetup = %0
 Analógico y PWM|calibadc|-|calibadc w0
 Analógico y PWM|fvrsetup|-|fvrsetup FVR2048
 Analógico y PWM|daclevel / dacsetup / readdac|-|dacsetup %10100000;daclevel 10
 Analógico y PWM|compsetup|-|compsetup %0,%0
 Analógico y PWM|touch / touch16|-|touch C.1,b0
-Analógico y PWM|pwmout / pwmduty|C|pwmout C.5,49,100
+Analógico y PWM|pwmout / pwmduty|O|pwmout C.5,49,100
 Analógico y PWM|hpwm|-|hpwm 0,0,0,49,100
 Analógico y PWM|pwm|-|pwm C.0,150,20
 Analógico y PWM|srlatch / srset / srreset|-|srset
