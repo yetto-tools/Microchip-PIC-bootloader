@@ -14,7 +14,7 @@ El eco empieza unas 2 ms después del inicio de cada byte, es decir, al terminar
 
 ## Comprobado en el PIC16F1829
 
-`firmware/loader20m2.c` (`./build.ps1 -Target 20M2Loader`) reproduce la secuencia: en `16f1829-program-blink-205309.vcd` PE6 hace un borrado y una descarga de `blink`, y el chip responde con 66 bytes de saludo y 768 de eco en cada uno, sin errores de trama. Después guarda el programa en Flash y lo ejecuta. La ejecución se comprobó en el simulador de MPLAB; en el chip está por probar.
+`firmware/loader20m2.c` (`./build.ps1 -Target 20M2Loader`) reproduce la secuencia: en `pruebas/capturas/16f1829-program-blink-205309.vcd` PE6 hace un borrado y una descarga de `blink`, y el chip responde con 66 bytes de saludo y 768 de eco en cada uno, sin errores de trama. Después guarda el programa en Flash y lo ejecuta. Qué está comprobado y qué falta: `ESTADO.md`.
 
 ## Formato del programa
 
@@ -69,4 +69,4 @@ El cargador guarda hasta 2560 bytes de imagen en `0x1B00`–`0x1FFF`. Borra la p
 
 ## Capturas
 
-`20m2-clear-memory.vcd` y `20m2-program-blink.vcd` (completas); `20m2-program-parcial.vcd` (cortada). Para decodificar: `python analyzer/decode.py <archivo>.vcd`.
+`20m2-clear-memory.vcd` y `20m2-program-blink.vcd` (completas); en `pruebas/capturas/`. Para decodificar: `python analyzer/decode.py <archivo>.vcd`.

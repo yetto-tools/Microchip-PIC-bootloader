@@ -1,3 +1,5 @@
 /build/
 /blink.err
 /blink-20m2.err
+pruebas/programas/*.err
+__pycache__/
