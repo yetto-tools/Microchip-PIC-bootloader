@@ -27,7 +27,11 @@ def fuente_c(casos):
            "static const uint16_t *prog;", "static uint16_t prog_len;", "static volatile uint16_t pulses;",
            "static const char *want;", "static uint16_t got;", "static uint8_t bad;", "static uint8_t ee[64];"]
     for k, c in enumerate(casos):
-        src.append(f"static const uint16_t p{k}[] = {{{','.join(map(str, c['palabras']))}}};")
+        palabras = list(c["palabras"])
+        for i, w in c.get("cola", []):              # tabla de retornos de gosub
+            palabras += [0] * (i + 1 - len(palabras))
+            palabras[i] = w
+        src.append(f"static const uint16_t p{k}[] = {{{','.join(map(str, palabras))}}};")
         serie = c["espera"]["serie"].encode("unicode_escape").decode().replace('"', '\\"')
         serie = serie.replace("\\x00", "\\000")
         src.append(f'static const char s{k}[] = "{serie}";')

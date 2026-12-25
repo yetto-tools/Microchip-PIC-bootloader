@@ -1,0 +1,7 @@
+s_on1|main:;on b0 goto main,uno,dos;toggle B.1;uno:;toggle B.2;dos:;toggle B.3
+s_on2|main:;on b0 gosub uno,dos;end;uno:;return;dos:;return
+s_on3|main:;on w1 goto main;toggle B.1
+s_br|main:;branch b0,(main,uno);toggle B.1;uno:;toggle B.2
+s_ex1|do;exit;loop;toggle B.1
+s_ex2|for b0=1 to 10;if b0=3 then exit;toggle B.2;next b0
+s_ex3|for b0=1 to 10;exit;next b0

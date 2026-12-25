@@ -7,6 +7,9 @@
 | `variantes.json` | Fragmentos de BASIC y el código de bits que genera el compilador |
 | `capturas/` | Capturas del analizador de la primera fase (`.bin` original y `.vcd`) |
 | `comparar.ps1` | Descarga a un chip real y compara la salida |
+| `capturar.py` | Compila fragmentos, los captura con el analizador y los añade a `variantes.json` |
+| `desensamblar.py` | Muestra las órdenes de un fragmento capturado |
+| `fragmentos/` | Listas de fragmentos para `capturar.py` |
 | `simular.py` | Ejecuta el intérprete en el simulador de MPLAB, sin hardware |
 | `ORDENES.md` | Todas las órdenes del 20M2 y su estado; lo genera `ordenes.py` |
 
@@ -28,6 +31,7 @@ Sirve igual para el 20M2 original y para el PIC16F1829: así se compara.
 | `ram` | `peek`, `poke`, `bptr`, vuelta en 512, `b0` = dirección 0 | Una línea de 15 valores |
 | `listas_select` | `lookup`, `lookdown`, `select case`, índices fuera de la lista | Dos líneas, iguales al `.esperado` |
 | `random` | Secuencia de `random` en palabra y byte | Cuatro líneas, iguales al `.esperado` |
+| `saltos` | `on…goto`, `on…gosub`, `branch`, `exit` | `abcx A.B.. PQ- 123 4 5 nnmnnmnnm` |
 | `blink` | `toggle`, `pause`, `goto` | `B.2` y `B.3` alternan cada medio segundo |
 | `gosub` | `gosub`, `return`, `wait` | `B.2` y `B.3` alternan |
 | `for_next` | `for` subiendo y bajando | `B.2` 3 destellos, `B.3` 5 |

@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **99** entradas que el compilador acepta: 11 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 73 pendiente.
+De **99** entradas que el compilador acepta: 15 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 69 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -46,11 +46,11 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | and / or en if | solo en simulador | `if b0 = 1 and b1 = 2 then : end : endif` |
 | for…next | probada en el chip | `for b0 = 1 to 3 : next b0` |
 | do…loop, while, until | solo en simulador | `do while b0 < 3 : inc b0 : loop` |
-| exit | **pendiente** | `do : exit : loop` |
+| exit | comparada con el original | `do : exit : loop` |
 | select case | comparada con el original | `select case b0 : case 1 : inc b1 : else : dec b1 : endselect` |
-| on…goto | **pendiente** | `main: : on b0 goto main,main` |
-| on…gosub | **pendiente** | `on b0 gosub s,s : end : s: : return` |
-| branch | **pendiente** | `main: : branch b0,(main,main)` |
+| on…goto | comparada con el original | `main: : on b0 goto main,main` |
+| on…gosub | comparada con el original | `on b0 gosub s,s : end : s: : return` |
+| branch | comparada con el original | `main: : branch b0,(main,main)` |
 | end | solo en simulador | `end` |
 | stop | **pendiente** | `stop` |
 | reset | **pendiente** | `reset` |

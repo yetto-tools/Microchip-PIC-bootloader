@@ -1,0 +1,5 @@
+s_r1|gosub uno;uno:;return
+s_r2|gosub uno;gosub uno;uno:;return
+s_r3|gosub uno;gosub dos;gosub uno;uno:;return;dos:;return
+s_on2|main:;on b0 gosub uno,dos;end;uno:;return;dos:;return
+s_on4|on b0 gosub uno;gosub uno;on b0 gosub uno,uno;end;uno:;return

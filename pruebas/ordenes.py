@@ -47,11 +47,11 @@ Control|if…then / else / endif|C|if b0 = 1 then;inc b0;else;dec b0;endif
 Control|and / or en if|S|if b0 = 1 and b1 = 2 then;end;endif
 Control|for…next|C|for b0 = 1 to 3;next b0
 Control|do…loop, while, until|S|do while b0 < 3;inc b0;loop
-Control|exit|-|do;exit;loop
+Control|exit|O|do;exit;loop
 Control|select case|O|select case b0;case 1;inc b1;else;dec b1;endselect
-Control|on…goto|-|main:;on b0 goto main,main
-Control|on…gosub|-|on b0 gosub s,s;end;s:;return
-Control|branch|-|main:;branch b0,(main,main)
+Control|on…goto|O|main:;on b0 goto main,main
+Control|on…gosub|O|on b0 gosub s,s;end;s:;return
+Control|branch|O|main:;branch b0,(main,main)
 Control|end|S|end
 Control|stop|-|stop
 Control|reset|-|reset

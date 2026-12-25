@@ -21,6 +21,7 @@
 #define OP_LOOK     0x1AU   // 11010: lookup y lookdown
 #define OP_RETURN   0x1BU   // 11011
 #define GOTO_BASE   22U
+#define TABLE_GAP   16U     // bits entre el programa y la tabla de retornos
 #define STACK_DEPTH 8U
 #define VAR_BYTES   28U     // b0..b27
 #ifndef RAM_BYTES
@@ -265,8 +266,23 @@ static void run_sertxd(void)
 // «key» (así responde el 20M2). Si no hay, el destino no cambia.
 static void run_look(void)
 {
-    uint8_t kind = (uint8_t)take(4);    // 0001 lookup, 0010 lookdown
+    uint8_t kind = (uint8_t)take(4);    // 0000 on…goto, 0001 lookup, 0010 lookdown
     uint16_t key = take_operand();
+    if (kind == 0U) {                   // también branch
+        uint16_t index = 0, target = 0;
+        bool found = false;
+        do {
+            uint16_t here = take(14);
+            if (index++ == key) {
+                target = here;
+                found = true;
+            }
+        } while (pc < length && take(1));
+        if (found) {
+            jump(target);
+        }
+        return;
+    }
     uint8_t dest = (uint8_t)take(7);
     uint16_t result = 0;
     bool found = false;
@@ -373,13 +389,17 @@ static uint16_t run_step(void)
         jump(take(14));
         break;
     case OP_GOSUB: {
-        (void)take(8);  // número de la llamada; aquí basta la pila
+        uint8_t number = (uint8_t)take(8);
         uint16_t target = take(14);
         if (depth == STACK_DEPTH) {
             length = 0;
             break;
         }
-        stack[depth++] = pc;
+        // El retorno no es la orden siguiente: on…gosub llama desde una tabla.
+        // Sale de la tabla que el compilador pone tras el programa.
+        pc = (uint16_t)(length + TABLE_GAP + 14U * (number - 1U));
+        uint16_t back = take(14) - GOTO_BASE;
+        stack[depth++] = back < length ? back : length;
         jump(target);
         break;
     }

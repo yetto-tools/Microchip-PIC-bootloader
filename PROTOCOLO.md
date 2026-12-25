@@ -28,7 +28,8 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `pause` ms | `011111` + número |
 | `goto` | `11001` + 14 bits: posición del destino en bits + 22 |
 | `gosub` | `01110` + número de llamada (8 bits) + destino (14 bits, como `goto`) |
-| `return` | `11011` |
+| `return` | `11011`; vuelve según la tabla de retornos |
+| `on…goto`, `branch` | `11010` + `0000` + clave (operando) + primer destino (14 bits) + por cada otro `1` + destino + `0` |
 | `end`, y final del programa | `011011` + `11` |
 | `let v = x` | `01010` + operando + variable |
 | `let` con operaciones, `inc`, `dec` | `10101` + operando + variable + operación (4 bits) + «sigue» (1 bit); si sigue, otro operando y otra operación |
@@ -50,7 +51,7 @@ Un **operando** es `1` + constante o `0` + variable. Una **variable** son 7 bits
 
 La RAM son 512 bytes y los 28 primeros son `b0`–`b27`. Las direcciones y `bptr` dan la vuelta en 512. Códigos especiales de variable: `bptr` `1110111`, `@bptr` `1111001`, `@bptrinc` `1111011`, `@bptrdec` `1111101`.
 
-`wait n` se compila como `pause` n×1000. Tras el final del programa hay una tabla de retornos que el cargador no usa: guarda su propia pila de 8 niveles.
+`wait n` se compila como `pause` n×1000. La tabla de retornos empieza 16 bits después del final del programa; la entrada `n` (desde 1) ocupa 14 bits y vale la posición de retorno + 22. `gosub #n` vuelve ahí, no a la orden siguiente: `on…gosub` es un `goto` a un `on…goto` que salta a una tabla de `gosub` con el mismo número. El cargador anida hasta 8. `exit` es un `goto`.
 
 Número: `00`+1 bit, `01`+4 bits, `10`+8 bits o `11`+16 bits. Pines: `B.0`–`B.7` son 0–7 y `C.0`–`C.7` son 8–15. `read` y `write` con `word` o con varias variables llegan como órdenes sueltas. No se han estudiado las demás órdenes.
 
