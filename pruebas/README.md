@@ -88,7 +88,9 @@ Las entradas sin `espera` son evidencia del formato. En las demás con `comparad
 | 3 000 `toggle` | 6,5 | 5,7 |
 | 3 000 `if` + `gosub` | 18,8 | 11,5 |
 | `pause 5000` | 5,0 | 5,0 |
-| 10 000 ciclos vacíos, con 2 tareas | 8,0 | 20,3 |
-| 3 000 cálculos, con 2 tareas | 5,1 | 13,6 |
+| 10 000 ciclos vacíos, con 2 tareas | 8,0 | 9,7 |
+| 3 000 cálculos, con 2 tareas | 5,1 | 6,6 |
+
+Con tareas el cargador sube a 32 MHz; ahí `pwmout` saldría al doble de frecuencia (sin comparar con el original).
 
 `python pruebas/ciclos.py f5 t1` cuenta en el simulador los ciclos que gasta el intérprete por orden.

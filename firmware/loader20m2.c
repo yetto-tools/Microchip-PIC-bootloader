@@ -248,7 +248,7 @@ static void chip_reset(void)
     LATA = 0;
     LATB = 0;
     LATC = 0;
-    __delay_ms(5);
+    __delay_ms(10);     // a 32 MHz son 5 ms
     RESET();
 }
 
@@ -436,9 +436,24 @@ static bool download(void)
     return true;
 }
 
+// Con tareas el 20M2 sube su reloj; este pasa de 16 a 32 MHz (8 MHz y PLL ×4).
+// El Timer1 sigue a 4 MHz, así que MS y BIT no cambian. __delay_ms() y el PWM
+// sí van al doble.
+static void set_clock(bool fast)
+{
+    if (fast) {
+        OSCCON = 0xF0;      // SPLLEN, IRCF = 8 MHz
+        while (!OSCSTATbits.PLLR) {
+        }
+        T1CON = 0x11;       // Timer1, Fosc/4 entre 2
+    } else {
+        OSCCON = 0x78;      // 16 MHz
+        T1CON = 0x01;       // Timer1, Fosc/4
+    }
+}
+
 void main(void)
 {
-    OSCCONbits.IRCF = 0b1111;  // 16 MHz HFINTOSC
     ANSELA = 0;
     ANSELB = 0;
     ANSELC = 0;
@@ -449,10 +464,10 @@ void main(void)
     TRISAbits.TRISA5 = 1;
     TX = 0;
     TRISAbits.TRISA0 = 0;
-    T1CON = 0x01;  // Timer1, Fosc/4
     CCPTMRS = 0x4A;  // CCP1 y CCP2 con Timer6, CCP3 con Timer2, CCP4 con Timer4
 
     run_reset();
+    set_clock(program_tasks() != 0U);
     uint8_t high_ms = 0;
     uint16_t tick = now();
     for (;;) {
@@ -464,8 +479,10 @@ void main(void)
             high_ms = RX ? high_ms + 1U : 0U;
             if (high_ms >= 5U) {
                 pins_safe();
+                set_clock(false);
                 (void)download();
                 run_reset();
+                set_clock(program_tasks() != 0U);
                 high_ms = 0;
                 tick = now();
             }
