@@ -80,6 +80,12 @@ Medido en el 20M2 original con programas de 5, 753, 1410 y 2028 bytes; los cuatr
 
 La imagen es un `00` seguido de las palabras de 16 bits, así que las palabras cruzan de un bloque al siguiente. El eco induce a veces un `FF` espurio en la línea del PC, unos 2,7 ms después de un byte; hay que descartarlo al decodificar capturas.
 
+### Tareas en paralelo
+
+El primer byte de la imagen (`00` sin tareas) lleva un bit por cada `startN:`. El código de todas va seguido; la entrada `n` (1 a 7) de la tabla de retornos es el comienzo de la tarea `n`, y los retornos de `gosub` pasan a la entrada número + 7. `suspend`, `resume` y `restart` son `00100` + tarea (operando) + `111`, `110` o `101` (`toggle` termina en `000`). `task` es la variable `0110001`.
+
+Medido en el original: ejecuta una orden de cada tarea por turnos; `end` en cualquiera detiene todo; `pause` sigue contando en una tarea suspendida y, con varias tareas, va a saltos de unos 20 ms. El cargador guarda el mapa de tareas en la fila `0x18E0`.
+
 ### `pwmduty`
 
 El compilador lo convierte en una secuencia fija de accesos a registros, entre dos marcas en la dirección 36. Solo cambian 11 bits tras el primer `11111`, que identifican la pata (`0x6D3` = `B.1`, `0x6DA` = `C.2`, `0x6BA` = `C.3`, `0x6B3` = `C.5`), y el ciclo, que aparece dos veces como operando. El cargador reconoce la secuencia; no emula los registros.
@@ -88,7 +94,7 @@ El compilador lo convierte en una secuencia fija de accesos a registros, entre d
 
 Los 512 bytes viajan en las páginas 5 (direcciones 0–255) y 6 (256–511) de la imagen, un byte por palabra: la dirección `a` de una página está en su byte `2a`. El PC solo envía hasta la última página que usa, así que un programa sin `table` deja la tabla como estaba; dentro de una página enviada, lo no declarado vale 0. `readtable` más allá de 511 da la vuelta; `tablecopy` se corta en 511 y copia cada byte a la misma dirección de RAM.
 
-El cargador guarda hasta 3584 bytes de imagen en `0x1900`–`0x1FFF`. Borra la primera fila al empezar y la escribe tras recibir el `69`, así que una descarga cortada deja el chip sin programa. Los 256 bytes de datos (la orden `eeprom` del programa) se graban en la EEPROM del PIC, byte `i` en la dirección `i`.
+El cargador guarda hasta 3584 bytes de imagen en `0x1900`–`0x1FFF`, más la fila del mapa de tareas. Borra la primera fila al empezar y la escribe tras recibir el `69`, así que una descarga cortada deja el chip sin programa. Los 256 bytes de datos (la orden `eeprom` del programa) se graban en la EEPROM del PIC, byte `i` en la dirección `i`.
 
 ## Sin confirmar
 

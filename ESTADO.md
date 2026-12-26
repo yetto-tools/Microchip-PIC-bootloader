@@ -35,6 +35,7 @@ Niveles de comprobación usados abajo:
 | `if…then…else` | Chip (LED, `if_then.bas`) |
 | Todas las comparaciones, `and`/`or`, `do…loop` | Simulador |
 | `sertxd` | **Original** |
+| Tareas en paralelo (`start0:`…), `suspend`, `resume`, `restart`, `task` | **Original** (`tareas_orden.bas`, `tareas_control.bas`) con 2 y 3 tareas; con más, sin probar |
 | `bit0`–`bit31`, `-x`, `not x`, `bcdtoascii`, `bintoascii`, `time`, `disabletime`, `enabletime`, `reset` | **Original** (`calculo.bas`) |
 | `&`, `\|`, `^` | Se compilan igual que `and`, `or`, `xor` |
 | Entradas TTL, como el 20M2 (este PIC arranca en Schmitt) | **Chip**: las pruebas en serie siguen pasando; el pulsador, sin repetir |
@@ -75,7 +76,6 @@ Lista completa, orden por orden, en [`pruebas/ORDENES.md`](pruebas/ORDENES.md): 
 
 | Grupo | Ejemplos | Hardware para probar |
 | --- | --- | --- |
-| Tareas en paralelo (hasta 8) | `start0:`…`start7:`, `suspend`, `resume`, `restart` | LED |
 | Analógico y PWM | `hpwm`, `touch`, `calibadc`, `dacsetup` | potenciómetro, LED |
 | Sonido, servo, sensores | `sound`, `tune`, `servo`, `pulsin`, `count` | según el caso |
 | Comunicaciones | `serin`, `serout`, I2C, `irin`, `kbin` | según el caso |

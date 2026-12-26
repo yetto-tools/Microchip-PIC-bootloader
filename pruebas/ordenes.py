@@ -59,9 +59,9 @@ Control|run|-|run 0
 Control|setint (interrupciones)|-|setint %00000010,%00000010;end;interrupt:;return
 Control|setintflags|-|setintflags %0,%1
 Control|hintsetup|-|hintsetup %0
-Control|tareas start0: … start7:|-|start0:;goto start0;start1:;goto start1
-Control|suspend / resume|-|start0:;suspend 1;resume 1;goto start0;start1:;goto start1
-Control|restart|-|start0:;restart 1;goto start0;start1:;goto start1
+Control|tareas start0: … start7:|O|start0:;goto start0;start1:;goto start1
+Control|suspend / resume|O|start0:;suspend 1;resume 1;goto start0;start1:;goto start1
+Control|restart|O|start0:;restart 1;goto start0;start1:;goto start1
 Datos|let + - * /|O|b0 = b1 + 2 * 3 / 4
 Datos|let //|S|b0 = b1 // 2
 Datos|let and / or / xor, nand, nor, xnor, andnot, ornot|O|b0 = b1 and 3

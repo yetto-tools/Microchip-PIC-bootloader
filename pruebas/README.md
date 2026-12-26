@@ -40,6 +40,8 @@ Sirve igual para el 20M2 original y para el PIC16F1829: así se compara.
 | `analogicas_fluido` | Lo mismo sin pausa | El brillo cambia de forma continua |
 | Medida del PWM | Frecuencia y ciclo en `B.1` | Con el analizador en la pata 17 ([montaje](diagramas/medir-pwm.svg)): mismo periodo y ciclo que el 20M2 |
 | `calculo` | `reset`, variables de bit, `-x`, `not`, `bcdtoascii`, `bintoascii`, `time` | Seis líneas, iguales al `.esperado` |
+| `tareas_orden` | Reparto entre dos tareas | `0a12b345cdef` |
+| `tareas_control` | `suspend`, `resume`, `restart`, `task`, `end`, `gosub` en tareas | La primera línea, igual al `.esperado` |
 | `blink` | `toggle`, `pause`, `goto` | `B.2` y `B.3` alternan cada medio segundo |
 | `gosub` | `gosub`, `return`, `wait` | `B.2` y `B.3` alternan |
 | `for_next` | `for` subiendo y bajando | `B.2` 3 destellos, `B.3` 5 |

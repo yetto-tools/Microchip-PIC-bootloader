@@ -31,6 +31,7 @@ def fuente_c(casos):
         for i, w in c.get("cola", []):              # tabla de retornos de gosub
             palabras += [0] * (i + 1 - len(palabras))
             palabras[i] = w
+        src.append(f"#define M{k} {c.get('tareas', 0)}U")
         src.append(f"static const uint16_t p{k}[] = {{{','.join(map(str, palabras))}}};")
         serie = c["espera"]["serie"].encode("unicode_escape").decode().replace('"', '\\"')
         serie = serie.replace("\\x00", "\\000")
@@ -58,18 +59,20 @@ def fuente_c(casos):
         "static void pwm_duty(uint8_t p, uint16_t d) { serial_out('D'); hex(p, 1); hex(d, 3); }",
         "static void pwm_stop(void) { }",
         "static void run_reset(void);",
+        "static uint8_t mask;",
+        "static uint8_t program_tasks(void) { return mask; }",
         "static void chip_reset(void) { run_reset(); }",
         f"static volatile uint8_t out[{len(casos)}][{FILA}];",
         f"static const uint8_t keep[] = {{{','.join(map(str, VARS))}}};",
         "static void test(uint8_t k, const uint16_t *p, uint16_t n, const char *s, uint16_t len)", "{",
         "    prog = p; prog_len = n; want = s; want_len = len; got = 0; bad = 0; pulses = 0;",
         "    ee[0] = 10; ee[1] = 20; ee[2] = 30; ee[50] = 0;", "    run_reset();",
-        "    for (uint16_t i = 0; i < 5000U && pc < length; ++i) { for (uint16_t ms = run_step(); ms; --ms) run_ms(); }",
+        "    for (uint32_t ms = 0, n = 0; n < 5000U && ms < 40000U && length;) { if (run_step()) ++n; else { run_ms(); ++ms; } }",
         f"    for (uint8_t v = 0; v < {len(VARS)}; ++v) {{ out[k][v] = ram[keep[v]]; }}",
         f"    out[k][{len(VARS)}] = (uint8_t)pulses; out[k][{len(VARS) + 1}] = (uint8_t)(pulses >> 8);",
         f"    out[k][{len(VARS) + 2}] = (uint8_t)bad; out[k][{len(VARS) + 3}] = (uint8_t)(got == len);",
         "}", "void main(void)", "{"]
-    src += [f"    tab = t{k}; test({k}, p{k}, sizeof p{k} / 2, s{k}, N{k});" for k in range(len(casos))]
+    src += [f"    tab = t{k}; mask = M{k}; test({k}, p{k}, sizeof p{k} / 2, s{k}, N{k});" for k in range(len(casos))]
     src += ["    for (;;) { NOP(); } // FIN", "}"]
     return src
 

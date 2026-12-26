@@ -40,7 +40,7 @@ def descargado(vcd):
     fin = 1 + (bits + 13) // 14
     # Tras el programa va la tabla de retornos de gosub.
     cola = [[i, w] for i, w in enumerate(palabras) if i >= fin and w]
-    return bits, palabras[:fin], cola
+    return bits, palabras[:fin], cola, datos[0]
 
 
 def capturar(nombre, fuente, args, carpeta):
@@ -79,7 +79,7 @@ def main():
             nombre, ordenes = linea.split("|", 1)
             fuente = ordenes.replace(";", "\n")
             try:
-                bits, palabras, cola = capturar(nombre, fuente, args, Path(tmp))
+                bits, palabras, cola, tareas = capturar(nombre, fuente, args, Path(tmp))
             except (ValueError, StopIteration, subprocess.TimeoutExpired) as e:
                 print(f"{nombre}: FALLO {e}", flush=True)
                 fallos += 1
@@ -88,7 +88,8 @@ def main():
             print(f"{nombre}: {bits} bits {flujo}  <- {ordenes}", flush=True)
             variantes = [v for v in variantes if v["nombre"] != nombre]
             variantes.append({"nombre": nombre, "grupo": args.grupo, "fuente": fuente,
-                              "bits": bits, "palabras": palabras, **({"cola": cola} if cola else {})})
+                              "bits": bits, "palabras": palabras, **({"cola": cola} if cola else {}),
+                              **({"tareas": tareas} if tareas else {})})
             if cola:
                 print("   cola", [(i, f"{w:014b}") for i, w in cola])
     filas = ",\n".join(json.dumps(v, ensure_ascii=False) for v in variantes)

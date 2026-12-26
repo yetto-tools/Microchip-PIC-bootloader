@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **100** entradas que el compilador acepta: 34 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 51 pendiente.
+De **100** entradas que el compilador acepta: 37 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 48 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -56,9 +56,9 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | reset | comparada con el original | `reset` |
 | run | **pendiente** | `run 0` |
 | setint (interrupciones) | **pendiente** | `setint %00000010,%00000010 : end : interrupt: : return` |
-| tareas start0: … start7: | **pendiente** | `start0: : goto start0 : start1: : goto start1` |
-| suspend / resume | **pendiente** | `start0: : suspend 1 : resume 1 : goto start0 : start1: : goto start1` |
-| restart | **pendiente** | `start0: : restart 1 : goto start0 : start1: : goto start1` |
+| tareas start0: … start7: | comparada con el original | `start0: : goto start0 : start1: : goto start1` |
+| suspend / resume | comparada con el original | `start0: : suspend 1 : resume 1 : goto start0 : start1: : goto start1` |
+| restart | comparada con el original | `start0: : restart 1 : goto start0 : start1: : goto start1` |
 
 ## Datos
 

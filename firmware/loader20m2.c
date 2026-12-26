@@ -22,6 +22,7 @@
 #define DATA_BYTES  256U            // datos EEPROM, van a la del PIC
 #define ROW_WORDS   32U
 #define STORE       0x1900U         // Flash reservada en build.ps1
+#define TASKS_AT    (STORE - ROW_WORDS)     // fila con el mapa de tareas
 #define STORE_WORDS (PROG_PAGES * PAGE_BYTES / 2U)
 #define _XTAL_FREQ  16000000UL
 
@@ -233,6 +234,11 @@ static void pwm_stop(void)
 }
 
 // reset: el PIC arranca de nuevo, con todas las patas como entradas.
+static uint8_t program_tasks(void)
+{
+    return (uint8_t)flash_read(TASKS_AT);
+}
+
 #include "picaxe_run.h"
 
 static void chip_reset(void)
@@ -366,6 +372,7 @@ static bool download(void)
     // siguiente mitad de table: si esta no llega, hay que conservarlo.
     uint8_t next_low = extra >= PROG_PAGES - 1U
         ? (uint8_t)flash_read(STORE + (uint16_t)extra * 256U + 255U) : 0U;
+    uint8_t tasks = 0;
     for (uint8_t page = extra;; --page) {
         uint8_t first, high = 0;
         if (!receive(&first, 500)) {
@@ -407,6 +414,7 @@ static bool download(void)
         }
         next_low = first;
         if (page == 0) {
+            tasks = first;      // el primer byte de la imagen: un bit por tarea
             break;
         }
     }
@@ -419,6 +427,11 @@ static bool download(void)
     if (!receive(&byte, 500) || byte != 0x69) {
         return false;
     }
+    for (uint8_t i = 0; i < ROW_WORDS; ++i) {
+        row[i] = 0;
+    }
+    row[0] = tasks;
+    flash_row(TASKS_AT, row);
     flash_row(STORE, first_row);
     return true;
 }
@@ -440,16 +453,12 @@ void main(void)
     CCPTMRS = 0x4A;  // CCP1 y CCP2 con Timer6, CCP3 con Timer2, CCP4 con Timer4
 
     run_reset();
-    uint16_t pause_ms = 0;
     uint8_t high_ms = 0;
     uint16_t tick = now();
     for (;;) {
         if ((uint16_t)(now() - tick) >= MS) {
             tick += MS;
             run_ms();
-            if (pause_ms) {
-                --pause_ms;
-            }
             // Un byte mantiene la línea alta menos de 2 ms; 5 ms seguidos es
             // la señal de búsqueda del editor.
             high_ms = RX ? high_ms + 1U : 0U;
@@ -457,13 +466,10 @@ void main(void)
                 pins_safe();
                 (void)download();
                 run_reset();
-                pause_ms = 0;
                 high_ms = 0;
                 tick = now();
             }
         }
-        if (!pause_ms) {
-            pause_ms = run_step();
-        }
+        (void)run_step();
     }
 }

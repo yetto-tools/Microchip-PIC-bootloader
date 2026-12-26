@@ -1,7 +1,7 @@
 // Intérprete del formato observado (ver PROTOCOLO.md). Sin dependencias del
 // PIC: firmware/loader20m2.c aporta program_word(), pin_write(), pin_read(),
 // serial_out(), data_read(), data_write(), adc_read(), pwm_start(),
-// pwm_duty() y pwm_stop().
+// pwm_duty(), pwm_stop(), chip_reset() y program_tasks().
 #define OP_HIGH     0x00U   // 00000
 #define OP_LOW      0x01U   // 00001
 #define OP_TOGGLE   0x04U   // 00100
@@ -40,6 +40,13 @@
 #define VAR_TEMP    0x71U   // temporal que usa swap
 #define VAR_TIME    0x3FU   // segundos desde el arranque
 #define TIME_TAIL   0x618U  // tras 11111: disabletime (+11000) y enabletime (+11001)
+#define VAR_TASK    0x31U   // número de la tarea en curso
+#define TASKS       8U      // start0: … start7:
+#define TASK_TICK   20U     // ms: resolución de pause con varias tareas
+#define BIT_OF(n)   ((uint8_t)(1U << (n)))
+#define TOGGLE_SUSPEND 7U   // los 3 bits tras la pata de toggle
+#define TOGGLE_RESUME  6U
+#define TOGGLE_RESTART 5U
 #define SWAP_LOCK   36U     // dirección que swap marca al empezar y al acabar
 #define PIN_LOW     0U
 #define PIN_HIGH    1U
@@ -56,33 +63,27 @@ static void pwm_start(uint8_t pin, uint8_t period, uint16_t duty, uint8_t timer)
 static void pwm_duty(uint8_t pin, uint16_t duty);
 static void pwm_stop(void);
 static void chip_reset(void);                     // orden reset
+static uint8_t program_tasks(void);               // un bit por tarea; 0 = sin tareas
 
 static uint16_t pc;          // posición en bits
 static uint16_t length;      // bits del programa; 0 = nada que ejecutar
 
-static uint16_t stack[STACK_DEPTH];   // direcciones de retorno
-static uint8_t depth;
+// Las tareas se turnan orden a orden, como en el 20M2. La posición de la tarea
+// en curso está en pc; la de las demás, en task_pc.
+static uint8_t task;
+static uint8_t alive;                 // un bit por tarea que existe
+static uint8_t suspended;
+static uint8_t tick_ms;
+static uint16_t task_pc[TASKS];
+static uint16_t wait_ms[TASKS];       // lo que queda de su pause
+static uint16_t stack[TASKS][STACK_DEPTH];   // direcciones de retorno
+static uint8_t depth[TASKS];
 static uint8_t ram[RAM_BYTES];
 static uint16_t bptr;
 static uint16_t temp;
 static uint16_t seconds;
 static uint16_t milliseconds;
 static bool time_off;
-
-static void run_reset(void)
-{
-    seconds = 0;
-    milliseconds = 0;
-    time_off = false;
-    depth = 0;
-    for (uint16_t i = 0; i < RAM_BYTES; ++i) {
-        ram[i] = 0;
-    }
-    bptr = 0;
-    uint16_t total = program_word(0);  // bits + 24
-    length = (total > 24U && total <= 24U + (STORE_WORDS - 1U) * 14U) ? total - 24U : 0U;
-    pc = 0;
-}
 
 static uint16_t take(uint8_t count)
 {
@@ -100,6 +101,48 @@ static uint16_t take(uint8_t count)
     return value;
 }
 
+// Entrada n (desde 1) de la tabla que sigue al programa: el retorno del gosub
+// número n o, en las entradas 1 a 7, dónde empieza la tarea n.
+static uint16_t table_entry(uint8_t number)
+{
+    uint16_t keep = pc;
+    pc = (uint16_t)(length + TABLE_GAP + 14U * (number - 1U));
+    uint16_t target = take(14) - GOTO_BASE;
+    pc = keep;
+    return target < length ? target : length;
+}
+
+static uint16_t task_start(uint8_t n)
+{
+    return n ? table_entry(n) : 0U;
+}
+
+static void run_reset(void)
+{
+    seconds = 0;
+    milliseconds = 0;
+    time_off = false;
+    for (uint16_t i = 0; i < RAM_BYTES; ++i) {
+        ram[i] = 0;
+    }
+    bptr = 0;
+    uint16_t total = program_word(0);  // bits + 24
+    length = (total > 24U && total <= 24U + (STORE_WORDS - 1U) * 14U) ? total - 24U : 0U;
+    alive = program_tasks();
+    if (!alive) {
+        alive = 1;
+    }
+    suspended = 0;
+    tick_ms = 0;
+    for (uint8_t n = 0; n < TASKS; ++n) {
+        task_pc[n] = (alive & BIT_OF(n)) ? task_start(n) : 0U;
+        wait_ms[n] = 0;
+        depth[n] = 0;
+    }
+    task = TASKS - 1U;          // el primer turno es el de la tarea 0
+    pc = task_pc[task];
+}
+
 static uint8_t ram_read(uint16_t address)
 {
     return ram[address % RAM_BYTES];
@@ -113,6 +156,20 @@ static void ram_write(uint16_t address, uint8_t value)
 // La plataforma la llama cada milisegundo.
 static void run_ms(void)
 {
+    // Con varias tareas el 20M2 cuenta las pausas a saltos de unos 20 ms: así
+    // dos pause iguales terminan en el mismo turno.
+    uint8_t passed = 1;
+    if (alive != 1U) {
+        if (++tick_ms < TASK_TICK) {
+            passed = 0;
+        } else {
+            tick_ms = 0;
+            passed = TASK_TICK;
+        }
+    }
+    for (uint8_t n = 0; n < TASKS; ++n) {
+        wait_ms[n] = wait_ms[n] > passed ? (uint16_t)(wait_ms[n] - passed) : 0U;
+    }
     if (++milliseconds >= 1000U) {
         milliseconds = 0;
         if (!time_off) {
@@ -129,6 +186,9 @@ static uint16_t var_read(uint8_t code)
     }
     if (code == VAR_TIME) {
         return seconds;
+    }
+    if (code == VAR_TASK) {
+        return task;
     }
     if (code == VAR_BPTR) {
         return bptr % RAM_BYTES;    // de 511 pasa a 0
@@ -441,12 +501,55 @@ static void run_random(void)
     var_write(var, (uint16_t)(value << 1) | (parity & 1U));
 }
 
-// Ejecuta una orden y devuelve los milisegundos que hay que esperar.
-// Una orden desconocida detiene el programa.
-static uint16_t run_step(void)
+// toggle, o suspend, resume y restart: el mismo código con otra terminación.
+static void run_toggle(void)
 {
+    uint8_t value = (uint8_t)take_operand();
+    uint8_t kind = (uint8_t)take(3);
+    if (!kind) {
+        pin_write(value, PIN_TOGGLE);
+        return;
+    }
+    if (value >= TASKS || !(alive & BIT_OF(value))) {
+        return;
+    }
+    if (kind == TOGGLE_SUSPEND) {
+        suspended |= BIT_OF(value);
+        return;
+    }
+    suspended &= (uint8_t)~BIT_OF(value);
+    if (kind == TOGGLE_RESTART) {
+        wait_ms[value] = 0;
+        depth[value] = 0;
+        task_pc[value] = task_start(value);
+        if (value == task) {
+            pc = task_pc[value];
+        }
+    }
+}
+
+// Ejecuta una orden de la siguiente tarea que no esté en pausa ni suspendida;
+// false si ahora no hay ninguna. Una orden desconocida detiene el programa.
+static bool run_step(void)
+{
+    if (!length) {
+        return false;
+    }
+    uint8_t next = task, tries = TASKS;
+    do {
+        next = (uint8_t)((next + 1U) % TASKS);
+        if ((alive & BIT_OF(next)) && !(suspended & BIT_OF(next)) && !wait_ms[next]) {
+            break;
+        }
+    } while (--tries);
+    if (!tries) {
+        return false;
+    }
+    task_pc[task] = pc;
+    task = next;
+    pc = task_pc[next];
     if (pc >= length) {
-        return 0;
+        return false;
     }
     uint8_t op = (uint8_t)take(5);
     switch (op) {
@@ -457,11 +560,11 @@ static uint16_t run_step(void)
         pin_write((uint8_t)take_operand(), PIN_LOW);
         break;
     case OP_TOGGLE:
-        pin_write((uint8_t)take_operand(), PIN_TOGGLE);
-        (void)take(3);
+        run_toggle();
         break;
     case OP_PAUSE:
-        return take_operand();
+        wait_ms[task] = take_operand();
+        break;
     case OP_LET: {
         uint16_t value = take_operand();
         var_write((uint8_t)take(7), value);
@@ -536,21 +639,23 @@ static uint16_t run_step(void)
     case OP_GOSUB: {
         uint8_t number = (uint8_t)take(8);
         uint16_t target = take(14);
-        if (depth == STACK_DEPTH) {
+        if (depth[task] == STACK_DEPTH) {
             length = 0;
             break;
         }
         // El retorno no es la orden siguiente: on…gosub llama desde una tabla.
-        // Sale de la tabla que el compilador pone tras el programa.
-        pc = (uint16_t)(length + TABLE_GAP + 14U * (number - 1U));
-        uint16_t back = take(14) - GOTO_BASE;
-        stack[depth++] = back < length ? back : length;
+        // Con tareas, las entradas 1 a 7 de la tabla son sus comienzos y los
+        // retornos empiezan en la 8.
+        if (program_tasks()) {
+            number = (uint8_t)(number + TASKS - 1U);
+        }
+        stack[task][depth[task]++] = table_entry(number);
         jump(target);
         break;
     }
     case OP_RETURN:
-        if (depth) {
-            pc = stack[--depth];
+        if (depth[task]) {
+            pc = stack[task][--depth[task]];
         } else {
             length = 0;  // return sin gosub
         }
@@ -568,5 +673,5 @@ static uint16_t run_step(void)
         length = 0;
         break;
     }
-    return 0;
+    return true;
 }

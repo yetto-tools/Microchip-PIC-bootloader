@@ -1,0 +1,7 @@
+k_one|start0:;toggle B.1;goto start0
+k_two|start0:;toggle B.1;goto start0;start1:;toggle B.2;goto start1
+k_three|start0:;toggle B.1;goto start0;start1:;toggle B.2;goto start1;start2:;toggle B.3;goto start2
+k_fall|start0:;toggle B.1;start1:;toggle B.2;goto start1
+k_ctl|start0:;suspend 1;resume 1;restart 1;goto start0;start1:;goto start1
+k_task|start0:;b0=task;goto start0;start1:;goto start1
+k_gos|start0:;gosub s;goto start0;start1:;gosub s;goto start1;s:;return
