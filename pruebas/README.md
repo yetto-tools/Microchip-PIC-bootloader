@@ -76,3 +76,19 @@ Las entradas sin `espera` son evidencia del formato. En las demás con `comparad
 2. Ejecútalo en un **20M2 original** y guarda su respuesta como `.esperado`.
 3. Repítelo en el PIC16F1829 con `comparar.ps1`.
 4. Anota el resultado en `ESTADO.md`.
+
+## Velocidad
+
+`./pruebas/medir.ps1 -Port COM7 -Programa velocidad -Letras ABCDEF` (y `velocidad_tareas` con `ABCD`). Medido el 25/12/2026, en segundos:
+
+| Bloque | 20M2 original | PIC16F1829 |
+|---|---|---|
+| 10 000 ciclos vacíos | 16,7 | 13,8 |
+| 3 000 cálculos | 11,2 | 9,3 |
+| 3 000 `toggle` | 6,5 | 5,7 |
+| 3 000 `if` + `gosub` | 18,8 | 11,5 |
+| `pause 5000` | 5,0 | 5,0 |
+| 10 000 ciclos vacíos, con 2 tareas | 8,0 | 20,3 |
+| 3 000 cálculos, con 2 tareas | 5,1 | 13,6 |
+
+`python pruebas/ciclos.py f5 t1` cuenta en el simulador los ciclos que gasta el intérprete por orden.

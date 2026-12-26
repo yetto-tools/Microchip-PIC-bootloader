@@ -85,22 +85,44 @@ static uint16_t seconds;
 static uint16_t milliseconds;
 static bool time_off;
 
+// Palabra por la que va la lectura y bit donde empieza. Se avanza con sumas:
+// dividir entre 14 en cada lectura hacía el programa 3 veces más lento.
+static uint16_t word_index, word_base;
+
 static uint16_t take(uint8_t count)
 {
-    uint16_t value = 0;
-    while (count) {
-        // De una vez todos los bits que queden en la palabra: dividir y leer
-        // la Flash bit a bit hacía el programa mucho más lento que el 20M2.
-        uint16_t word = program_word(1U + pc / 14U);
-        uint8_t left = (uint8_t)(14U - pc % 14U);
-        uint8_t n = count < left ? count : left;
-        value = (uint16_t)(value << n) | ((word >> (left - n)) & ((1U << n) - 1U));
-        pc += n;
-        count -= n;
+    uint16_t offset = pc - word_base;
+    if (offset >= 14U) {
+        if (offset < 28U) {                 // la palabra siguiente
+            ++word_index;
+            word_base += 14U;
+        } else {                            // un salto: aquí sí se divide
+            word_index = pc / 14U;
+            word_base = word_index * 14U;
+        }
+        offset = pc - word_base;
     }
-    return value;
+    uint16_t word = program_word(1U + word_index);
+    uint16_t mask = (uint16_t)(0x2000U >> (uint8_t)offset);
+    uint16_t value = 0;
+    pc += count;
+    for (;;) {
+        value <<= 1;
+        if (word & mask) {
+            value |= 1U;
+        }
+        if (!--count) {
+            return value;
+        }
+        mask >>= 1;
+        if (!mask) {
+            ++word_index;
+            word_base += 14U;
+            word = program_word(1U + word_index);
+            mask = 0x2000U;
+        }
+    }
 }
-
 // Entrada n (desde 1) de la tabla que sigue al programa: el retorno del gosub
 // número n o, en las entradas 1 a 7, dónde empieza la tarea n.
 static uint16_t table_entry(uint8_t number)
