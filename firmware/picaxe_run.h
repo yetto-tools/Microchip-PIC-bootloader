@@ -347,11 +347,13 @@ static void run_next(void)
     }
 }
 
-// Comparaciones encadenadas con and/or, de izquierda a derecha; si se cumple, salta.
+// Comparaciones encadenadas con and/or, agrupadas por la derecha como en el 20M2:
+// a and b or c = a and (b or c). Si se cumple, salta.
 static void run_if(void)
 {
     bool result = false;
-    uint8_t join = 0;
+    bool decided = false;
+    uint8_t join;
     do {
         uint16_t value = take_operand();
         uint16_t left = var_read((uint8_t)take(7));
@@ -366,14 +368,11 @@ static void run_if(void)
         case 6: test = left >= value; break;
         default: length = 0; return;
         }
-        if (join == 2U) {
-            result = result && test;
-        } else if (join == 3U) {
-            result = result || test;
-        } else {
-            result = test;
-        }
         join = code >> 3;
+        if (!decided) {             // un falso ante and, o un cierto ante or
+            result = test;
+            decided = join == (test ? 3U : 2U);
+        }
     } while (join >= 2U);
     uint16_t target = take(14);
     if (result) {

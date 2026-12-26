@@ -30,10 +30,10 @@ Niveles de comprobación usados abajo:
 | `high`, `low`, `toggle`, `pause` | Chip (LED) |
 | `goto`, `gosub`, `return`, `wait` | Chip (LED, `gosub.bas`) |
 | Variables, `let` con `+ - * /` | **Original** (`sertxd_calculos.bas`) |
-| `//`, `inc`, `dec` | Simulador (`inc bptr` e `inc @bptr` sí comparados) |
-| `for…next`, ascendente y descendente | Chip (LED, `for_next.bas`); `step` distinto de 1, simulador |
+| `//`, `inc`, `dec` | **Original** (`control.bas`) |
+| `for…next`, ascendente y descendente | Chip (LED, `for_next.bas`); `step` distinto de 1 y desbordes, **Original** (`control.bas`) |
 | `if…then…else` | Chip (LED, `if_then.bas`) |
-| Todas las comparaciones, `and`/`or`, `do…loop` | Simulador |
+| Todas las comparaciones, `and`/`or`, `do…loop` | **Original** (`control.bas`). `and`/`or` se agrupan por la derecha: `a and b or c` = `a and (b or c)`; medido con 3 términos |
 | `sertxd` | **Original** |
 | Tareas en paralelo (`start0:`…), `suspend`, `resume`, `restart`, `task` | **Original** (`tareas_orden.bas`, `tareas_control.bas`) con 2 y 3 tareas; con más, sin probar |
 | `bit0`–`bit31`, `-x`, `not x`, `bcdtoascii`, `bintoascii`, `time`, `disabletime`, `enabletime`, `reset` | **Original** (`calculo.bas`) |
@@ -46,7 +46,7 @@ Niveles de comprobación usados abajo:
 | `on…goto`, `on…gosub`, `branch`, `exit` | **Original** (`saltos.bas`) |
 | `lookup`, `lookdown`, `select case` | **Original** (`listas_select.bas`) |
 | `random`, en variables de byte y de palabra | **Original** (`random.bas`) |
-| `end` | Simulador |
+| `end` | **Original** (`control.bas`) |
 | Leer la entrada `pinC.6`, con pulsador | **Original** (`entradas.bas`) |
 | Leer otras entradas (`pinB.n`, resto de `pinC.n`) | **Sin probar** con una señal real |
 
@@ -64,7 +64,7 @@ Niveles de comprobación usados abajo:
 - [ ] Que los LED se apaguen al borrar desde PE6.
 - [ ] Fallo aislado al borrar: `Verification error ... at byte 170`, una vez; los 4 reintentos pasaron. Sin causa conocida.
 - [ ] Entradas digitales distintas de `C.6` con una señal real.
-- [ ] Comparar con el original lo que está en «Simulador» o «Chip»: ampliar los `.esperado` usando `sertxd`.
+- [ ] Comparar con el original lo que sigue en «Chip» (`high`, `low`, `toggle`, `pause`, `goto`, `gosub`, `if_then.bas`): ampliar los `.esperado`.
 - [ ] Velocidad: el programa de cálculos tarda 1125 ms por vuelta y el original 1100 ms (medido con `COM7`, no con el analizador).
 
 ### Memoria que falta

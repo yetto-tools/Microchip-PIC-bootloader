@@ -32,6 +32,7 @@ Sirve igual para el 20M2 original y para el PIC16F1829: así se compara.
 | `listas_select` | `lookup`, `lookdown`, `select case`, índices fuera de la lista | Dos líneas, iguales al `.esperado` |
 | `random` | Secuencia de `random` en palabra y byte | Cuatro líneas, iguales al `.esperado` |
 | `saltos` | `on…goto`, `on…gosub`, `branch`, `exit` | `abcx A.B.. PQ- 123 4 5 nnmnnmnnm` |
+| `control` | `//`, `inc`, `dec`, comparaciones, `and`/`or`, `for` con `step`, `do…loop`, `end` | Cuatro líneas, iguales al `.esperado`; nunca `MAL` |
 | `operaciones` | `and`, `or`, `xor`, `nand`, `nor`, `xnor`, `andnot`, `ornot`, `**`, `max`, `min`, `swap` | Tres líneas, iguales al `.esperado` |
 | `table` | `table`, `readtable`, `tablecopy` | Dos líneas, iguales al `.esperado` |
 | `table_conserva`, `table_parcial` | Que la tabla se conserve. Ejecutar **después** de `table` | Una línea, igual al `.esperado` |

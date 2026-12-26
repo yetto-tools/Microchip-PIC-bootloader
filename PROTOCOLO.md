@@ -58,7 +58,7 @@ Otras operaciones de `let` (código de 4 bits): `0101` `**`, `1000` `andnot`, `1
 
 `lookup` toma el valor número «clave», desde 0; `lookdown` devuelve el número del **último** valor igual a la clave. Si no hay, la variable no cambia. `random` desplaza la variable a la izquierda y mete la paridad de sus bits 1, 2, 4 y 15; el 0 cuenta como 1. `select case` se compila como `if` y `goto`.
 
-En `if`, los 5 bits son 2 de unión (`00` último término, `10` `and`, `11` `or`) y 3 de comparación (`001` <, `010` >, `011` <>, `100` =, `101` <=, `110` >=). Salta si se cumple; los bloques `then`/`else`/`endif` se compilan con la condición negada y `goto`, y `do…loop` con `if` y `goto`. Un pin de entrada es una variable de tipo `00` (`pinC.6` = `0001110`).
+En `if`, los 5 bits son 2 de unión (`00` último término, `10` `and`, `11` `or`) y 3 de comparación (`001` <, `010` >, `011` <>, `100` =, `101` <=, `110` >=). Los términos se agrupan por la derecha (`a and b or c` = `a and (b or c)`; medido en el original con 3 términos). Salta si se cumple; los bloques `then`/`else`/`endif` se compilan con la condición negada y `goto`, y `do…loop` con `if` y `goto`. Un pin de entrada es una variable de tipo `00` (`pinC.6` = `0001110`).
 
 Variables especiales: `bit0`–`bit31` son de tipo `01` (número = índice + 16 × banco) y `time` es `0111111`. `bcdtoascii` y `bintoascii` se compilan como divisiones y restos; `not x`, como `xor 65535`. El 20M2 no admite `dig`, `<<`, `>>`, `rev`, `sqr`, `sin`, `setbit`, `push` ni `pop`.
 

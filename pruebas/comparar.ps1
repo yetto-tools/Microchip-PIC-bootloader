@@ -12,7 +12,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path $PSScriptRoot 'programas'
 $nombres = if ($Programa) { @($Programa) } else {
-    Get-ChildItem $dir -Filter *.esperado | ForEach-Object BaseName
+    Get-ChildItem $dir -Filter *.esperado | ForEach-Object BaseName | Sort-Object   # table antes que table_*
 }
 $fallos = 0
 foreach ($n in $nombres) {

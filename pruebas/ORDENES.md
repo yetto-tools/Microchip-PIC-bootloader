@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **100** entradas que el compilador acepta: 37 comparada con el original, 9 probada en el chip, 6 solo en simulador, 0 parcial, 48 pendiente.
+De **100** entradas que el compilador acepta: 44 comparada con el original, 7 probada en el chip, 1 solo en simulador, 0 parcial, 48 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -42,16 +42,16 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | --- | --- | --- |
 | goto | probada en el chip | `main: : goto main` |
 | gosub / return | probada en el chip | `gosub s : end : s: : return` |
-| if…then / else / endif | probada en el chip | `if b0 = 1 then : inc b0 : else : dec b0 : endif` |
-| and / or en if | solo en simulador | `if b0 = 1 and b1 = 2 then : end : endif` |
-| for…next | probada en el chip | `for b0 = 1 to 3 : next b0` |
-| do…loop, while, until | solo en simulador | `do while b0 < 3 : inc b0 : loop` |
+| if…then / else / endif | comparada con el original | `if b0 = 1 then : inc b0 : else : dec b0 : endif` |
+| and / or en if | comparada con el original | `if b0 = 1 and b1 = 2 then : end : endif` |
+| for…next | comparada con el original | `for b0 = 1 to 3 : next b0` |
+| do…loop, while, until | comparada con el original | `do while b0 < 3 : inc b0 : loop` |
 | exit | comparada con el original | `do : exit : loop` |
 | select case | comparada con el original | `select case b0 : case 1 : inc b1 : else : dec b1 : endselect` |
 | on…goto | comparada con el original | `main: : on b0 goto main,main` |
 | on…gosub | comparada con el original | `on b0 gosub s,s : end : s: : return` |
 | branch | comparada con el original | `main: : branch b0,(main,main)` |
-| end | solo en simulador | `end` |
+| end | comparada con el original | `end` |
 | stop | solo en simulador | `stop` |
 | reset | comparada con el original | `reset` |
 | run | **pendiente** | `run 0` |
@@ -65,13 +65,13 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | Orden | Estado | Ejemplo compilado |
 | --- | --- | --- |
 | let + - * / | comparada con el original | `b0 = b1 + 2 * 3 / 4` |
-| let // | solo en simulador | `b0 = b1 // 2` |
+| let // | comparada con el original | `b0 = b1 // 2` |
 | let and / or / xor, nand, nor, xnor, andnot, ornot | comparada con el original | `b0 = b1 and 3` |
 | let max / min | comparada con el original | `b0 = b1 max 3` |
 | let ** | comparada con el original | `w0 = w1 ** 3` |
 | let -x / not x | comparada con el original | `w0 = not w1` |
 | let & \| ^ | comparada con el original | `b0 = b1 & 3` |
-| inc / dec | solo en simulador | `inc b0` |
+| inc / dec | comparada con el original | `inc b0` |
 | symbol | comparada con el original | `symbol x = b0 : x = 1` |
 | swap | comparada con el original | `swap b0,b1` |
 | bit0…bit31 | comparada con el original | `bit0 = 1` |

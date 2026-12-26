@@ -43,16 +43,16 @@ Tiempo|settimer|-|settimer t1s_4
 Tiempo|disabletime / enabletime|O|disabletime
 Control|goto|C|main:;goto main
 Control|gosub / return|C|gosub s;end;s:;return
-Control|if…then / else / endif|C|if b0 = 1 then;inc b0;else;dec b0;endif
-Control|and / or en if|S|if b0 = 1 and b1 = 2 then;end;endif
-Control|for…next|C|for b0 = 1 to 3;next b0
-Control|do…loop, while, until|S|do while b0 < 3;inc b0;loop
+Control|if…then / else / endif|O|if b0 = 1 then;inc b0;else;dec b0;endif
+Control|and / or en if|O|if b0 = 1 and b1 = 2 then;end;endif
+Control|for…next|O|for b0 = 1 to 3;next b0
+Control|do…loop, while, until|O|do while b0 < 3;inc b0;loop
 Control|exit|O|do;exit;loop
 Control|select case|O|select case b0;case 1;inc b1;else;dec b1;endselect
 Control|on…goto|O|main:;on b0 goto main,main
 Control|on…gosub|O|on b0 gosub s,s;end;s:;return
 Control|branch|O|main:;branch b0,(main,main)
-Control|end|S|end
+Control|end|O|end
 Control|stop|S|stop
 Control|reset|O|reset
 Control|run|-|run 0
@@ -63,7 +63,7 @@ Control|tareas start0: … start7:|O|start0:;goto start0;start1:;goto start1
 Control|suspend / resume|O|start0:;suspend 1;resume 1;goto start0;start1:;goto start1
 Control|restart|O|start0:;restart 1;goto start0;start1:;goto start1
 Datos|let + - * /|O|b0 = b1 + 2 * 3 / 4
-Datos|let //|S|b0 = b1 // 2
+Datos|let //|O|b0 = b1 // 2
 Datos|let and / or / xor, nand, nor, xnor, andnot, ornot|O|b0 = b1 and 3
 Datos|let max / min|O|b0 = b1 max 3
 Datos|let **|O|w0 = w1 ** 3
@@ -72,7 +72,7 @@ Datos|let & \| ^|O|b0 = b1 & 3
 Datos|let << >>|-|b0 = b1 << 2
 Datos|let / dig ncd dcd rev|-|b0 = w1 dig 1
 Datos|unarias sqr sin inv not|-|b0 = sqr w1
-Datos|inc / dec|S|inc b0
+Datos|inc / dec|O|inc b0
 Datos|symbol|O|symbol x = b0;x = 1
 Datos|swap|O|swap b0,b1
 Datos|setbit / clearbit / togglebit|-|setbit b0,1
