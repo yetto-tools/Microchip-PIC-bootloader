@@ -45,7 +45,7 @@ Sirve igual para el 20M2 original y para el PIC16F1829: así se compara.
 | `tareas_control` | `suspend`, `resume`, `restart`, `task`, `end`, `gosub` en tareas | La primera línea, igual al `.esperado` |
 | `blink` | `toggle`, `pause`, `goto` | `B.2` y `B.3` alternan cada medio segundo |
 | `gosub` | `gosub`, `return`, `wait` | `B.2` y `B.3` alternan |
-| `for_next` | `for` subiendo y bajando | `B.2` 3 destellos, `B.3` 5 |
+| `for_next` | `for` subiendo y bajando | `sube 1`–`6`, `baja 10`–`1` y `fin 7 0`, iguales al `.esperado`; `B.2` 3 destellos, `B.3` 5 |
 | `if_then` | `if`, `else`, `for` | `then 1` a `else 6` y `fin`, iguales al `.esperado`; `B.2` 3 destellos, `B.3` 3 |
 | `grande_1968_bytes` | Programa casi lleno | Alterna solo si llegó entero (el parpadeo está al final) |
 
