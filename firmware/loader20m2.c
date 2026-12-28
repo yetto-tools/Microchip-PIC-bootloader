@@ -103,6 +103,8 @@ static void data_write(uint8_t address, uint8_t value)
     EECON1bits.WREN = 0;
 }
 
+static uint16_t bit_ticks = BIT;    // setfreq acorta el bit de sertxd
+
 static uint16_t program_word(uint16_t index)
 {
     return flash_read(STORE + index);
@@ -300,21 +302,21 @@ static bool receive(uint8_t *value, uint16_t timeout_ms)
         return false;
     }
     uint16_t start = now();
-    uint16_t sample = BIT / 2U;
+    uint16_t sample = bit_ticks / 2U;
     wait_until(start, sample);
     if (!RX) {
         return false;
     }
     uint8_t byte = 0;
     for (uint8_t bit = 0; bit < 8; ++bit) {
-        sample += BIT;
+        sample += bit_ticks;
         wait_until(start, sample);
         byte >>= 1;
         if (!RX) {
             byte |= 0x80;
         }
     }
-    wait_until(start, sample + BIT);
+    wait_until(start, sample + bit_ticks);
     *value = byte;
     return !RX;
 }
@@ -323,16 +325,16 @@ static void send(uint8_t byte)
 {
     TX = 1;
     uint16_t start = now();
-    uint16_t edge = BIT;
+    uint16_t edge = bit_ticks;
     for (uint8_t bit = 0; bit < 8; ++bit) {
         wait_until(start, edge);
         TX = (byte & 1U) == 0;
         byte >>= 1;
-        edge += BIT;
+        edge += bit_ticks;
     }
     wait_until(start, edge);
     TX = 0;
-    wait_until(start, edge + BIT);
+    wait_until(start, edge + bit_ticks);
 }
 
 static void serial_out(uint8_t byte)
@@ -452,6 +454,14 @@ static void set_clock(bool fast)
     }
 }
 
+// setfreq. El PIC ya va a 16 MHz en m4 y no pasa de 32 MHz: m8, m16 y m32
+// usan 32 MHz y solo cambian los tiempos. El PWM de m16 y m32 queda como en m8.
+static void set_speed(uint8_t n)
+{
+    set_clock(n != 0U);
+    bit_ticks = (uint16_t)(BIT >> n);
+}
+
 void main(void)
 {
     ANSELA = 0;
@@ -479,7 +489,7 @@ void main(void)
             high_ms = RX ? high_ms + 1U : 0U;
             if (high_ms >= 5U) {
                 pins_safe();
-                set_clock(false);
+                set_speed(0);          // la descarga va siempre a m4
                 (void)download();
                 run_reset();
                 set_clock(program_tasks() != 0U);

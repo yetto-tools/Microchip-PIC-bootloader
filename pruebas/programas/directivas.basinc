@@ -1,0 +1,5 @@
+' Incluido desde directivas.bas
+incluida:
+    toggle B.3
+    sertxd("incluido", 13, 10)
+    return
