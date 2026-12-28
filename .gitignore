@@ -3,3 +3,8 @@
 /blink-20m2.err
 pruebas/programas/*.err
 __pycache__/
+
+# configuracion del editor y respaldo local del FTDI
+*.bas.settings
+pruebas/ftdi-*-eeprom-original.txt
+picaxe_manual2.md

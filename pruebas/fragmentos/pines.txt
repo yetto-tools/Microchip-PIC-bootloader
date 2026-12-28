@@ -1,0 +1,16 @@
+io_in1|input B.1
+io_in2|input C.2
+io_inl|input B.1,B.2,C.7
+io_out1|output B.1
+io_out2|output C.2
+io_outv|output b0
+io_pinsB|let pinsB = 5
+io_pinsC|let pinsC = 165
+io_pinsv|let pinsB = b1
+io_pinso|let pinsC = b1 + 3 & 15
+io_dirsB|let dirsB = 255
+io_dirsC|let dirsC = 165
+io_dirsv|let dirsC = b1
+io_leeB|b0 = pinsB
+io_leeC|b0 = pinsC
+io_leeD|b0 = dirsC
