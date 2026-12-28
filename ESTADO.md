@@ -28,9 +28,8 @@ Niveles de comprobación usados abajo:
 | Órdenes | Comprobación |
 | --- | --- |
 | `high`, `low`, `toggle`, leídos con `pinX.n` en `B.1`–`B.5`, `B.7`, `C.1`–`C.5` y `C.7` | **Original** (`basicas.bas`, con las patas sin nada conectado) |
-| `pause` | Chip (LED) |
+| `pause`, `wait`: 1 y 5 s | **Original** (`basicas_tiempo.bas` con `medir.ps1`; diferencia máxima 0,02 s) |
 | `goto`, `gosub`, `return`, `stop` | **Original** (`basicas.bas`) |
-| `wait` | Chip (LED, `gosub.bas`) |
 | Variables, `let` con `+ - * /` | **Original** (`sertxd_calculos.bas`) |
 | `//`, `inc`, `dec` | **Original** (`control.bas`) |
 | `for…next`, ascendente y descendente | Chip (LED, `for_next.bas`); `step` distinto de 1 y desbordes, **Original** (`control.bas`) |
@@ -67,7 +66,7 @@ Niveles de comprobación usados abajo:
 - [ ] Que los LED se apaguen al borrar desde PE6.
 - [ ] Fallo aislado al borrar: `Verification error ... at byte 170`, una vez; los 4 reintentos pasaron. Sin causa conocida.
 - [ ] Entradas digitales distintas de `C.6` con una señal real.
-- [ ] Comparar con el original lo que sigue en «Chip» (`pause`, `wait`, `if_then.bas`): `basicas_tiempo.bas` mide los dos primeros.
+- [ ] Comparar con el original lo que sigue en «Chip»: `if_then.bas` necesita un `.esperado` por serie.
 - [ ] Velocidad: el programa de cálculos tarda 1125 ms por vuelta y el original 1100 ms (medido con `COM7`, no con el analizador).
 
 ### Memoria que falta
