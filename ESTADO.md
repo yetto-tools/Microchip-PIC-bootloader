@@ -33,7 +33,7 @@ Niveles de comprobación usados abajo:
 | Variables, `let` con `+ - * /` | **Original** (`sertxd_calculos.bas`) |
 | `//`, `inc`, `dec` | **Original** (`control.bas`) |
 | `for…next`, ascendente y descendente | Chip (LED, `for_next.bas`); `step` distinto de 1 y desbordes, **Original** (`control.bas`) |
-| `if…then…else` | Chip (LED, `if_then.bas`) |
+| `if…then…else` | **Original** (`if_then.bas`) |
 | Todas las comparaciones, `and`/`or`, `do…loop` | **Original** (`control.bas`). `and`/`or` se agrupan por la derecha: `a and b or c` = `a and (b or c)`; medido con 3 términos |
 | `sertxd` | **Original** |
 | Tareas en paralelo (`start0:`…), `suspend`, `resume`, `restart`, `task` | **Original** (`tareas_orden.bas`, `tareas_control.bas`) con 2 y 3 tareas; con más, sin probar |
@@ -66,7 +66,7 @@ Niveles de comprobación usados abajo:
 - [ ] Que los LED se apaguen al borrar desde PE6.
 - [ ] Fallo aislado al borrar: `Verification error ... at byte 170`, una vez; los 4 reintentos pasaron. Sin causa conocida.
 - [ ] Entradas digitales distintas de `C.6` con una señal real.
-- [ ] Comparar con el original lo que sigue en «Chip»: `if_then.bas` necesita un `.esperado` por serie.
+- [ ] Comparar con el original lo que sigue en «Chip»: `for_next.bas` necesita un `.esperado` por serie.
 - [ ] Velocidad: el programa de cálculos tarda 1125 ms por vuelta y el original 1100 ms (medido con `COM7`, no con el analizador).
 
 ### Memoria que falta
