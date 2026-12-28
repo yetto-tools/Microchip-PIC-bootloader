@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **100** entradas que el compilador acepta: 45 comparada con el original, 7 probada en el chip, 1 solo en simulador, 0 parcial, 47 pendiente.
+De **100** entradas que el compilador acepta: 45 comparada con el original, 7 probada en el chip, 3 solo en simulador, 0 parcial, 45 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -100,8 +100,8 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | Orden | Estado | Ejemplo compilado |
 | --- | --- | --- |
 | sertxd | comparada con el original | `sertxd("a")` |
-| serout | **pendiente** | `serout B.1,T4800_4,("a")` |
-| serin | **pendiente** | `serin C.1,T4800_4,b0` |
+| serout | solo en simulador | `serout B.1,T4800_4,("a")` |
+| serin | solo en simulador | `serin C.1,T4800_4,b0` |
 | serrxd | **pendiente** | `serrxd b0` |
 | hsersetup / hserin / hserout | **pendiente** | `hsersetup B9600_4,%00 : hserout 0,("a")` |
 | debug | **pendiente** | `debug` |

@@ -68,8 +68,20 @@ Niveles de comprobación usados abajo:
 ### Por comprobar (no requiere programar nada)
 
 - [ ] Fallo aislado de verificación al descargar: `Verification error ... at byte 170`, una vez, y `at byte 456` en la primera de 20 descargas de un programa vacío. Sin causa conocida.
+- [ ] Tiempo de arranque: comparar el 20M2 original con el PIC16F1829, desde que se alimenta (o tras `reset`) hasta que se ejecuta la primera orden. Medirlo con el analizador o el osciloscopio.
 - [ ] Entradas digitales distintas de `C.6` con una señal real.
 - [ ] Velocidad: el programa de cálculos tarda 1125 ms por vuelta y el original 1100 ms (medido con `COM7`, no con el analizador).
+
+### `serin` y `serout` (rama `feat/serin-serout`, a medias)
+
+Implementadas y con el simulador en 129 de 129; **sin probar en ningún chip**. Por hacer:
+
+- [ ] Volver a poner el puente del punto A (pata 2 del 74HC04) a la pata 9 (`C.1`): `pruebas/diagramas/serie.html`.
+- [ ] `python pruebas/probar_serie.py 20m2` con `serie.bas` en el 20M2 original. Confirmar que el `timeout` cuenta por byte (visto) y qué pasa con los calificadores repetidos.
+- [ ] Pata 26 del 18F2550 a la pata 8 (`C.2`) para comparar `serout`.
+- [ ] Grabar el cargador nuevo en el PIC16F1829 con el PICkit y repetir.
+
+El 20M2 se bloquea si se graba mientras envía por serie (`Verification error ... at byte 0`): se sale con **Clear Hardware Memory** desde PE6 quitando y dando alimentación. El cargador usa el 93,6 % de la RAM.
 
 ### Memoria que falta
 

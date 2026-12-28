@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 MPLABX = Path(os.environ.get("MPLABX_DIR", r"E:\Program Files\Microchip\MPLABX\v5.50"))
 XC8 = Path(os.environ.get("XC8_DIR", r"E:\Microchip\xc8\v4.00"))
 DFP = MPLABX / "packs/Microchip/PIC12-16F1xxx_DFP/1.2.63/xc8"
-BLOQUE = 8              # programas por ejecución: la RAM del PIC no da para más
+BLOQUE = 6              # programas por ejecución: la RAM del PIC no da para más
 VARS = [0, 1, 2, 3, 4, 5, 13, 14, 26, 27]   # bytes de variables que se comprueban
 FILA = len(VARS) + 4
 
@@ -37,6 +37,7 @@ def fuente_c(casos):
         serie = serie.replace("\\x00", "\\000")
         src.append(f'static const char s{k}[] = "{serie}";')
         src.append(f"#define N{k} {len(c['espera']['serie'])}U")
+        src.append(f'static const char e{k}[] = "{c.get("entrada", "")}";')
         tabla = [int(x) for par in c.get("tabla", {}).items() for x in par] + [0xFFFF, 0]
         src.append(f"static const uint16_t t{k}[] = {{{','.join(map(str, tabla))}}};")
     src += [
@@ -58,6 +59,9 @@ def fuente_c(casos):
         "static void pwm_start(uint8_t p, uint8_t per, uint16_t d, uint8_t t) { serial_out('P'); hex(p, 1); hex(per, 2); hex(d, 3); hex(t, 1); }",
         "static void pwm_duty(uint8_t p, uint16_t d) { serial_out('D'); hex(p, 1); hex(d, 3); }",
         "static void pwm_stop(void) { }",
+        "static void serial_put(uint8_t p, uint8_t m, uint8_t b) { serial_out('o'); hex(p, 1); hex(m, 1); serial_out(b); }",
+        "static const char *in;",
+        "static uint8_t serial_get(uint8_t p, uint8_t m, uint16_t t, uint8_t *b) { (void)p; (void)m; if (*in) { *b = (uint8_t)*in++; return 1; } return t == 0xFFFFU ? 2 : 0; }",
         "static void set_speed(uint8_t n) { serial_out('F'); serial_out('0' + n); }",
         "static void run_reset(void);",
         "static uint8_t mask;",
@@ -73,7 +77,7 @@ def fuente_c(casos):
         f"    out[k][{len(VARS)}] = (uint8_t)pulses; out[k][{len(VARS) + 1}] = (uint8_t)(pulses >> 8);",
         f"    out[k][{len(VARS) + 2}] = (uint8_t)bad; out[k][{len(VARS) + 3}] = (uint8_t)(got == len);",
         "}", "void main(void)", "{"]
-    src += [f"    tab = t{k}; mask = M{k}; test({k}, p{k}, sizeof p{k} / 2, s{k}, N{k});" for k in range(len(casos))]
+    src += [f"    tab = t{k}; mask = M{k}; in = e{k}; test({k}, p{k}, sizeof p{k} / 2, s{k}, N{k});" for k in range(len(casos))]
     src += ["    for (;;) { NOP(); } // FIN", "}"]
     return src
 

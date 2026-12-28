@@ -1,0 +1,10 @@
+si_n4800|serin C.1,N4800_4,b0
+si_t2400|serin C.1,T2400_4,b0
+si_c6|serin C.6,N4800_4,b0
+si_b1|serin C.2,N4800_4,b0
+si_dos|serin C.1,N4800_4,b0,b1
+si_num|serin C.1,N4800_4,#w1
+si_cal|serin C.1,N4800_4,("AB"),b0
+si_solocal|serin C.1,N4800_4,("A")
+si_tiempo|serin [1000],C.1,N4800_4,b0
+si_salto|main:;serin [1000,main],C.1,N4800_4,b0;high B.1

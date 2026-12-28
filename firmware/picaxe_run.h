@@ -1,7 +1,8 @@
 // Intérprete del formato observado (ver PROTOCOLO.md). Sin dependencias del
 // PIC: firmware/loader20m2.c aporta program_word(), pin_write(), pin_read(),
 // serial_out(), data_read(), data_write(), adc_read(), pwm_start(),
-// pwm_duty(), pwm_stop(), chip_reset(), program_tasks() y set_speed().
+// pwm_duty(), pwm_stop(), chip_reset(), program_tasks(), set_speed(),
+// serial_put() y serial_get().
 #define OP_HIGH     0x00U   // 00000
 #define OP_LOW      0x01U   // 00001
 #define OP_TOGGLE   0x04U   // 00100
@@ -17,6 +18,11 @@
 #define OP_PAUSE    0x0FU   // 01111
 #define OP_IF       0x18U   // 11000
 #define OP_SEROUT   0x13U   // 10011
+#define OP_SERIN    0x14U   // 10100
+#define SERIN_TIMEOUT 0U
+#define SERIN_OK      1U
+#define SERIN_ABORT   2U
+#define QUALIFIERS    16U
 #define SERTXD      0x2343U // 14 bits fijos de sertxd: pata y velocidad
 #define OP_MATH     0x15U   // 10101
 #define OP_NEXT     0x17U   // 10111
@@ -65,6 +71,9 @@ static void pwm_duty(uint8_t pin, uint16_t duty);
 static void pwm_stop(void);
 static void chip_reset(void);                     // orden reset
 static void set_speed(uint8_t n);                 // setfreq: reloj m4 × 2^n
+static void serial_put(uint8_t pin, uint8_t mode, uint8_t byte);
+// timeout en ms reales (0xFFFF = sin límite); devuelve SERIN_*.
+static uint8_t serial_get(uint8_t pin, uint8_t mode, uint16_t timeout, uint8_t *byte);
 static uint8_t program_tasks(void);               // un bit por tarea; 0 = sin tareas
 
 static uint16_t pc;          // posición en bits
@@ -388,6 +397,18 @@ static void run_if(void)
     }
 }
 
+// Por dónde salen los bytes: 0xFF = sertxd; si no, la pata y el modo de serout.
+static uint8_t out_pin, out_mode;
+
+static void emit(uint8_t byte)
+{
+    if (out_pin == 0xFFU) {
+        serial_out(byte);
+    } else {
+        serial_put(out_pin, out_mode, byte);
+    }
+}
+
 static void send_number(uint16_t value)
 {
     char digits[5];
@@ -397,24 +418,114 @@ static void send_number(uint16_t value)
         value /= 10U;
     } while (value);
     while (n) {
-        serial_out((uint8_t)digits[--n]);
+        emit((uint8_t)digits[--n]);
     }
 }
 
-// Cada valor: 1 + operando + «#». Un 0 cierra la lista.
-static void run_sertxd(void)
+static void send_value(void)
 {
-    if (take(14) != SERTXD) {
-        length = 0;     // serout a otra pata: sin implementar
+    uint16_t value = take_operand();
+    if (take(1)) {                      // «#»: en ASCII
+        send_number(value);
+    } else {
+        emit((uint8_t)value);
+    }
+}
+
+// serout: pata, modo (T2400, T1200, T600, T4800 y +4 los N) y la lista, cada
+// valor con su «#»; entre valores va un 1 y un 0 cierra. sertxd es lo mismo por
+// B.0, y sus 14 bits fijos acaban justo antes del 1 que abre el primer valor.
+static void run_serout(void)
+{
+    if (take(14) == SERTXD) {
+        out_pin = 0xFFU;
+        while (pc < length && take(1)) {
+            send_value();
+        }
         return;
     }
-    while (pc < length && take(1)) {
-        uint16_t value = take_operand();
-        if (take(1)) {
-            send_number(value);
-        } else {
-            serial_out((uint8_t)value);
+    pc -= 14U;
+    out_pin = (uint8_t)take_operand();
+    out_mode = (uint8_t)take_operand() & 7U;
+    do {
+        send_value();
+    } while (pc < length && take(1));
+}
+
+// Un byte de serin. Si no llega a tiempo salta a «target»; false = dejar la orden.
+static bool serin_byte(uint8_t pin, uint8_t mode, uint16_t timeout, uint16_t target, uint8_t *byte)
+{
+    uint8_t got = serial_get(pin, mode, timeout, byte);
+    if (got == SERIN_OK) {
+        return true;
+    }
+    if (got == SERIN_TIMEOUT) {
+        jump(target);
+    } else {
+        length = 0;                     // el editor quiere descargar
+    }
+    return false;
+}
+
+// serin: pata, modo, timeout (0xFFFF = sin límite), salto si vence, los
+// calificadores y las variables.
+static void run_serin(void)
+{
+    uint8_t pin = (uint8_t)take_operand();
+    uint8_t mode = (uint8_t)take_operand() & 7U;
+    uint16_t timeout = 0xFFFFU;
+    if (take(1)) {
+        timeout = take_operand();
+    }
+    if (timeout != 0xFFFFU) {
+        timeout >>= speed;              // como pause, se acorta con setfreq
+    }
+    uint16_t target = take(14);
+    uint8_t byte;
+    bool more = true;                   // sin calificadores hay alguna variable
+    if (take(1)) {
+        static uint8_t wanted[QUALIFIERS];
+        uint8_t count = 1;
+        wanted[0] = (uint8_t)take_operand();
+        (void)take(14);                 // posición que el 20M2 usa para sí
+        while (pc < length && take(1)) {
+            uint8_t value = (uint8_t)take_operand();
+            if (count < QUALIFIERS) {
+                wanted[count++] = value;
+            }
         }
+        more = take(1) != 0U;
+        for (uint8_t n = 0; n < count;) {
+            if (!serin_byte(pin, mode, timeout, target, &byte)) {
+                return;
+            }
+            n = byte == wanted[n] ? (uint8_t)(n + 1U) : (byte == wanted[0] ? 1U : 0U);
+        }
+    }
+    while (more && pc < length) {
+        bool number = take(1) != 0U;    // «#»: cifras ASCII
+        uint8_t var = (uint8_t)take(7);
+        if (!serin_byte(pin, mode, timeout, target, &byte)) {
+            return;
+        }
+        if (number) {                   // descarta lo que no sea cifra
+            uint16_t value = 0;
+            while (byte < '0' || byte > '9') {
+                if (!serin_byte(pin, mode, timeout, target, &byte)) {
+                    return;
+                }
+            }
+            do {
+                value = (uint16_t)(value * 10U + (byte - '0'));
+                if (!serin_byte(pin, mode, timeout, target, &byte)) {
+                    return;
+                }
+            } while (byte >= '0' && byte <= '9');
+            var_write(var, value);
+        } else {
+            var_write(var, byte);
+        }
+        more = take(1) != 0U;
     }
 }
 
@@ -677,7 +788,10 @@ static bool run_step(void)
         run_look();
         break;
     case OP_SEROUT:
-        run_sertxd();
+        run_serout();
+        break;
+    case OP_SERIN:
+        run_serin();
         break;
     case OP_IF:
         run_if();

@@ -254,18 +254,6 @@ static void chip_reset(void)
     RESET();
 }
 
-// Parada segura: todos los pines de usuario vuelven a ser entradas.
-static void pins_safe(void)
-{
-    pwm_stop();
-    TRISA |= 0x16;  // RA1, RA2, RA4; RA0 sigue como salida serie
-    TRISB = 0xFF;
-    TRISC = 0xFF;
-    LATA = 0;
-    LATB = 0;
-    LATC = 0;
-}
-
 static uint16_t now(void)
 {
     uint8_t high, low;
@@ -280,6 +268,104 @@ static void wait_until(uint16_t start, uint16_t offset)
 {
     while ((uint16_t)(now() - start) < offset) {
     }
+}
+
+// Ticks de Timer1 por bit: 2400, 1200, 600 y 4800 baudios a m4.
+static uint16_t bit_time(uint8_t mode)
+{
+    static const uint16_t ticks[4] = { 1667U, 3333U, 6667U, 833U };
+    return (uint16_t)(ticks[mode & 3U] >> speed);
+}
+
+static void pin_input(uint8_t pin)
+{
+    if (pin > 15U || pin_map[pin] == 0xFF) {
+        return;                         // C.6 ya es entrada
+    }
+    uint8_t mask = (uint8_t)(1U << (pin_map[pin] & 0x0F));
+    if ((pin_map[pin] >> 4) == 1U) {
+        TRISB |= mask;
+    } else if ((pin_map[pin] >> 4) == 2U) {
+        TRISC |= mask;
+    } else {
+        TRISA |= mask;
+    }
+}
+
+// Los modos 0 a 3 (T) reposan en alto y los 4 a 7 (N) en bajo. Se avanza el
+// origen bit a bit: a 600 baudios la trama no cabe en los 16 bits del Timer1.
+static void serial_put(uint8_t pin, uint8_t mode, uint8_t byte)
+{
+    uint16_t bit = bit_time(mode);
+    uint8_t idle = (mode & 4U) ? PIN_LOW : PIN_HIGH;
+    uint16_t frame = (uint16_t)((uint16_t)byte << 1) | 0x200U;  // inicio 0, parada 1
+    pin_write(pin, idle);
+    uint16_t start = now();
+    wait_until(start, bit);
+    for (uint8_t i = 0; i < 10U; ++i) {
+        start += bit;
+        pin_write(pin, (frame & 1U) ? idle : (uint8_t)(idle ^ 1U));
+        frame >>= 1;
+        wait_until(start, bit);
+    }
+}
+
+// Mientras espera siguen corriendo los relojes, y 5 ms de línea de descarga en
+// alto la interrumpen: así un serin no impide volver a programar.
+static uint8_t serial_get(uint8_t pin, uint8_t mode, uint16_t timeout, uint8_t *byte)
+{
+    uint16_t bit = bit_time(mode);
+    uint8_t idle = (mode & 4U) ? 0U : 1U;
+    bool armed = false;
+    uint8_t high_ms = 0;
+    uint16_t elapsed = 0;
+    pin_input(pin);
+    uint16_t tick = now();
+    for (;;) {
+        if (pin_read(pin) == idle) {
+            armed = true;
+        } else if (armed) {
+            break;                      // bit de inicio
+        }
+        if ((uint16_t)(now() - tick) >= MS) {
+            tick += MS;
+            run_ms();
+            high_ms = RX ? high_ms + 1U : 0U;
+            if (high_ms >= 5U) {
+                return SERIN_ABORT;
+            }
+            if (timeout != 0xFFFFU && ++elapsed >= timeout) {
+                return SERIN_TIMEOUT;
+            }
+        }
+    }
+    uint16_t start = now();
+    uint16_t wait = (uint16_t)(bit + bit / 2U);
+    uint8_t value = 0;
+    for (uint8_t i = 0; i < 8U; ++i) {
+        wait_until(start, wait);
+        start += wait;
+        wait = bit;
+        value >>= 1;
+        if (pin_read(pin) == idle) {
+            value |= 0x80U;
+        }
+    }
+    wait_until(start, bit);             // mitad del bit de parada
+    *byte = value;
+    return SERIN_OK;
+}
+
+// Parada segura: todos los pines de usuario vuelven a ser entradas.
+static void pins_safe(void)
+{
+    pwm_stop();
+    TRISA |= 0x16;  // RA1, RA2, RA4; RA0 sigue como salida serie
+    TRISB = 0xFF;
+    TRISC = 0xFF;
+    LATA = 0;
+    LATB = 0;
+    LATC = 0;
 }
 
 static bool wait_rx(uint8_t level, uint16_t timeout_ms)

@@ -94,8 +94,8 @@ Memoria|readtable|O|readtable 0,b0
 Memoria|tablecopy|O|tablecopy 0,4
 Memoria|readmem / writemem|-|readmem 0,b0
 Serie|sertxd|O|sertxd("a")
-Serie|serout|-|serout B.1,T4800_4,("a")
-Serie|serin|-|serin C.1,T4800_4,b0
+Serie|serout|S|serout B.1,T4800_4,("a")
+Serie|serin|S|serin C.1,T4800_4,b0
 Serie|serrxd|-|serrxd b0
 Serie|hsersetup / hserin / hserout|-|hsersetup B9600_4,%00;hserout 0,("a")
 Serie|debug|-|debug
