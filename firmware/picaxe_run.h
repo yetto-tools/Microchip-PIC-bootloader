@@ -1,7 +1,7 @@
 // Intérprete del formato observado (ver PROTOCOLO.md). Sin dependencias del
 // PIC: firmware/loader20m2.c aporta program_word(), pin_write(), pin_read(),
 // serial_out(), data_read(), data_write(), adc_read(), pwm_start(),
-// pwm_duty(), pwm_stop(), chip_reset() y program_tasks().
+// pwm_duty(), pwm_stop(), chip_reset(), program_tasks() y set_speed().
 #define OP_HIGH     0x00U   // 00000
 #define OP_LOW      0x01U   // 00001
 #define OP_TOGGLE   0x04U   // 00100
@@ -25,6 +25,7 @@
 #define OP_RETURN   0x1BU   // 11011
 #define OP_TABLECOPY 0x1FU  // 11111
 #define GOTO_BASE   22U
+#define LOOK_POKE   7U      // OP_LOOK: setfreq: el valor que iría a OSCCON
 #define TABLE_BYTES 512U    // datos de table, tras las páginas de programa
 #define TABLECOPY_TAIL 0x675U   // bits que siguen a su código de orden
 #define TABLE_GAP   16U     // bits entre el programa y la tabla de retornos
@@ -63,6 +64,7 @@ static void pwm_start(uint8_t pin, uint8_t period, uint16_t duty, uint8_t timer)
 static void pwm_duty(uint8_t pin, uint16_t duty);
 static void pwm_stop(void);
 static void chip_reset(void);                     // orden reset
+static void set_speed(uint8_t n);                 // setfreq: reloj m4 × 2^n
 static uint8_t program_tasks(void);               // un bit por tarea; 0 = sin tareas
 
 static uint16_t pc;          // posición en bits
@@ -84,6 +86,9 @@ static uint16_t temp;
 static uint16_t seconds;
 static uint16_t milliseconds;
 static bool time_off;
+static uint8_t speed;                 // setfreq: 0 = m4, 1 = m8, 2 = m16, 3 = m32
+// Milisegundos de cada paso de time según setfreq (manual de PICAXE).
+static const uint16_t second_ms[4] = { 1000U, 2000U, 1000U, 500U };
 
 // Palabra por la que va la lectura y bit donde empieza. Se avanza con sumas:
 // dividir entre 14 en cada lectura hacía el programa 3 veces más lento.
@@ -144,6 +149,7 @@ static void run_reset(void)
     seconds = 0;
     milliseconds = 0;
     time_off = false;
+    speed = 0;
     for (uint16_t i = 0; i < RAM_BYTES; ++i) {
         ram[i] = 0;
     }
@@ -189,10 +195,12 @@ static void run_ms(void)
             passed = TASK_TICK;
         }
     }
+    // Las pausas duran la mitad cada vez que setfreq dobla el reloj.
+    passed = (uint8_t)(passed << speed);
     for (uint8_t n = 0; n < TASKS; ++n) {
         wait_ms[n] = wait_ms[n] > passed ? (uint16_t)(wait_ms[n] - passed) : 0U;
     }
-    if (++milliseconds >= 1000U) {
+    if (++milliseconds >= second_ms[speed]) {
         milliseconds = 0;
         if (!time_off) {
             ++seconds;
@@ -462,12 +470,35 @@ static void run_extended(void)
     }
 }
 
+// El compilador convierte setfreq en escribir OSCCON con estos valores.
+static void run_setfreq(uint8_t value)
+{
+    uint8_t n;
+    switch (value) {
+    case 0x6AU: n = 0; break;   // m4 y mdefault
+    case 0x72U: n = 1; break;   // m8
+    case 0x7AU: n = 2; break;   // m16
+    case 0xF2U: n = 3; break;   // m32
+    default:
+        length = 0;             // otra frecuencia: sin implementar
+        return;
+    }
+    if (alive == 1U) {          // con tareas el reloj lo gobierna el firmware
+        speed = n;
+        set_speed(n);
+    }
+}
+
 // lookup: el valor número «key». lookdown: el número del último valor igual a
 // «key» (así responde el 20M2). Si no hay, el destino no cambia.
 static void run_look(void)
 {
     uint8_t kind = (uint8_t)take(4);    // 0000 on…goto, 0001 lookup, 0010 lookdown
     uint16_t key = take_operand();
+    if (kind == LOOK_POKE) {
+        run_setfreq((uint8_t)key);
+        return;
+    }
     if (kind == 0xEU) {                 // readtable: key es la dirección
         (void)take(1);                  // siempre 1: una variable por orden
         var_write((uint8_t)take(7), table_read(key));

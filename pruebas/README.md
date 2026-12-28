@@ -46,6 +46,8 @@ Sirve igual para el 20M2 original y para el PIC16F1829: así se compara.
 | `blink` | `toggle`, `pause`, `goto` | `B.2` y `B.3` alternan cada medio segundo |
 | `gosub` | `gosub`, `return`, `wait` | `B.2` y `B.3` alternan |
 | `for_next` | `for` subiendo y bajando | `sube 1`–`6`, `baja 10`–`1` y `fin 7 0`, iguales al `.esperado`; `B.2` 3 destellos, `B.3` 5 |
+| `frecuencias` | `setfreq` con `pause` y `time` | `m4 4`, `m8 2`, `m16 4`, `m32 8`, iguales al `.esperado` |
+| `velocidades` | `setfreq` con `sertxd` | `velocidad mX` a 4800, 9600, 19200 y 38400 baudios; escuchar a cada una |
 | `if_then` | `if`, `else`, `for` | `then 1` a `else 6` y `fin`, iguales al `.esperado`; `B.2` 3 destellos, `B.3` 3 |
 | `grande_1968_bytes` | Programa casi lleno | Alterna solo si llegó entero (el parpadeo está al final) |
 

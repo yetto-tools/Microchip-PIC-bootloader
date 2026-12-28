@@ -58,6 +58,7 @@ def fuente_c(casos):
         "static void pwm_start(uint8_t p, uint8_t per, uint16_t d, uint8_t t) { serial_out('P'); hex(p, 1); hex(per, 2); hex(d, 3); hex(t, 1); }",
         "static void pwm_duty(uint8_t p, uint16_t d) { serial_out('D'); hex(p, 1); hex(d, 3); }",
         "static void pwm_stop(void) { }",
+        "static void set_speed(uint8_t n) { serial_out('F'); serial_out('0' + n); }",
         "static void run_reset(void);",
         "static uint8_t mask;",
         "static uint8_t program_tasks(void) { return mask; }",

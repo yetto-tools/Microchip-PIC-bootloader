@@ -50,6 +50,9 @@ Niveles de comprobación usados abajo:
 | `lookup`, `lookdown`, `select case` | **Original** (`listas_select.bas`) |
 | `random`, en variables de byte y de palabra | **Original** (`random.bas`) |
 | `end` | **Original** (`control.bas`) |
+| `setfreq m4`, `m8`, `m16`, `m32`: `pause`, `time` y `sertxd` a 4800, 9600, 19200 y 38400 baudios | **Original** (`frecuencias.bas`, `velocidades.bas`). `mdefault`, solo en simulador. En `m16` y `m32` este PIC no ejecuta las órdenes más rápido que en `m8` y el PWM queda como en `m8`; la velocidad de ejecución y el PWM no se midieron |
+| `#define`, `#macro`, `#include`, `#ifdef` desde PICAXE Editor 6 | **Chip**: las expande el editor; `picaxe20m2.exe` solo no admite `#define` con valor, `#macro` ni `#include` |
+| Borrar desde PE6 apaga los LED | **Chip** |
 | Leer la entrada `pinC.6`, con pulsador | **Original** (`entradas.bas`) |
 | Leer otras entradas (`pinB.n`, resto de `pinC.n`) | **Sin probar** con una señal real |
 
@@ -64,8 +67,7 @@ Niveles de comprobación usados abajo:
 
 ### Por comprobar (no requiere programar nada)
 
-- [ ] Que los LED se apaguen al borrar desde PE6.
-- [ ] Fallo aislado al borrar: `Verification error ... at byte 170`, una vez; los 4 reintentos pasaron. Sin causa conocida.
+- [ ] Fallo aislado de verificación al descargar: `Verification error ... at byte 170`, una vez, y `at byte 456` en la primera de 20 descargas de un programa vacío. Sin causa conocida.
 - [ ] Entradas digitales distintas de `C.6` con una señal real.
 - [ ] Velocidad: el programa de cálculos tarda 1125 ms por vuelta y el original 1100 ms (medido con `COM7`, no con el analizador).
 
@@ -78,6 +80,7 @@ Lista completa, orden por orden, en [`pruebas/ORDENES.md`](pruebas/ORDENES.md): 
 
 | Grupo | Ejemplos | Hardware para probar |
 | --- | --- | --- |
+| Reloj | `setfreq k31` a `m2` (se detiene el programa) | analizador |
 | Analógico y PWM | `hpwm`, `touch`, `calibadc`, `dacsetup` | potenciómetro, LED |
 | Sonido, servo, sensores | `sound`, `tune`, `servo`, `pulsin`, `count` | según el caso |
 | Comunicaciones | `serin`, `serout`, I2C, `irin`, `kbin` | según el caso |

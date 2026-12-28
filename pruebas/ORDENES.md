@@ -2,7 +2,7 @@
 
 Generado por `python pruebas/ordenes.py`. La lista sale del índice del manual 2 de PICAXE (v7.9.2) y cada línea de ejemplo se comprobó con el compilador oficial del 20M2 (`-s`).
 
-De **100** entradas que el compilador acepta: 44 comparada con el original, 7 probada en el chip, 1 solo en simulador, 0 parcial, 48 pendiente.
+De **100** entradas que el compilador acepta: 45 comparada con el original, 7 probada en el chip, 1 solo en simulador, 0 parcial, 47 pendiente.
 
 Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca a otras ya implementadas, lo que no se ha comprobado.
 
@@ -33,7 +33,7 @@ Una orden pendiente **detiene el programa**, salvo que el compilador la traduzca
 | nap | **pendiente** | `nap 1` |
 | sleep | **pendiente** | `sleep 1` |
 | halt | **pendiente** | `halt A` |
-| setfreq | **pendiente** | `setfreq m8` |
+| setfreq | comparada con el original | `setfreq m8` |
 | disabletime / enabletime | comparada con el original | `disabletime` |
 
 ## Control
