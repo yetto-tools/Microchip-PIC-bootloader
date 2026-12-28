@@ -1,0 +1,4 @@
+v_vacio|for w0=1 to 50;next w0
+v_calc|for w0=1 to 50;w1=w0*3/2+w1;next w0
+v_pin|for w0=1 to 50;toggle B.2;next w0
+v_gosub|for w0=1 to 50;if w0>5000 then;inc w2;endif;gosub nada;next w0;end;nada:;return

@@ -1,6 +1,6 @@
 # Firmware para compatibilidad con PICAXE
 
-El primer objetivo de compatibilidad es [PICAXE 20M2 sobre PIC16F1829](20M2.md). El trabajo anterior en 40X2 queda documentado a continuación.
+El primer objetivo de compatibilidad es [PICAXE 20M2 sobre PIC16F1829](20M2.md). **Qué funciona y qué falta: [ESTADO.md](ESTADO.md); cómo repetirlo: [pruebas/](pruebas/README.md).** El trabajo anterior en 40X2 queda documentado a continuación.
 
 ## PICAXE 40X2 sobre PIC18F45K22
 

@@ -1,0 +1,98 @@
+# Estado: PIC16F1829 como PICAXE 20M2
+
+**Hito 1 (25-12-2026): PICAXE Editor 6 programa el PIC16F1829 como un 20M2, con la misma memoria de programa, EEPROM y RAM que el original y un primer conjunto de órdenes.** Etiqueta git `hito-1-memoria-20m2`.
+
+Niveles de comprobación usados abajo:
+
+| Marca | Significa |
+| --- | --- |
+| **Original** | El chip dio la misma salida serie que un 20M2 original |
+| **Chip** | Probado en el PIC16F1829, sin comparar con el original |
+| **Simulador** | Solo en el simulador de MPLAB (`pruebas/simular.py`) |
+| **Sin probar** | El código existe y nada lo ha ejercitado |
+
+## Alcanzado
+
+### Descarga y memoria
+
+| Qué | Comprobación | Evidencia |
+| --- | --- | --- |
+| PE6 identifica el chip como `PICAXE-20M2 v8.A` | Chip | salida del compilador |
+| Programa de hasta 2048 bytes | Chip (1968 bytes, LED) | `pruebas/programas/grande_1968_bytes.bas` |
+| El programa sigue tras quitar la alimentación | Chip | observado |
+| EEPROM de 256 bytes (`eeprom`, `read`, `write`) | **Original** | `pruebas/programas/eeprom.bas` |
+| RAM de 512 bytes (`peek`, `poke`, `bptr`) | **Original** | `pruebas/programas/ram.bas` |
+
+### Órdenes
+
+| Órdenes | Comprobación |
+| --- | --- |
+| `high`, `low`, `toggle`, `pause` | Chip (LED) |
+| `goto`, `gosub`, `return`, `wait` | Chip (LED, `gosub.bas`) |
+| Variables, `let` con `+ - * /` | **Original** (`sertxd_calculos.bas`) |
+| `//`, `inc`, `dec` | **Original** (`control.bas`) |
+| `for…next`, ascendente y descendente | Chip (LED, `for_next.bas`); `step` distinto de 1 y desbordes, **Original** (`control.bas`) |
+| `if…then…else` | Chip (LED, `if_then.bas`) |
+| Todas las comparaciones, `and`/`or`, `do…loop` | **Original** (`control.bas`). `and`/`or` se agrupan por la derecha: `a and b or c` = `a and (b or c)`; medido con 3 términos |
+| `sertxd` | **Original** |
+| Tareas en paralelo (`start0:`…), `suspend`, `resume`, `restart`, `task` | **Original** (`tareas_orden.bas`, `tareas_control.bas`) con 2 y 3 tareas; con más, sin probar |
+| `bit0`–`bit31`, `-x`, `not x`, `bcdtoascii`, `bintoascii`, `time`, `disabletime`, `enabletime`, `reset` | **Original** (`calculo.bas`) |
+| `&`, `\|`, `^` | Se compilan igual que `and`, `or`, `xor` |
+| Entradas TTL, como el 20M2 (este PIC arranca en Schmitt) | **Chip**: las pruebas en serie siguen pasando; el pulsador, sin repetir |
+| `readadc`, `readadc10`: recorrido de 3 a 1023 con potenciómetro en `B.6` | **Original** (`analogicas.bas`); las demás patas, sin probar |
+| `pwmout`, `pwmduty`: brillo de un LED en `B.1` | **Original**: periodo 255 y ciclo 235 dan 254,8 µs y 58,8 µs (original 255,2 y 59,2 µs) |
+| `pwmout` en `C.2`, `C.3` y `C.5` | **Original** (`pwm_c.bas`, osciloscopio DSO3D12): los dos chips dan 3,90 kHz y 19,6 %, 48,9 % y 78,2 % en alto (la fórmula da 19,5, 48,8 y 78,1 %) |
+| `table` (512 bytes), `readtable`, `tablecopy`; la tabla se conserva si el programa no la cambia | **Original** (`table*.bas`) |
+| `and`, `or`, `xor`, `nand`, `nor`, `xnor`, `andnot`, `ornot`, `**`, `max`, `min`, `swap` | **Original** (`operaciones.bas`) |
+| `on…goto`, `on…gosub`, `branch`, `exit` | **Original** (`saltos.bas`) |
+| `lookup`, `lookdown`, `select case` | **Original** (`listas_select.bas`) |
+| `random`, en variables de byte y de palabra | **Original** (`random.bas`) |
+| `end` | **Original** (`control.bas`) |
+| Leer la entrada `pinC.6`, con pulsador | **Original** (`entradas.bas`) |
+| Leer otras entradas (`pinB.n`, resto de `pinC.n`) | **Sin probar** con una señal real |
+
+### Herramientas
+
+- Cargador: `firmware/loader20m2.c`; intérprete: `firmware/picaxe_run.h`.
+- Analizador de dos canales con un PIC18F2550: `analyzer/`.
+- Formato descifrado: `PROTOCOLO.md`.
+- Pruebas repetibles: `pruebas/`.
+
+## Pendiente
+
+### Por comprobar (no requiere programar nada)
+
+- [ ] Que los LED se apaguen al borrar desde PE6.
+- [ ] Fallo aislado al borrar: `Verification error ... at byte 170`, una vez; los 4 reintentos pasaron. Sin causa conocida.
+- [ ] Entradas digitales distintas de `C.6` con una señal real.
+- [ ] Comparar con el original lo que sigue en «Chip» (`high`, `low`, `toggle`, `pause`, `goto`, `gosub`, `if_then.bas`): ampliar los `.esperado`.
+- [ ] Velocidad: el programa de cálculos tarda 1125 ms por vuelta y el original 1100 ms (medido con `COM7`, no con el analizador).
+
+### Memoria que falta
+
+
+### Órdenes por implementar
+
+Lista completa, orden por orden, en [`pruebas/ORDENES.md`](pruebas/ORDENES.md): sale del manual 2 de PICAXE y de lo que acepta el compilador del 20M2. Una orden sin implementar **detiene el programa**.
+
+| Grupo | Ejemplos | Hardware para probar |
+| --- | --- | --- |
+| Analógico y PWM | `hpwm`, `touch`, `calibadc`, `dacsetup` | potenciómetro, LED |
+| Sonido, servo, sensores | `sound`, `tune`, `servo`, `pulsin`, `count` | según el caso |
+| Comunicaciones | `serin`, `serout`, I2C, `irin`, `kbin` | según el caso |
+
+Algunas órdenes pendientes las puede traducir el compilador a otras que ya funcionan; hay que capturarlas para saberlo. `symbol` y `#define` los resuelve el compilador.
+
+### Fuera de alcance por ahora
+
+- Más memoria que un 20M2 (exigiría un compilador propio).
+- Hacerse pasar por 08M2, 14M2 o 18M2+.
+
+## Siguiente paso sugerido
+
+1. Las comprobaciones pendientes que no necesitan hardware nuevo.
+2. Un programa real del usuario, para ver qué órdenes le faltan.
+3. Capturar las órdenes de datos y control que no piden hardware.
+4. Probar el PWM con `pwmdiv4`.
+
+`pwmout pwmdiv64` apaga la pata: a 16 MHz pediría un prescaler ×256 que el PIC16F1829 no tiene. No está comprobado si en el 20M2 cada pata `pwmout` puede llevar un periodo distinto; aquí `C.3` y `C.5` lo comparten.

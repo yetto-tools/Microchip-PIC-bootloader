@@ -41,6 +41,6 @@ Con esto se pasa al siguiente paso.
 
 ## Límites conocidos
 
-- La unidad de tiempo del analizador es 0.5 µs nominales, con el oscilador interno a 8 MHz. La precisión en flancos depende de ese reloj.
+- La unidad de tiempo del analizador es 0.4 µs, con un cristal de 20 MHz. La precisión en flancos depende además del bucle de lectura.
 - Los flancos más rápidos que el bucle de lectura pueden pasar inadvertidos.
 - Si la cola del PIC se llena, el script avisa de la pérdida. En ese caso hay que repetir la captura.

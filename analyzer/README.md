@@ -1,6 +1,6 @@
 # Analizador serial de dos canales con PIC18F2550
 
-El PIC18F2550 observa ambos sentidos entre el **AXE027** y el **PICAXE 20M2 original**. Los pines de captura permanecen como entradas. El analizador registra cambios de nivel con marcas de tiempo y los reporta por su EUSART a un **adaptador USB-TTL aparte**, compatible con lógica de 5 V y **500000 baudios, 8N1**. El AXE027 conserva su propio puerto COM para PICAXE Editor 6. El firmware de esta versión usa el oscilador interno a 8 MHz. [Hoja de datos del PIC18F2550](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/39632e.pdf) · [Circuito del AXE027](https://picaxe.com/docs/axe027.pdf#page=7)
+El PIC18F2550 observa ambos sentidos entre el **AXE027** y el **PICAXE 20M2 original**. Los pines de captura permanecen como entradas. El analizador registra cambios de nivel con marcas de tiempo y los reporta por su EUSART a un **adaptador USB-TTL aparte**, compatible con lógica de 5 V y **500000 baudios, 8N1**. El AXE027 conserva su propio puerto COM para PICAXE Editor 6. El firmware usa un **cristal de 20 MHz** en OSC1/OSC2 (pines 9 y 10) con dos condensadores a GND. [Hoja de datos del PIC18F2550](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/39632e.pdf) · [Circuito del AXE027](https://picaxe.com/docs/axe027.pdf#page=7)
 
 ## Cableado DIP-28
 
@@ -15,6 +15,7 @@ El PIC18F2550 observa ambos sentidos entre el **AXE027** y el **PICAXE 20M2 orig
 | 20, VDD | Alimentación | 5 V |
 | 8 y 19, VSS | Tierra | Tierra común del 20M2, AXE027 y adaptador USB-TTL |
 | 1, MCLR/VPP | Reset y VPP | 10 kΩ a VDD y VPP del programador ICSP |
+| 2, RA0 | LED de actividad | 330 Ω al ánodo del LED; cátodo a GND. En reposo parpadea a 1 Hz; capturando queda encendido y se apaga cuando hay flancos |
 | 27, RB6/PGC | ICSP reloj | PGC del programador |
 | 28, RB7/PGD | ICSP datos | PGD del programador |
 
@@ -35,6 +36,6 @@ Coloca un capacitor de desacoplo de 100 nF entre VDD y VSS cerca del PIC18F2550.
    .\analyzer\capture.ps1 -Port COM7 -Seconds 20 -Output 20m2-program-blink.vcd
    ```
 
-El script guarda el `.vcd` y el `.bin` original. Las marcas de tiempo tienen una unidad nominal de **0.5 µs**. La precisión en los flancos depende de la frecuencia real del oscilador y del bucle de lectura del firmware. Si la cola se llena, el script conserva el `.bin` y avisa de la pérdida. Los flancos más rápidos que el bucle de lectura pueden pasar inadvertidos. Para verificar el montaje antes de registrar a PE6, captura una señal serial de velocidad conocida y comprueba en el VCD la polaridad, el tiempo de bit y el canal.
+El script guarda el `.vcd` y el `.bin` original. Las marcas de tiempo tienen una unidad nominal de **0.4 µs**. La precisión en los flancos depende de la frecuencia real del oscilador y del bucle de lectura del firmware. Si la cola se llena, el script conserva el `.bin` y avisa de la pérdida. Los flancos más rápidos que el bucle de lectura pueden pasar inadvertidos. Para verificar el montaje antes de registrar a PE6, captura una señal serial de velocidad conocida y comprueba en el VCD la polaridad, el tiempo de bit y el canal.
 
 Se verificaron la compilación con XC8 v4.00 y la conversión a VCD con datos de prueba que cruzan el desbordamiento de Timer1. Queda pendiente medir la captura en el PIC18F2550 físico.

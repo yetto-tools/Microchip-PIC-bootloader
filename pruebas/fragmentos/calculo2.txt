@@ -1,0 +1,7 @@
+c_bit16|bit16=1
+c_bit31|b1=bit31
+c_neg2|let b0=-b1+2
+c_time|let w0=time
+c_timew|let time=100
+c_dis|disabletime
+c_en|enabletime

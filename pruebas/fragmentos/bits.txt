@@ -1,0 +1,11 @@
+c_setbit|setbit b1,3
+c_clrbit|clearbit w1,12
+c_tglbit|togglebit b1,b2
+c_bit0|bit0=1
+c_bit9|b1=bit9
+c_bcd|bcdtoascii b1,b2,b3
+c_bin|bintoascii b1,b2,b3,b4
+c_push|push b1
+c_pop|pop b1
+c_stop|stop
+c_reset|reset

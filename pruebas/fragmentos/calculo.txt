@@ -1,0 +1,13 @@
+c_shl|let w0=w1 << 3
+c_shr|let w0=w1 >> 3
+c_dig|let b0=w1 dig 2
+c_rev|let w0=w1 rev 5
+c_ncd|let b0=ncd w1
+c_dcd|let w0=dcd b1
+c_sqr|let b0=sqr w1
+c_sin|let b0=sin b1
+c_cos|let b0=cos b1
+c_inv|let w0=inv w1
+c_not|let w0=not w1
+c_ncd2|let b0=w1 ncd 0
+c_neg|let w0=-w1

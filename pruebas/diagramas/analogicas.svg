@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1574 532" width="1574" height="532" role="img" aria-labelledby="t d">
+<title id="t">Prueba de readadc y pwmout — 20M2 / PIC16F1829</title><desc id="d">Potenciómetro en B.6 (pata 12) · LED en B.1 (pata 17)</desc>
+<defs><radialGradient id="led" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fecaca"/><stop offset="0.45" stop-color="#ef4444"/><stop offset="1" stop-color="#b91c1c"/></radialGradient><linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5e7eb"/><stop offset="1" stop-color="#9ca3af"/></linearGradient><linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e40af"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient><linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>
+<rect width="100%" height="100%" fill="#f1f5f9"/>
+<text x="24.0" y="38.0" font-size="22" fill="#0f172a" text-anchor="start" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >Prueba de readadc y pwmout — 20M2 / PIC16F1829</text>
+<text x="24.0" y="62.0" font-size="13.5" fill="#64748b" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >Potenciómetro en B.6 (pata 12) · LED en B.1 (pata 17)</text>
+<rect x="24.0" y="84.0" width="1016.0" height="412.0" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+<g transform="translate(24 84)"><rect x="30.0" y="31.0" width="956.0" height="7.0" rx="3" fill="#dc2626" stroke="none" stroke-width="0" />
+<text x="36.0" y="22.0" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >Riel VDD (3,3 V)</text>
+<rect x="30.0" y="349.0" width="956.0" height="7.0" rx="3" fill="#1f2937" stroke="none" stroke-width="0" />
+<text x="36.0" y="376.0" font-size="12" fill="#1f2937" text-anchor="start" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >Riel GND (0 V)</text>
+<rect x="266.0" y="70.0" width="120.0" height="236.0" rx="5" fill="#111827" stroke="#000" stroke-width="1.5" />
+<path d="M317.0,70 a9,9 0 0 0 18,0" fill="#4b5563"/>
+<circle cx="278.0" cy="84.0" r="3.2" fill="#facc15" stroke="none" stroke-width="1"/>
+<text x="326.0" y="193.0" font-size="16" fill="#f8fafc" text-anchor="middle" font-weight="bold" font-family="Consolas, Menlo, monospace" >20M2</text>
+<rect x="256.0" y="85.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<rect x="256.0" y="107.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="272.0" y="114.5" font-size="9" fill="#94a3b8" text-anchor="start" font-weight="normal" font-family="Consolas, Menlo, monospace" >2</text>
+<rect x="256.0" y="129.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="272.0" y="136.5" font-size="9" fill="#94a3b8" text-anchor="start" font-weight="normal" font-family="Consolas, Menlo, monospace" >3</text>
+<rect x="256.0" y="151.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="272.0" y="158.5" font-size="9" fill="#94a3b8" text-anchor="start" font-weight="normal" font-family="Consolas, Menlo, monospace" >4</text>
+<rect x="256.0" y="173.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="272.0" y="180.5" font-size="9" fill="#94a3b8" text-anchor="start" font-weight="normal" font-family="Consolas, Menlo, monospace" >5</text>
+<rect x="256.0" y="195.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="272.0" y="202.5" font-size="9" fill="#94a3b8" text-anchor="start" font-weight="normal" font-family="Consolas, Menlo, monospace" >6</text>
+<rect x="256.0" y="217.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="272.0" y="224.5" font-size="9" fill="#94a3b8" text-anchor="start" font-weight="normal" font-family="Consolas, Menlo, monospace" >7</text>
+<rect x="256.0" y="239.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="272.0" y="246.5" font-size="9" fill="#94a3b8" text-anchor="start" font-weight="normal" font-family="Consolas, Menlo, monospace" >8</text>
+<rect x="256.0" y="261.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="272.0" y="268.5" font-size="9" fill="#94a3b8" text-anchor="start" font-weight="normal" font-family="Consolas, Menlo, monospace" >9</text>
+<rect x="256.0" y="283.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="272.0" y="290.5" font-size="9" fill="#94a3b8" text-anchor="start" font-weight="normal" font-family="Consolas, Menlo, monospace" >10</text>
+<rect x="386.0" y="283.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="380.0" y="290.5" font-size="9" fill="#94a3b8" text-anchor="end" font-weight="normal" font-family="Consolas, Menlo, monospace" >11</text>
+<rect x="386.0" y="261.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<rect x="386.0" y="239.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="380.0" y="246.5" font-size="9" fill="#94a3b8" text-anchor="end" font-weight="normal" font-family="Consolas, Menlo, monospace" >13</text>
+<rect x="386.0" y="217.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="380.0" y="224.5" font-size="9" fill="#94a3b8" text-anchor="end" font-weight="normal" font-family="Consolas, Menlo, monospace" >14</text>
+<rect x="386.0" y="195.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="380.0" y="202.5" font-size="9" fill="#94a3b8" text-anchor="end" font-weight="normal" font-family="Consolas, Menlo, monospace" >15</text>
+<rect x="386.0" y="173.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="380.0" y="180.5" font-size="9" fill="#94a3b8" text-anchor="end" font-weight="normal" font-family="Consolas, Menlo, monospace" >16</text>
+<rect x="386.0" y="151.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<rect x="386.0" y="129.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="380.0" y="136.5" font-size="9" fill="#94a3b8" text-anchor="end" font-weight="normal" font-family="Consolas, Menlo, monospace" >18</text>
+<rect x="386.0" y="107.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<text x="380.0" y="114.5" font-size="9" fill="#94a3b8" text-anchor="end" font-weight="normal" font-family="Consolas, Menlo, monospace" >19</text>
+<rect x="386.0" y="85.0" width="10.0" height="8.0" rx="1.5" fill="url(#metal)" stroke="#6b7280" stroke-width="0.8" />
+<rect x="170.0" y="80.0" width="82.0" height="18.0" rx="9" fill="#dc2626" stroke="none" stroke-width="0" />
+<text x="211.0" y="93.5" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >1 +V</text>
+<rect x="400.0" y="80.0" width="82.0" height="18.0" rx="9" fill="#1f2937" stroke="none" stroke-width="0" />
+<text x="441.0" y="93.5" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >20 0V</text>
+<rect x="400.0" y="256.0" width="82.0" height="18.0" rx="9" fill="#0f766e" stroke="none" stroke-width="0" />
+<text x="441.0" y="269.5" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >12 B.6</text>
+<rect x="400.0" y="146.0" width="82.0" height="18.0" rx="9" fill="#16a34a" stroke="none" stroke-width="0" />
+<text x="441.0" y="159.5" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >17 B.1</text>
+<polyline points="170.0,89.0 140.0,89.0 140.0,34.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170.0,89.0 140.0,89.0 140.0,34.0" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="482.0,89.0 712.0,89.0 712.0,352.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="482.0,89.0 712.0,89.0 712.0,352.0" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="574.0" y="247.0" width="36.0" height="36.0" rx="4" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2" />
+<circle cx="592.0" cy="265.0" r="12" fill="url(#oro)" stroke="#92400e" stroke-width="1.2"/>
+<line x1="586.0" y1="271.0" x2="598.0" y2="259.0" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="574.0" y1="253.0" x2="556.0" y2="253.0" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/>
+<line x1="574.0" y1="265.0" x2="556.0" y2="265.0" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/>
+<line x1="574.0" y1="277.0" x2="556.0" y2="277.0" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/>
+<text x="568.0" y="300.0" font-size="11" fill="#64748b" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >Potenciómetro</text>
+<text x="568.0" y="314.0" font-size="11" fill="#64748b" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >10 kΩ</text>
+<polyline points="482.0,265.0 556.0,265.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="482.0,265.0 556.0,265.0" fill="none" stroke="#0f766e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="556.0,253.0 510.0,253.0 510.0,34.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="556.0,253.0 510.0,253.0 510.0,34.0" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="556.0,277.0 556.0,352.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="556.0,277.0 556.0,352.0" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="482.0,155.0 590.0,155.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="482.0,155.0 590.0,155.0" fill="none" stroke="#16a34a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="652.0,155.0 676.0,155.0 676.0,352.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="652.0,155.0 676.0,155.0 676.0,352.0" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="652.0" y1="155.0" x2="634.0" y2="155.0" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/>
+<line x1="618.0" y1="155.0" x2="590.0" y2="155.0" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/>
+<path d="M637.0,144.8 A15,15 0 1 0 637.0,165.2 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="626.0" cy="155.0" r="10.5" fill="url(#led)"/>
+<text x="648.0" y="146.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >−</text>
+<text x="602.0" y="146.0" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >+</text>
+<text x="626.0" y="187.0" font-size="12" fill="#64748b" text-anchor="middle" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >LED</text>
+<rect x="831.0" y="173.0" width="110.0" height="70.0" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" />
+<text x="886.0" y="203.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >Alimentación</text>
+<text x="886.0" y="220.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >3,3 V</text>
+<rect x="872.0" y="165.0" width="28.0" height="16.0" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="1" />
+<rect x="872.0" y="235.0" width="28.0" height="16.0" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="1" />
+<text x="886.0" y="178.0" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >+</text>
+<text x="886.0" y="248.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >−</text>
+<polyline points="886.0,165.0 886.0,34.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="886.0,165.0 886.0,34.0" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="886.0,251.0 886.0,352.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="886.0,251.0 886.0,352.0" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="766.0,34.0 766.0,163.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="766.0,34.0 766.0,163.0" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="766.0,223.0 766.0,352.0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="766.0,223.0 766.0,352.0" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="766.0" y1="163.0" x2="766.0" y2="223.0" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/>
+<circle cx="766" cy="193.0" r="11" fill="#d97706" stroke="#92400e" stroke-width="1.2"/><text x="766" y="196.5" font-size="8" text-anchor="middle" fill="#fff" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif">104</text>
+<text x="784.0" y="197.0" font-size="12" fill="#64748b" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >100 nF</text>
+<circle cx="140.0" cy="34.0" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>
+<circle cx="712.0" cy="352.0" r="4.5" fill="#1f2937" stroke="#fff" stroke-width="1.5"/>
+<circle cx="510.0" cy="34.0" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>
+<circle cx="556.0" cy="352.0" r="4.5" fill="#1f2937" stroke="#fff" stroke-width="1.5"/>
+<circle cx="676.0" cy="352.0" r="4.5" fill="#1f2937" stroke="#fff" stroke-width="1.5"/>
+<g transform="translate(556.0 155.0) rotate(0)">
+<line x1="-34" y1="0" x2="34" y2="0" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/>
+<rect x="-22" y="-8" width="44" height="16" rx="7" fill="#e8d5a8" stroke="#a8884a" stroke-width="1"/>
+<rect x="-15" y="-8" width="4" height="16" fill="#f97316"/>
+<rect x="-6" y="-8" width="4" height="16" fill="#f97316"/>
+<rect x="3" y="-8" width="4" height="16" fill="#7c4a21"/>
+<rect x="16" y="-8" width="4" height="16" fill="#c9a227"/>
+</g>
+<text x="556.0" y="179.0" font-size="12" fill="#64748b" text-anchor="middle" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">330 Ω</text>
+<circle cx="886.0" cy="34.0" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>
+<circle cx="886.0" cy="352.0" r="4.5" fill="#1f2937" stroke="#fff" stroke-width="1.5"/>
+<circle cx="766.0" cy="34.0" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>
+<circle cx="766.0" cy="352.0" r="4.5" fill="#1f2937" stroke="#fff" stroke-width="1.5"/>
+<text x="34.0" y="404.0" font-size="11.5" fill="#64748b" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >Vista desde arriba. Muesca y punto amarillo = pin 1 (arriba a la izquierda).</text></g>
+<rect x="1068.0" y="84.0" width="482.0" height="126.0" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+<text x="1080.0" y="104.0" font-size="12" fill="#64748b" text-anchor="start" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >Pata</text>
+<text x="1160.0" y="104.0" font-size="12" fill="#64748b" text-anchor="start" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >Qué es</text>
+<text x="1323.8" y="104.0" font-size="12" fill="#64748b" text-anchor="start" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >A dónde va</text>
+<text x="1080.0" y="124.0" font-size="12.5" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Consolas, Menlo, monospace" >1</text>
+<text x="1160.0" y="124.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >+V</text>
+<text x="1323.8" y="124.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >riel rojo (VDD)</text>
+<text x="1080.0" y="148.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="bold" font-family="Consolas, Menlo, monospace" >20</text>
+<text x="1160.0" y="148.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >0V</text>
+<text x="1323.8" y="148.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >riel oscuro (GND)</text>
+<text x="1080.0" y="172.0" font-size="12.5" fill="#16a34a" text-anchor="start" font-weight="bold" font-family="Consolas, Menlo, monospace" >17</text>
+<text x="1160.0" y="172.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >B.1 (salida)</text>
+<text x="1323.8" y="172.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >330 Ω → LED → GND</text>
+<text x="1080.0" y="196.0" font-size="12.5" fill="#0f766e" text-anchor="start" font-weight="bold" font-family="Consolas, Menlo, monospace" >12</text>
+<text x="1160.0" y="196.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >B.6 (analógica)</text>
+<text x="1323.8" y="196.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >cursor del potenciómetro de 10 kΩ</text>
+<text x="1072.0" y="232.0" font-size="14" fill="#0f172a" text-anchor="start" font-weight="bold" font-family="Segoe UI, Helvetica, Arial, sans-serif" >Para armarlo</text>
+<text x="1072.0" y="260.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >1. Quita la alimentación antes de cablear.</text>
+<text x="1072.0" y="286.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >2. Potenciómetro: un extremo a V+, el otro a 0V y el centro a la pata 12.</text>
+<text x="1072.0" y="312.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >3. LED: de la pata 17, resistencia de 330 Ω, LED (pata larga hacia la</text>
+<text x="1088.0" y="330.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >resistencia) y a 0V.</text>
+<text x="1072.0" y="356.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >4. El cable serie se queda como está.</text>
+<text x="1072.0" y="396.0" font-size="12.5" fill="#b91c1c" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >⚠ No pongas los extremos del potenciómetro en la pata 12: el centro es el que</text>
+<text x="1072.0" y="414.0" font-size="12.5" fill="#b91c1c" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >   va a la pata.</text>
+<text x="1072.0" y="438.0" font-size="12.5" fill="#b91c1c" text-anchor="start" font-weight="normal" font-family="Segoe UI, Helvetica, Arial, sans-serif" >⚠ Montaje propuesto, sin armar ni medir.</text>
+</svg>

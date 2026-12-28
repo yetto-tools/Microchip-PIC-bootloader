@@ -1,0 +1,6 @@
+t_r1|readtable 5,b0
+t_r2|readtable w1,b2
+t_r3|readtable 300,b0,b1
+t_r4|readtable 5,word w0
+t_c1|tablecopy 3,5
+t_c2|tablecopy w1,b2

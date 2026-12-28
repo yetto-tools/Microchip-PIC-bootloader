@@ -1,0 +1,7 @@
+a_d0|pwmduty B.1,0
+a_d1023|pwmduty B.1,1023
+a_dC2|pwmduty C.2,0
+a_dC3|pwmduty C.3,0
+a_dC5|pwmduty C.5,0
+a_sfr1|peeksfr $C5,b0
+a_sfr2|pokesfr $C5,b1
