@@ -1,0 +1,4 @@
+sf_t_m4|setfreq m4;pause 4000;let b0 = time
+sf_t_m8|setfreq m8;pause 4000;let b0 = time
+sf_t_m16|setfreq m16;pause 4000;let b0 = time
+sf_t_m32|setfreq m32;pause 4000;let b0 = time

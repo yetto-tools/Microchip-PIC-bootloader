@@ -38,7 +38,7 @@ Tiempo|sleep|-|sleep 1
 Tiempo|doze|-|doze 1
 Tiempo|hibernate|-|hibernate 1
 Tiempo|halt|-|halt A
-Tiempo|setfreq|-|setfreq m8
+Tiempo|setfreq|O|setfreq m8
 Tiempo|settimer|-|settimer t1s_4
 Tiempo|disabletime / enabletime|O|disabletime
 Control|goto|C|main:;goto main

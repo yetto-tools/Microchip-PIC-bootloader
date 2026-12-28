@@ -1,0 +1,5 @@
+sf_m4|setfreq m4
+sf_m8|setfreq m8
+sf_m16|setfreq m16
+sf_m32|setfreq m32
+sf_m8_pausa|setfreq m8;pause 1000
