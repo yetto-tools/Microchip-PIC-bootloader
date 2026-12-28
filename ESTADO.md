@@ -27,12 +27,13 @@ Niveles de comprobación usados abajo:
 
 | Órdenes | Comprobación |
 | --- | --- |
-| `high`, `low`, `toggle`, `pause` | Chip (LED) |
-| `goto`, `gosub`, `return`, `wait` | Chip (LED, `gosub.bas`) |
+| `high`, `low`, `toggle`, leídos con `pinX.n` en `B.1`–`B.5`, `B.7`, `C.1`–`C.5` y `C.7` | **Original** (`basicas.bas`, con las patas sin nada conectado) |
+| `pause`, `wait`: 1 y 5 s | **Original** (`basicas_tiempo.bas` con `medir.ps1`; diferencia máxima 0,02 s) |
+| `goto`, `gosub`, `return`, `stop` | **Original** (`basicas.bas`) |
 | Variables, `let` con `+ - * /` | **Original** (`sertxd_calculos.bas`) |
 | `//`, `inc`, `dec` | **Original** (`control.bas`) |
-| `for…next`, ascendente y descendente | Chip (LED, `for_next.bas`); `step` distinto de 1 y desbordes, **Original** (`control.bas`) |
-| `if…then…else` | Chip (LED, `if_then.bas`) |
+| `for…next`, ascendente y descendente, `step` distinto de 1 y desbordes | **Original** (`for_next.bas`, `control.bas`) |
+| `if…then…else` | **Original** (`if_then.bas`) |
 | Todas las comparaciones, `and`/`or`, `do…loop` | **Original** (`control.bas`). `and`/`or` se agrupan por la derecha: `a and b or c` = `a and (b or c)`; medido con 3 términos |
 | `sertxd` | **Original** |
 | Tareas en paralelo (`start0:`…), `suspend`, `resume`, `restart`, `task` | **Original** (`tareas_orden.bas`, `tareas_control.bas`) con 2 y 3 tareas; con más, sin probar |
@@ -65,7 +66,6 @@ Niveles de comprobación usados abajo:
 - [ ] Que los LED se apaguen al borrar desde PE6.
 - [ ] Fallo aislado al borrar: `Verification error ... at byte 170`, una vez; los 4 reintentos pasaron. Sin causa conocida.
 - [ ] Entradas digitales distintas de `C.6` con una señal real.
-- [ ] Comparar con el original lo que sigue en «Chip» (`high`, `low`, `toggle`, `pause`, `goto`, `gosub`, `if_then.bas`): ampliar los `.esperado`.
 - [ ] Velocidad: el programa de cálculos tarda 1125 ms por vuelta y el original 1100 ms (medido con `COM7`, no con el analizador).
 
 ### Memoria que falta
