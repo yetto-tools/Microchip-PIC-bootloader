@@ -1,0 +1,4 @@
+d_dis|disconnect;reconnect
+d_rec|reconnect
+d_doble|reconnect;disconnect;reconnect
+d_sigue|disconnect;inc b0;reconnect;inc b0

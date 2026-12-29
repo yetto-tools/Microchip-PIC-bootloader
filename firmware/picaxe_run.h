@@ -22,7 +22,7 @@
 #define SERIN_TIMEOUT 0U
 #define SERIN_OK      1U
 #define SERIN_ABORT   2U
-#define QUALIFIERS    16U
+#define SERIN_LIST    20U     // calificadores más variables de un serin
 #define SERTXD      0x2343U // 14 bits fijos de sertxd: pata y velocidad
 #define OP_MATH     0x15U   // 10101
 #define OP_NEXT     0x17U   // 10111
@@ -95,6 +95,7 @@ static uint16_t temp;
 static uint16_t seconds;
 static uint16_t milliseconds;
 static bool time_off;
+static bool disconnected;              // disconnect: la plataforma no busca descargas
 static uint8_t speed;                 // setfreq: 0 = m4, 1 = m8, 2 = m16, 3 = m32
 // Milisegundos de cada paso de time según setfreq (manual de PICAXE).
 static const uint16_t second_ms[4] = { 1000U, 2000U, 1000U, 500U };
@@ -155,6 +156,7 @@ static uint16_t task_start(uint8_t n)
 
 static void run_reset(void)
 {
+    disconnected = false;
     seconds = 0;
     milliseconds = 0;
     time_off = false;
@@ -483,32 +485,43 @@ static void run_serin(void)
     uint16_t target = take(14);
     uint8_t byte;
     bool more = true;                   // sin calificadores hay alguna variable
+    static uint8_t wanted[SERIN_LIST];  // calificadores y, detrás, las variables
+    uint8_t count = 0;
     if (take(1)) {
-        static uint8_t wanted[QUALIFIERS];
-        uint8_t count = 1;
+        count = 1;
         wanted[0] = (uint8_t)take_operand();
         (void)take(14);                 // posición que el 20M2 usa para sí
         while (pc < length && take(1)) {
             uint8_t value = (uint8_t)take_operand();
-            if (count < QUALIFIERS) {
+            if (count < SERIN_LIST) {
                 wanted[count++] = value;
             }
         }
         more = take(1) != 0U;
-        for (uint8_t n = 0; n < count;) {
-            if (!serin_byte(pin, mode, timeout, target, &byte)) {
-                return;
-            }
-            n = byte == wanted[n] ? (uint8_t)(n + 1U) : (byte == wanted[0] ? 1U : 0U);
-        }
     }
+    // Los destinos se leen antes de recibir: sacarlos de la Flash entre byte y
+    // byte hace perder el bit de inicio del siguiente.
+    uint8_t total = 0;
     while (more && pc < length) {
-        bool number = take(1) != 0U;    // «#»: cifras ASCII
-        uint8_t var = (uint8_t)take(7);
+        uint8_t entry = (uint8_t)take(8);   // bit 7 = «#», resto = variable
+        if (count + total < SERIN_LIST) {
+            wanted[count + total++] = entry;
+        }
+        more = take(1) != 0U;
+    }
+    for (uint8_t n = 0; n < count;) {
         if (!serin_byte(pin, mode, timeout, target, &byte)) {
             return;
         }
-        if (number) {                   // descarta lo que no sea cifra
+        n = byte == wanted[n] ? (uint8_t)(n + 1U) : (byte == wanted[0] ? 1U : 0U);
+    }
+    for (uint8_t i = 0; i < total; ++i) {
+        uint8_t entry = wanted[count + i];
+        uint8_t var = entry & 0x7FU;
+        if (!serin_byte(pin, mode, timeout, target, &byte)) {
+            return;
+        }
+        if (entry & 0x80U) {          // «#»: cifras ASCII; descarta lo que no sea cifra
             uint16_t value = 0;
             while (byte < '0' || byte > '9') {
                 if (!serin_byte(pin, mode, timeout, target, &byte)) {
@@ -516,7 +529,8 @@ static void run_serin(void)
                 }
             }
             do {
-                value = (uint16_t)(value * 10U + (byte - '0'));
+                // x*10 sin multiplicar: el PIC16 no tiene multiplicador
+                value = (uint16_t)((value << 3) + (value << 1) + (byte - '0'));
                 if (!serin_byte(pin, mode, timeout, target, &byte)) {
                     return;
                 }
@@ -525,7 +539,6 @@ static void run_serin(void)
         } else {
             var_write(var, byte);
         }
-        more = take(1) != 0U;
     }
 }
 
@@ -826,10 +839,17 @@ static bool run_step(void)
             length = 0;  // return sin gosub
         }
         break;
-    case OP_END:            // 01101 + 111; reset es 01101 + 110
-        if (pc + 3U <= length && take(3) == 6U) {
-            chip_reset();
-            break;
+    case OP_END:            // 01101 + 111; reset 110, disconnect 000, reconnect 001
+        if (pc + 3U <= length) {
+            uint16_t kind = take(3);
+            if (kind == 6U) {
+                chip_reset();
+                break;
+            }
+            if (kind < 2U) {
+                disconnected = kind == 0U;
+                break;
+            }
         }
         pwm_stop();
         length = 0;

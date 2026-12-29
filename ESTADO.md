@@ -80,12 +80,13 @@ Implementadas y con el simulador en 129 de 129; **sin probar en ningún chip**. 
 Referencia del 20M2 original (29-12-2026), montaje `pruebas/diagramas/serie-2-cables.svg`:
 
 - `serout C.2,N4800_4`: salen `hola` y los valores recibidos, byte crudo y `#w1`.
-- `serin C.1,N2400_4` (`probar_serin_2400.ps1`): bytes tras el calificador y `#w` correctos; `Bx12y` da 12. Con bytes seguidos a veces se corrompen (`AZ45` da 43 83 243).
-- `serin C.1,N4800_4`: falla casi siempre (nada, `w1` = 0 o bytes corruptos).
+- `serin C.1,N2400_4` (`probar_serin_2400.py`): 12 de 12 correctos en el 20M2, también con bytes seguidos (`A123` → 49 50 51, `B45` → 45, `Bx12y` → 12).
+- `serin C.1,N4800_4`: las medidas anteriores salieron de una prueba defectuosa; hay que repetirlas con la respuesta por `serout`.
+- PIC16F1829: perdía los bytes seguidos. Con los destinos leídos antes de recibir, 11 de 12 correctos (una pasada de `A123` dio 49 50 230). Falta medir la frecuencia del fallo y probar 4800.
 
 Por hacer:
 
-- [ ] Implementar `disconnect` y `reconnect`: las pruebas los usan y hoy detienen el programa en el PIC.
+- [x] `disconnect` y `reconnect` (simulador y compilación; sin probar en chip). El cargador mira la línea de descarga 30 ms al alimentar, antes de ejecutar, para poder regrabar.
 - [ ] Grabar el cargador nuevo en el PIC16F1829 con el PICkit y repetir las dos pruebas.
 
 El 20M2 se bloquea si se graba mientras envía por serie (`Verification error ... at byte 0`): se sale con **Clear Hardware Memory** desde PE6 quitando y dando alimentación. El cargador usa el 93,6 % de la RAM.

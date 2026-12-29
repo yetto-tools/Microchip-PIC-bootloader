@@ -99,7 +99,7 @@ Serie|serin|S|serin C.1,T4800_4,b0
 Serie|serrxd|-|serrxd b0
 Serie|hsersetup / hserin / hserout|-|hsersetup B9600_4,%00;hserout 0,("a")
 Serie|debug|-|debug
-Serie|disconnect / reconnect|-|disconnect;reconnect
+Serie|disconnect / reconnect|S|disconnect;reconnect
 Analógico y PWM|readadc|O|readadc C.1,b0
 Analógico y PWM|readadc10|O|readadc10 C.1,w0
 Analógico y PWM|adcconfig / adcsetup|-|adcsetup = %0

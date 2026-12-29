@@ -330,7 +330,7 @@ static uint8_t serial_get(uint8_t pin, uint8_t mode, uint16_t timeout, uint8_t *
         if ((uint16_t)(now() - tick) >= MS) {
             tick += MS;
             run_ms();
-            high_ms = RX ? high_ms + 1U : 0U;
+            high_ms = RX && !disconnected ? high_ms + 1U : 0U;
             if (high_ms >= 5U) {
                 return SERIN_ABORT;
             }
@@ -567,6 +567,9 @@ void main(void)
     run_reset();
     set_clock(program_tasks() != 0U);
     uint8_t high_ms = 0;
+    // Al alimentar se mira la línea antes de ejecutar, para poder regrabar un
+    // programa que empiece con disconnect.
+    uint8_t boot_ms = 30;
     uint16_t tick = now();
     for (;;) {
         if ((uint16_t)(now() - tick) >= MS) {
@@ -574,7 +577,10 @@ void main(void)
             run_ms();
             // Un byte mantiene la línea alta menos de 2 ms; 5 ms seguidos es
             // la señal de búsqueda del editor.
-            high_ms = RX ? high_ms + 1U : 0U;
+            high_ms = RX && !disconnected ? high_ms + 1U : 0U;
+            if (boot_ms) {
+                --boot_ms;
+            }
             if (high_ms >= 5U) {
                 pins_safe();
                 set_speed(0);          // la descarga va siempre a m4
@@ -585,6 +591,8 @@ void main(void)
                 tick = now();
             }
         }
-        (void)run_step();
+        if (!boot_ms) {
+            (void)run_step();
+        }
     }
 }

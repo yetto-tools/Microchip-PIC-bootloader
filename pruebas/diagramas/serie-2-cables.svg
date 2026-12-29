@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 930" width="1300" height="930" font-family="Segoe UI, Arial, sans-serif">
 <title>Prueba serin/serout: los 3 cables del 20M2</title>
 <rect width="1300" height="930" fill="#fff"/>
-<text x="40" y="46" font-size="30" fill="#111827" text-anchor="start" font-weight="700">Prueba serin / serout: mueve solo el cable 2</text>
-<text x="40" y="76" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">20M2 visto desde arriba, muesca arriba. Haz los cambios sin alimentación. Lo gris ya está bien: no lo toques.</text>
+<text x="40" y="46" font-size="30" fill="#111827" text-anchor="start" font-weight="700">Prueba serin / serout: montaje actual</text>
+<text x="40" y="76" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">Chip visto desde arriba, muesca arriba. El mismo cableado sirve para el 20M2 y el PIC16F1829.</text>
 <rect x="640" y="125" width="220" height="485" rx="8" fill="#1f2937" stroke="#000" stroke-width="2"/>
 <path d="M 726.0 125 a 24 24 0 0 0 48 0" fill="#fff"/>
 <circle cx="660" cy="146" r="7" fill="#facc15"/>
-<text x="750.0" y="115" font-size="22" fill="#111827" text-anchor="middle" font-weight="700">PICAXE 20M2</text>
+<text x="750.0" y="115" font-size="22" fill="#111827" text-anchor="middle" font-weight="700">PICAXE 20M2 / PIC16F1829</text>
 <rect x="606" y="150" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
 <rect x="860" y="150" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
 <text x="650" y="166" font-size="16" fill="#d1d5db" text-anchor="start" font-weight="400">1  +V</text>
@@ -90,9 +90,9 @@
 <rect x="40" y="820" width="1210" height="90" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"/>
 <circle cx="75" cy="846" r="19" fill="#7c3aed" stroke="#fff" stroke-width="3"/>
 <text x="75" y="853" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">1</text>
-<text x="107" y="852" font-size="19" fill="#111827" text-anchor="start" font-weight="700">Pata 9 (C.1) del 20M2  →  punto A</text>
+<text x="107" y="852" font-size="19" fill="#111827" text-anchor="start" font-weight="700">Pata 9 (C.1) del chip  →  punto A</text>
 <circle cx="75" cy="886" r="19" fill="#0891b2" stroke="#fff" stroke-width="3"/>
 <text x="75" y="893" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">2</text>
-<text x="107" y="892" font-size="19" fill="#111827" text-anchor="start" font-weight="700">Mover: pata 26 del 18F2550  →  pata 8 (C.2) del 20M2</text>
+<text x="107" y="892" font-size="19" fill="#111827" text-anchor="start" font-weight="700">Pata 26 del 18F2550  →  pata 8 (C.2) del chip</text>
 <text x="680" y="892" font-size="15" fill="#6b7280" text-anchor="start" font-weight="400">Diagrama de montaje; alimentación y demás conexiones no cambian.</text>
 </svg>

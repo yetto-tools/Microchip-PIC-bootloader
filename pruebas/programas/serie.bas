@@ -14,13 +14,13 @@ main:
     sertxd("listo",13,10)
 espera:
     serin [3000,nada],C.1,N4800_4,("A"),b0,#w1
-    b2 = 0
+    b6 = 0
     sertxd("leido ",b0," ",#w1,13,10)
     serout C.2,N4800_4,(b0," ",#w1,13,10)
     goto espera
 nada:
     sertxd("nada",13,10)
-    inc b2
-    if b2 < 200 then goto espera
+    inc b6
+    if b6 < 200 then goto espera
     reconnect
     end             ' en silencio, para poder regrabar el 20M2 sin bloqueos

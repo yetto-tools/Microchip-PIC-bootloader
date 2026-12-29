@@ -244,5 +244,9 @@
 {"nombre": "si_cal", "grupo": "serin", "fuente": "serin C.1,N4800_4,(\"AB\"),b0", "bits": 108, "palabras": [132, 10598, 12287, 16376, 183, 2080, 3260, 8484, 4540], "espera": {"vars": {"0": 55}, "pulsos": 0, "serie": ""}, "entrada": "xAAB7"},
 {"nombre": "si_solocal", "grupo": "serin", "fuente": "serin C.1,N4800_4,(\"A\")", "bits": 87, "palabras": [111, 10598, 12287, 16376, 183, 2080, 3235, 7680], "espera": {"vars": {"0": 0}, "pulsos": 0, "serie": ""}, "entrada": "xA"},
 {"nombre": "si_tiempo", "grupo": "serin", "fuente": "serin [1000],C.1,N4800_4,b0", "bits": 69, "palabras": [93, 10598, 12256, 8000, 680, 8759], "cola": [[6, 8192]], "espera": {"vars": {"0": 0}, "pulsos": 0, "serie": ""}},
-{"nombre": "si_salto", "grupo": "serin", "fuente": "main:\nserin [1000,main],C.1,N4800_4,b0\nhigh B.1", "bits": 78, "palabras": [102, 10598, 12256, 8000, 176, 8706, 5872], "espera": {"vars": {"0": 81}, "pulsos": 1, "serie": ""}, "entrada": "Q"}
+{"nombre": "si_salto", "grupo": "serin", "fuente": "main:\nserin [1000,main],C.1,N4800_4,b0\nhigh B.1", "bits": 78, "palabras": [102, 10598, 12256, 8000, 176, 8706, 5872], "espera": {"vars": {"0": 81}, "pulsos": 1, "serie": ""}, "entrada": "Q"},
+{"nombre": "d_dis", "grupo": "serie", "fuente": "disconnect\nreconnect", "bits": 22, "palabras": [46, 6682, 5872]},
+{"nombre": "d_rec", "grupo": "serie", "fuente": "reconnect", "bits": 14, "palabras": [38, 6747], "cola": [[2, 12288]]},
+{"nombre": "d_doble", "grupo": "serie", "fuente": "reconnect\ndisconnect\nreconnect", "bits": 30, "palabras": [54, 6746, 1686, 15360]},
+{"nombre": "d_sigue", "grupo": "serie", "fuente": "disconnect\ninc b0\nreconnect\ninc b0", "bits": 64, "palabras": [88, 6699, 2595, 3381, 9489, 9968], "espera": {"vars": {"0": 2}, "pulsos": 0, "serie": ""}, "comparado_con_20m2": false}
 ]

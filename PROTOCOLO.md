@@ -43,6 +43,7 @@ Obtenido comparando 38 descargas hechas con el compilador 3.4. El bloque de 768 
 | `lookup`, `lookdown` | `11010` + `0001` o `0010` + clave (operando) + variable + primer valor (operando) + por cada otro `1` + operando + `0` |
 | `random` | `10000` + variable |
 | `reset` | `01101` + `110`; `end` es `01101` + `111` |
+| `disconnect`, `reconnect` | `01101` + `000` y `001` (8 bits) |
 | `disabletime`, `enabletime` | `11111` + `11000011000` + `11000` o `11001` |
 | `-x` | operación `0000`: cambia el signo del operando |
 | `stop` | `goto` a sí mismo |
