@@ -1,5 +1,5 @@
 """Descarga serie.bas, envía casos a serin, lee sertxd (COM7) y captura serout (analizador, canal B).
-Uso desde la raíz del repo:  python pruebas/probar_serie.py ETIQUETA (cableado: diagramas/serie.html)"""
+Uso desde la raíz del repo:  python pruebas/probar_serie.py ETIQUETA [--sin-grabar] (cableado: diagramas/serie.html)"""
 import os
 import subprocess
 import sys
@@ -17,11 +17,13 @@ from decode import decode, load  # noqa: E402
 COMPILADOR = r"C:\Program Files (x86)\Revolution Education\PICAXE Editor\Compilers\picaxe20m2.exe"
 
 PS = r'''
-param($vcd, $bas, $dir, $comp)
+param($vcd, $bas, $dir, $comp, $grabar)
 $ana = Start-Process pwsh -ArgumentList "-NoProfile","-File","analyzer\capture.ps1","-Port","COM4","-Seconds","45","-Output",$vcd -PassThru -NoNewWindow -RedirectStandardOutput "$vcd.log"
 Start-Sleep -Seconds 2
+if ($grabar -eq 'si') {
 $out = & { Push-Location $dir; & $comp -cCOM7 $bas 2>&1 | Out-String; Pop-Location }
 if ($out -notmatch 'PASS - programmed') { "FALLO al descargar: $out"; $ana.WaitForExit(); exit 1 }
+}
 $sp = [IO.Ports.SerialPort]::new('COM7', 4800, 'None', 8, 'One'); $sp.Open()
 $script:txt = ''
 function Wait-Read($ms) { $f = (Get-Date).AddMilliseconds($ms); while ((Get-Date) -lt $f) { Start-Sleep -Milliseconds 50; $script:txt += $sp.ReadExisting() } }
@@ -50,7 +52,8 @@ vcd = tmp / f"serie-{etiqueta}-{os.getpid()}.vcd"
 guion = tmp / f"serie-{os.getpid()}.ps1"
 guion.write_text(PS, encoding="utf-8-sig")
 r = subprocess.run(["pwsh", "-NoProfile", "-File", str(guion), str(vcd), "serie.bas",
-                    str(Path("pruebas/programas").resolve()), COMPILADOR], timeout=150)
+                    str(Path("pruebas/programas").resolve()), COMPILADOR,
+                    "no" if "--sin-grabar" in sys.argv else "si"], timeout=150)
 guion.unlink()
 if vcd.exists():
     datos = decode(load(str(vcd))[0]["B"], 1e6 / 4800)

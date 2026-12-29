@@ -77,10 +77,16 @@ Niveles de comprobación usados abajo:
 
 Implementadas y con el simulador en 129 de 129; **sin probar en ningún chip**. Por hacer:
 
-- [ ] Volver a poner el puente del punto A (pata 2 del 74HC04) a la pata 9 (`C.1`): `pruebas/diagramas/serie.html`.
-- [ ] `python pruebas/probar_serie.py 20m2` con `serie.bas` en el 20M2 original. Confirmar que el `timeout` cuenta por byte (visto) y qué pasa con los calificadores repetidos.
-- [ ] Pata 26 del 18F2550 a la pata 8 (`C.2`) para comparar `serout`.
-- [ ] Grabar el cargador nuevo en el PIC16F1829 con el PICkit y repetir.
+Referencia del 20M2 original (29-12-2026), montaje `pruebas/diagramas/serie-2-cables.svg`:
+
+- `serout C.2,N4800_4`: salen `hola` y los valores recibidos, byte crudo y `#w1`.
+- `serin C.1,N2400_4` (`probar_serin_2400.ps1`): bytes tras el calificador y `#w` correctos; `Bx12y` da 12. Con bytes seguidos a veces se corrompen (`AZ45` da 43 83 243).
+- `serin C.1,N4800_4`: falla casi siempre (nada, `w1` = 0 o bytes corruptos).
+
+Por hacer:
+
+- [ ] Implementar `disconnect` y `reconnect`: las pruebas los usan y hoy detienen el programa en el PIC.
+- [ ] Grabar el cargador nuevo en el PIC16F1829 con el PICkit y repetir las dos pruebas.
 
 El 20M2 se bloquea si se graba mientras envía por serie (`Verification error ... at byte 0`): se sale con **Clear Hardware Memory** desde PE6 quitando y dando alimentación. El cargador usa el 93,6 % de la RAM.
 

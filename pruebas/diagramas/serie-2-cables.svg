@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 930" width="1300" height="930" font-family="Segoe UI, Arial, sans-serif">
+<title>Prueba serin/serout: los 3 cables del 20M2</title>
+<rect width="1300" height="930" fill="#fff"/>
+<text x="40" y="46" font-size="30" fill="#111827" text-anchor="start" font-weight="700">Prueba serin / serout: mueve solo el cable 2</text>
+<text x="40" y="76" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">20M2 visto desde arriba, muesca arriba. Haz los cambios sin alimentación. Lo gris ya está bien: no lo toques.</text>
+<rect x="640" y="125" width="220" height="485" rx="8" fill="#1f2937" stroke="#000" stroke-width="2"/>
+<path d="M 726.0 125 a 24 24 0 0 0 48 0" fill="#fff"/>
+<circle cx="660" cy="146" r="7" fill="#facc15"/>
+<text x="750.0" y="115" font-size="22" fill="#111827" text-anchor="middle" font-weight="700">PICAXE 20M2</text>
+<rect x="606" y="150" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<rect x="860" y="150" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="166" font-size="16" fill="#d1d5db" text-anchor="start" font-weight="400">1  +V</text>
+<text x="850" y="166" font-size="16" fill="#d1d5db" text-anchor="end" font-weight="400">0V  20</text>
+<rect x="606" y="196" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<rect x="860" y="196" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="212" font-size="16" fill="#fde68a" text-anchor="start" font-weight="700">2  Serial In</text>
+<text x="850" y="212" font-size="16" fill="#d1d5db" text-anchor="end" font-weight="400">Serial Out  19</text>
+<rect x="606" y="242" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<rect x="860" y="242" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="258" font-size="16" fill="#d1d5db" text-anchor="start" font-weight="400">3  C.7</text>
+<text x="850" y="258" font-size="16" fill="#d1d5db" text-anchor="end" font-weight="400">B.0  18</text>
+<rect x="606" y="288" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<rect x="860" y="288" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="304" font-size="16" fill="#d1d5db" text-anchor="start" font-weight="400">4  C.6</text>
+<text x="850" y="304" font-size="16" fill="#d1d5db" text-anchor="end" font-weight="400">B.1  17</text>
+<rect x="606" y="334" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<rect x="860" y="334" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="350" font-size="16" fill="#d1d5db" text-anchor="start" font-weight="400">5  C.5</text>
+<text x="850" y="350" font-size="16" fill="#d1d5db" text-anchor="end" font-weight="400">B.2  16</text>
+<rect x="606" y="380" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<rect x="860" y="380" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="396" font-size="16" fill="#d1d5db" text-anchor="start" font-weight="400">6  C.4</text>
+<text x="850" y="396" font-size="16" fill="#d1d5db" text-anchor="end" font-weight="400">B.3  15</text>
+<rect x="606" y="426" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<rect x="860" y="426" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="442" font-size="16" fill="#d1d5db" text-anchor="start" font-weight="400">7  C.3</text>
+<text x="850" y="442" font-size="16" fill="#d1d5db" text-anchor="end" font-weight="400">B.4  14</text>
+<rect x="606" y="472" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<rect x="860" y="472" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="488" font-size="16" fill="#fde68a" text-anchor="start" font-weight="700">8  C.2</text>
+<text x="850" y="488" font-size="16" fill="#d1d5db" text-anchor="end" font-weight="400">B.5  13</text>
+<rect x="606" y="518" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<rect x="860" y="518" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="534" font-size="16" fill="#fde68a" text-anchor="start" font-weight="700">9  C.1</text>
+<text x="850" y="534" font-size="16" fill="#d1d5db" text-anchor="end" font-weight="400">B.6  12</text>
+<rect x="606" y="564" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<rect x="860" y="564" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="580" font-size="16" fill="#d1d5db" text-anchor="start" font-weight="400">10  C.0</text>
+<text x="850" y="580" font-size="16" fill="#d1d5db" text-anchor="end" font-weight="400">B.7  11</text>
+<path d="M 894 206 H 960" fill="none" stroke="#fff" stroke-width="11"/>
+<path d="M 894 206 H 960" fill="none" stroke="#9ca3af" stroke-width="4" stroke-linejoin="round"/>
+<rect x="960" y="176" width="290" height="60" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+<text x="975" y="201" font-size="17" fill="#111827" text-anchor="start" font-weight="400">punto B → 74HC04 pata 3</text>
+<text x="975" y="224" font-size="15" fill="#6b7280" text-anchor="start" font-weight="400">(pata 19: no tocar)</text>
+<rect x="40" y="225" width="220" height="56" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+<text x="150" y="250" font-size="17" fill="#111827" text-anchor="middle" font-weight="700">74HC04 pata 2</text>
+<text x="150" y="271" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="400">datos del PC · 10 kΩ a GND</text>
+<path d="M 150 281 V 370" fill="none" stroke="#fff" stroke-width="11"/>
+<path d="M 150 281 V 370" fill="none" stroke="#9ca3af" stroke-width="4" stroke-linejoin="round"/>
+<rect x="40" y="610" width="250" height="170" rx="8" fill="#111827" stroke="#000" stroke-width="2"/>
+<text x="60" y="642" font-size="18" fill="#fff" text-anchor="start" font-weight="700">18F2550 (analizador)</text>
+<rect x="290" y="675" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="275" y="691" font-size="18" fill="#fde68a" text-anchor="end" font-weight="700">pata 25</text>
+<rect x="290" y="735" width="34" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+<text x="275" y="751" font-size="18" fill="#fde68a" text-anchor="end" font-weight="700">pata 26</text>
+<path d="M 70 370 V 590 H 350 V 685 H 324" fill="none" stroke="#fff" stroke-width="11"/>
+<path d="M 70 370 V 590 H 350 V 685 H 324" fill="none" stroke="#9ca3af" stroke-width="4" stroke-linejoin="round"/>
+<path d="M 70 370 H 150" fill="none" stroke="#fff" stroke-width="11"/>
+<path d="M 70 370 H 150" fill="none" stroke="#9ca3af" stroke-width="4" stroke-linejoin="round"/>
+<path d="M 606 528 H 190 V 370 H 150" fill="none" stroke="#fff" stroke-width="14"/>
+<path d="M 606 528 H 190 V 370 H 150" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="330" cy="528" r="19" fill="#7c3aed" stroke="#fff" stroke-width="3"/>
+<text x="330" y="535" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+<circle cx="150" cy="370" r="11" fill="#111827"/>
+<text x="136" y="358" font-size="18" fill="#111827" text-anchor="end" font-weight="700">punto A</text>
+<path d="M 606 206 H 560" fill="none" stroke="#fff" stroke-width="11"/>
+<path d="M 606 206 H 560" fill="none" stroke="#9ca3af" stroke-width="4" stroke-linejoin="round"/>
+<rect x="470" y="190" width="90" height="32" rx="10" fill="#e7d3a7" stroke="#8b7355" stroke-width="2"/>
+<rect x="482" y="190" width="9" height="32" fill="#dc2626"/>
+<rect x="500" y="190" width="9" height="32" fill="#dc2626"/>
+<rect x="518" y="190" width="9" height="32" fill="#ea580c"/>
+<rect x="542" y="190" width="9" height="32" fill="#ca8a04"/>
+<text x="515" y="180" font-size="18" fill="#111827" text-anchor="middle" font-weight="700">22 kΩ en serie</text>
+<path d="M 470 206 H 330 V 340 L 150 370" fill="none" stroke="#fff" stroke-width="11"/>
+<path d="M 470 206 H 330 V 340 L 150 370" fill="none" stroke="#9ca3af" stroke-width="4" stroke-linejoin="round"/>
+<path d="M 606 482 H 470 V 745 H 324" fill="none" stroke="#fff" stroke-width="14"/>
+<path d="M 606 482 H 470 V 745 H 324" fill="none" stroke="#0891b2" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="470" cy="660" r="19" fill="#0891b2" stroke="#fff" stroke-width="3"/>
+<text x="470" y="667" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<rect x="40" y="820" width="1210" height="90" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"/>
+<circle cx="75" cy="846" r="19" fill="#7c3aed" stroke="#fff" stroke-width="3"/>
+<text x="75" y="853" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+<text x="107" y="852" font-size="19" fill="#111827" text-anchor="start" font-weight="700">Pata 9 (C.1) del 20M2  →  punto A</text>
+<circle cx="75" cy="886" r="19" fill="#0891b2" stroke="#fff" stroke-width="3"/>
+<text x="75" y="893" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<text x="107" y="892" font-size="19" fill="#111827" text-anchor="start" font-weight="700">Mover: pata 26 del 18F2550  →  pata 8 (C.2) del 20M2</text>
+<text x="680" y="892" font-size="15" fill="#6b7280" text-anchor="start" font-weight="400">Diagrama de montaje; alimentación y demás conexiones no cambian.</text>
+</svg>
