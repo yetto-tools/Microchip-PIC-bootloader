@@ -14,6 +14,8 @@ flash_word:
 flash_abs:
         movf    valL, W
         movlb   3
+        btfsc   EECON1, 1       ; la EEPROM puede estar escribiendo
+        goto    $-1
         movwf   EEADRL
         movf    valH, W
         movwf   EEADRH
@@ -721,16 +723,18 @@ send_value:
         movwf   tmp
         goto    emit
 
+DIGITS  EQU 0x23E0              ; 5 cifras
 send_number:                    ; rH:rL en decimal
         clrf    flags           ; cifras guardadas
 sn_div: movlw   10
         movwf   xL
         clrf    xH
         call    div
-        movlw   low digits
+        movlw   low DIGITS
         addwf   flags, W
         movwf   FSR1L
-        clrf    FSR1H
+        movlw   high DIGITS
+        movwf   FSR1H
         movf    hiL, W
         addlw   '0'
         movwf   INDF1
@@ -740,10 +744,11 @@ sn_div: movlw   10
         IFNZ
         goto    sn_div
 sn_out: decf    flags, F
-        movlw   low digits
+        movlw   low DIGITS
         addwf   flags, W
         movwf   FSR1L
-        clrf    FSR1H
+        movlw   high DIGITS
+        movwf   FSR1H
         movf    INDF1, W
         movwf   tmp
         call    emit

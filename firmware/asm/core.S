@@ -6,7 +6,9 @@
 PROCESSOR 16F1829
 #include <xc.inc>
 
-CONFIG FOSC = INTOSC, WDTE = OFF, PWRTE = ON, MCLRE = OFF, BOREN = ON, LVP = OFF
+CONFIG FOSC = INTOSC, WDTE = OFF, PWRTE = ON, MCLRE = OFF, CP = OFF, CPD = OFF
+        CONFIG BOREN = ON, CLKOUTEN = OFF, IESO = OFF, FCMEN = OFF
+        CONFIG WRT = OFF, PLLEN = OFF, STVREN = ON, BORV = LO, LVP = OFF
 
 STORE   EQU 0x14C0              ; primera palabra del programa: bits + 24
 SLOT    EQU 1280                ; palabras de un slot
@@ -70,7 +72,6 @@ discon: DS 1
 speed:  DS 1
 opin:   DS 1        ; serout: pata (0xFF = sertxd) y modo
 omode:  DS 1
-digits: DS 5
 
 PSECT resetVec,class=CODE,delta=2
 resetVec:
@@ -403,6 +404,8 @@ get_bit:
         decfsz  cnt, F
         goto    gb_shift
         movlb   3               ; leer la siguiente palabra de Flash
+        btfsc   EECON1, 1       ; la EEPROM puede estar escribiendo
+        goto    $-1
         movf    adrL, W
         movwf   EEADRL
         movf    adrH, W
@@ -1105,7 +1108,7 @@ nx_write:
 #ifdef SIM
 #include "sim.inc"
 #else
-#error falta la capa de hardware
+#include "hw.inc"
 #endif
 
         END     resetVec

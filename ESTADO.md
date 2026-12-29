@@ -70,7 +70,9 @@ Niveles de comprobación usados abajo:
 
 Portado todo `picaxe_run.h` a `firmware/asm/` (`core.S`, `ordenes.inc`; `sim.inc` son los dobles del simulador). `python pruebas/simular_asm.py`: **130 programas, 0 fallos**. **No probado en el chip** y sin medir velocidad. Ocupa unas 1800 palabras; el mismo intérprete en C (`-Os`), unas 3070. Una comparación anterior («unas 2500 palabras» para solo el núcleo) estaba mal: se leyeron en hexadecimal tamaños que el mapa da en decimal; el núcleo en C eran 1179.
 
-Falta la capa de hardware (patas, ADC, PWM, serie, relojes) y la descarga. Con ellas se superará la primera página de 2048 palabras.
+Capa de hardware y descarga en `hw.inc`; `python firmware/asm/build.py` genera `build/asm20m2.hex`: **2849 palabras** (1863 + 986), frente a 4950 en C. `python pruebas/emu_asm.py` emula el chip y hace de PE6: `v10`, `q1`, `k_control` y `c_cmp` descargan, se graban y envían por `sertxd` lo esperado. **Sin probar:** descarga de más de una página, `serin`, `serout`, patas, ADC, PWM y todo en el chip real.
+
+Es en buena parte una traducción del C. Pendiente de rediseñar para rendimiento (empezando por la lectura bit a bit del programa), después de medir en el chip.
 
 ### El 20M2 tiene dos programas internos
 
