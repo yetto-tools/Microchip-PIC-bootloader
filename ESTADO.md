@@ -66,6 +66,14 @@ Niveles de comprobación usados abajo:
 
 ## Pendiente
 
+### Núcleo en ensamblador (rama `feat/asm`)
+
+`firmware/asm/core.S`: `let`, operaciones, `if`, `goto`, `for…next`, variables byte, word y bit. 28 programas de `variantes.json` en el simulador, 0 fallos (`python pruebas/simular_asm.py`); **no probado en el chip**. Ocupa 513 palabras. Las rutinas equivalentes en C (`-Os`) suman unas 2500, aunque hacen más: faltan `time`, `task`, `bptr`, `@bptr`, pines y la temporal. Velocidad sin medir. Mapa: `docs/mapa-asm.md`.
+
+### El 20M2 tiene dos programas internos
+
+Medido el 29-12-2026 en el 20M2 original (`pruebas/programas/slots_0.bas` y `slots_1.bas`): dos programas de 1996 bytes, grabados con `#slot 0` y `#slot 1`, corren completos y se llaman con `run`. Son **4096 bytes de programa**; este cargador guarda un solo programa de 2048, así que **no** tiene la misma memoria que el original. Faltan `#slot 1` y `run`.
+
 ### Por comprobar (no requiere programar nada)
 
 - [ ] Fallo aislado de verificación al descargar: `Verification error ... at byte 170`, una vez, y `at byte 456` en la primera de 20 descargas de un programa vacío. Sin causa conocida.
