@@ -20,6 +20,7 @@ Niveles de comprobación usados abajo:
 | PE6 identifica el chip como `PICAXE-20M2 v8.A` | Chip | salida del compilador |
 | Programa de hasta 2048 bytes | Chip (1968 bytes, LED) | `pruebas/programas/grande_1968_bytes.bas` |
 | El programa sigue tras quitar la alimentación | Chip | observado |
+| RAM del cargador: 803 de 1024 bytes; 512 son del programa, como en el 20M2 | Chip (batería completa y 1968 bytes) | las filas de descarga ocupan la RAM del programa |
 | EEPROM de 256 bytes (`eeprom`, `read`, `write`) | **Original** | `pruebas/programas/eeprom.bas` |
 | RAM de 512 bytes (`peek`, `poke`, `bptr`) | **Original** | `pruebas/programas/ram.bas` |
 
