@@ -428,8 +428,10 @@ static void serial_out(uint8_t byte)
     send(byte);
 }
 
-static uint16_t row[ROW_WORDS];
-static uint16_t first_row[ROW_WORDS];   // se escribe al final: valida el programa
+// Las dos filas de la descarga ocupan el principio de la RAM del usuario: el
+// programa está parado y run_reset() la borra al terminar.
+#define row       ((uint16_t *)ram)
+#define first_row ((uint16_t *)ram + ROW_WORDS)   // se escribe al final: valida el programa
 
 static bool echo_byte(uint8_t *value)
 {
