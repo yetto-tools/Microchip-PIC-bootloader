@@ -1,7 +1,7 @@
-"""Ejecuta el núcleo en ensamblador (firmware/asm/core.S) en el simulador de
-MPLAB con los programas de variantes.json que solo usan lo que ya cubre.
+"""Ejecuta el intérprete en ensamblador (firmware/asm) en el simulador de MPLAB
+con los mismos programas y resultados esperados que simular.py.
 
-Uso:  python pruebas/simular_asm.py
+Uso:  python pruebas/simular_asm.py [nombre ...]
 Rutas: MPLABX_DIR y XC8_DIR, como simular.py.
 """
 import json
@@ -12,73 +12,88 @@ import sys
 import tempfile
 from pathlib import Path
 
-from simular import DFP, HERE, MPLABX, XC8
+from simular import DFP, HERE, MPLABX, VARS, XC8
 
-# Programas de órdenes que el prototipo aún no tiene.
-FUERA = ("a_", "si_", "d_")
-VARIABLES = 28
-
-
-def casos():
-    todos = json.loads((HERE / "variantes.json").read_text(encoding="utf-8"))
-    for c in todos:
-        e = c.get("espera")
-        if (e and e["vars"] and not e["serie"] and not e["pulsos"] and not c.get("tareas")
-                and not c.get("tabla") and not c["nombre"].startswith(FUERA)):
-            yield c
+FIN = 0x14B0
 
 
 def ensamblar(caso, carpeta):
-    palabras = ",".join(map(str, caso["palabras"]))
-    filas = palabras.split(",")
-    inc = ["PSECT store,class=CODE,delta=2"]
-    inc += ["        DW " + ",".join(filas[i:i + 8]) for i in range(0, len(filas), 8)]
+    palabras = list(caso["palabras"])
+    def poner(i, v):
+        palabras.extend([0] * (i + 1 - len(palabras)))
+        palabras[i] = v
+    for i, w in caso.get("cola", []):            # tabla de retornos
+        poner(i, w)
+    for a, v in caso.get("tabla", {}).items():   # datos table
+        poner(1279 + int(a), v)
+    entrada = [ord(x) for x in caso.get("entrada", "")] + [0]
+    inc = [f"TASKS_MASK EQU {caso.get('tareas', 0)}", "PSECT store,class=CODE,delta=2"]
+    inc += ["        DW " + ",".join(map(str, palabras[i:i + 8])) for i in range(0, len(palabras), 8)]
+    inc += ["PSECT code", "entrada:", "        DW " + ",".join(map(str, entrada))]
     (carpeta / "programa.inc").write_text("\n".join(inc) + "\n", encoding="ascii")
-    shutil.copy(HERE.parent / "firmware/asm/core.S", carpeta)
-    r = subprocess.run([str(XC8 / "pic-as/bin/pic-as.exe"), "-mcpu=16F1829", f"-mdfp={DFP}",
-                        "-Wl,-presetVec=0h", "-Wl,-pstore=14C0h", f"-Wl,-Map={caso['nombre']}.map",
-                        "-o", f"{caso['nombre']}.elf", "core.S"],
+    r = subprocess.run([str(XC8 / "pic-as/bin/pic-as.exe"), "-mcpu=16F1829", f"-mdfp={DFP}", "-DSIM",
+                        "-Wl,-presetVec=0h", "-Wl,-pcode=2h", "-Wl,-pstore=14C0h", f"-Wl,-pfinv={FIN:X}h",
+                        f"-Wl,-Map={caso['nombre']}.map", "-o", f"{caso['nombre']}.elf", "core.S"],
                        cwd=carpeta, capture_output=True, text=True)
-    if r.returncode:
+    if r.returncode or not (carpeta / f"{caso['nombre']}.hex").exists():
         sys.exit("pic-as falló:\n" + (r.stdout + r.stderr)[-3000:])
 
 
-def palabras_de_codigo(mapa):
-    """Tamaño del psect «code» según el mapa."""
-    m = re.search(r"^\s+code\s+([0-9A-F]+)\s+[0-9A-F]+\s+([0-9A-F]+)\s", mapa, re.M)
-    return int(m.group(2), 16) if m else None
+def octetos(texto):
+    datos = []
+    for linea in texto.splitlines():
+        partes = linea.replace(">", "").split()
+        if partes and all(re.fullmatch(r"[0-9A-Fa-f]{2}", p) for p in partes):
+            datos += [int(p, 16) for p in partes]
+    return datos
 
 
 def main():
-    lista = list(casos())
+    todos = json.loads((HERE / "variantes.json").read_text(encoding="utf-8"))
+    pedidos = sys.argv[1:]
+    lista = [c for c in todos if "espera" in c and (not pedidos or c["nombre"] in pedidos)]
     fallos = 0
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         carpeta = Path(tmp)
+        for f in (HERE.parent / "firmware/asm").iterdir():
+            shutil.copy(f, carpeta)
         guion = ["Device PIC16F1829", "Hwtool SIM"]
-        for c in lista:
+        for k, c in enumerate(lista):
             ensamblar(c, carpeta)
-            guion += [f'Program "{c["nombre"]}.hex"', "Reset", "Run", "Wait 700", "Halt",
-                      f"print CASO{c['nombre']}", f"x /tr{VARIABLES}xb 0xA0"]
+            guion.append(f'Program "{c["nombre"]}.hex"')
+            if not k:
+                guion.append(f"Break *0x{FIN:X}")
+            guion += ["Reset", "Run", "Wait 20000", "Halt", f"print CASO{c['nombre']}",
+                      "x /tr28xb 0xA0", "print SALIDA", "x /tr80xb 0x4A0", "x /tr80xb 0x520",
+                      "print META", "x /tr8xb 0x5A0", "print FINCASO"]
         guion.append("Quit")
         (carpeta / "c.txt").write_text("\n".join(guion) + "\n")
         r = subprocess.run([str(MPLABX / "mplab_platform/bin/mdb.bat"), "c.txt"],
-                           cwd=carpeta, capture_output=True, text=True, timeout=900)
+                           cwd=carpeta, capture_output=True, text=True, timeout=1800)
         trozos = r.stdout.split("print CASO")[1:]
         if len(trozos) != len(lista):
-            sys.exit("el simulador no devolvió todos los casos:\n" + r.stdout[-2500:])
-        for caso, trozo in zip(lista, trozos):
-            datos = []
-            for linea in trozo.split("x /tr", 1)[-1].splitlines()[1:]:
-                partes = linea.replace(">", "").split()
-                datos += [int(p, 16) for p in partes if re.fullmatch(r"[0-9A-Fa-f]{2}", p)]
-            vistos = {k: datos[int(k)] if int(k) < len(datos) else None for k in caso["espera"]["vars"]}
-            if vistos != caso["espera"]["vars"]:
+            sys.exit(f"el simulador devolvió {len(trozos)} de {len(lista)}:\n" + r.stdout[-2500:])
+        for caso, t in zip(lista, trozos):
+            variables, resto = t.split("print SALIDA", 1)
+            salida, meta = resto.split("print META", 1)
+            variables = octetos(variables.split("x /tr28xb 0xA0", 1)[-1])
+            salida, meta = octetos(salida), octetos(meta.split("print FINCASO")[0])
+            e = caso["espera"]
+            try:
+                pulsos, largo = meta[0] | meta[1] << 8, meta[2]
+                serie = bytes(salida[:largo])[:len(e["serie"])]    # como el arnés de C
+                vistos = {k: variables[int(k)] for k in e["vars"]}
+            except IndexError:
+                sys.exit(f"{caso['nombre']}: respuesta incompleta:\n{t[:1500]}")
+            esperada = e["serie"].encode("latin-1")
+            if pulsos != e["pulsos"] or vistos != e["vars"] or serie != esperada:
                 fallos += 1
-                print(f"FALLO {caso['nombre']}: {vistos} / {caso['espera']['vars']}")
+                print(f"FALLO {caso['nombre']}: pulsos {pulsos}/{e['pulsos']} vars {vistos}/{e['vars']} "
+                      f"len {len(serie)}/{len(esperada)} dif {next((i for i,(a,b) in enumerate(zip(serie,esperada)) if a!=b), None)}: {serie[-60:]!r} / {esperada[-60:]!r}")
         mapa = (carpeta / f"{lista[0]['nombre']}.map").read_text(errors="replace")
-        print(f"{len(lista)} programas, {fallos} fallos; código: {palabras_de_codigo(mapa)} palabras")
-        if fallos == len(lista):
-            print(trozos[0][:1500])
+        m = re.search(r"^\s+code\s+([0-9A-F]+)\s+[0-9A-F]+\s+([0-9A-F]+)\s", mapa, re.M)
+        print(f"{len(lista)} programas, {fallos} fallos; código con dobles de prueba: "
+              f"{int(m.group(2), 16) if m else '?'} palabras")
     return 1 if fallos else 0
 
 

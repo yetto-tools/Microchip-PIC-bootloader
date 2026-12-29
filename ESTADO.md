@@ -66,9 +66,11 @@ Niveles de comprobación usados abajo:
 
 ## Pendiente
 
-### Núcleo en ensamblador (rama `feat/asm`)
+### Intérprete en ensamblador (rama `feat/asm`)
 
-`firmware/asm/core.S`: `let`, operaciones, `if`, `goto`, `for…next`, variables byte, word y bit. 28 programas de `variantes.json` en el simulador, 0 fallos (`python pruebas/simular_asm.py`); **no probado en el chip**. Ocupa 513 palabras. Las rutinas equivalentes en C (`-Os`) suman unas 2500, aunque hacen más: faltan `time`, `task`, `bptr`, `@bptr`, pines y la temporal. Velocidad sin medir. Mapa: `docs/mapa-asm.md`.
+Portado todo `picaxe_run.h` a `firmware/asm/` (`core.S`, `ordenes.inc`; `sim.inc` son los dobles del simulador). `python pruebas/simular_asm.py`: **130 programas, 0 fallos**. **No probado en el chip** y sin medir velocidad. Ocupa unas 1800 palabras; el mismo intérprete en C (`-Os`), unas 3070. Una comparación anterior («unas 2500 palabras» para solo el núcleo) estaba mal: se leyeron en hexadecimal tamaños que el mapa da en decimal; el núcleo en C eran 1179.
+
+Falta la capa de hardware (patas, ADC, PWM, serie, relojes) y la descarga. Con ellas se superará la primera página de 2048 palabras.
 
 ### El 20M2 tiene dos programas internos
 
