@@ -99,7 +99,7 @@ Con el montaje de `serie-2-cables.svg`, `C.1` queda unida al punto A y `basicas`
 
 **`inc`, `dec`, `swap`, `not`, `bit0`–`bit31`, `bintoascii` y `bcdtoascii`** no necesitan órdenes propias (se compilan como `let`): `pruebas/programas/varios.bas` sale bien en el PIC (30-12-2026). El esperado está calculado a mano, no medido en el 20M2.
 
-**`setint`** (solo ensamblador, `firmware/asm/setint.inc`): medido en el 20M2 con `pruebas/programas/setint.bas` (`setint.20m2.txt`): se mira entre órdenes y en las pausas, que se cortan; se desarma al entrar; no se anida. Pasa en el emulador. **Falta probarlo en el PIC.**
+**`setint`** (solo ensamblador, `firmware/asm/setint.inc`): medido en el 20M2 con `pruebas/programas/setint.bas` (`setint.20m2.txt`): se mira entre órdenes y en las pausas, que se cortan; se desarma al entrar; no se anida. Pasa en el emulador. **En el PIC** (30-12-2026): misma secuencia que el 20M2; batería sin regresiones. `C.1` sale de `basicas`: está unida al punto A y la pelea con el adaptador del PC la hacía fallar.
 
 Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 

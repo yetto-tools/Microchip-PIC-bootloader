@@ -1,4 +1,5 @@
 ' high, low, toggle (leidos de vuelta con pinX.n), goto, gosub, return y stop.
+' C.1 no se prueba: está unida al punto A, que maneja el adaptador del PC.
 ' Se ejecuta una sola vez: la palabra MAL no debe salir nunca.
 ' Quitar el potenciometro de B.6 y no pulsar nada: las patas pasan a salida.
 pause 3000
@@ -91,21 +92,6 @@ pause 3000
     b0 = pinB.7
     sertxd(#b0)
     low B.7
-    sertxd(13,10)
-    sertxd("C.1 ")
-    high C.1
-    b0 = pinC.1
-    sertxd(#b0)
-    low C.1
-    b0 = pinC.1
-    sertxd(#b0)
-    toggle C.1
-    b0 = pinC.1
-    sertxd(#b0)
-    toggle C.1
-    b0 = pinC.1
-    sertxd(#b0)
-    low C.1
     sertxd(13,10)
     sertxd("C.2 ")
     high C.2
