@@ -1,0 +1,3 @@
+hs_m2|hsersetup B9600_4,%010
+hs_m4|hsersetup B9600_4,%100
+hs_m6|hsersetup B9600_4,%110

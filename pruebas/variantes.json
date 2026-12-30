@@ -309,5 +309,18 @@
 {"nombre": "si_not", "grupo": "setint", "fuente": "setint not %00000010,%00000010\nend\ninterrupt:\nreturn", "bits": 39, "palabras": [63, 14666, 9583, 14046], "cola": [[4, 100]]},
 {"nombre": "si_or", "grupo": "setint", "fuente": "setint or %00000110,%00000110\nend\ninterrupt:\nreturn", "bits": 43, "palabras": [67, 14782, 6870, 16237, 14342], "cola": [[5, 12288]]},
 {"nombre": "si_and", "grupo": "setint", "fuente": "setint and %00000110,%00000100\nend\ninterrupt:\nreturn", "bits": 39, "palabras": [63, 14682, 10351, 14046], "cola": [[4, 100]]},
-{"nombre": "si_var", "grupo": "setint", "fuente": "setint b1,b2\nend\ninterrupt:\nreturn", "bits": 41, "palabras": [65, 14406, 4635, 15799], "cola": [[4, 8218]]}
+{"nombre": "si_var", "grupo": "setint", "fuente": "setint b1,b2\nend\ninterrupt:\nreturn", "bits": 41, "palabras": [65, 14406, 4635, 15799], "cola": [[4, 8218]]},
+{"nombre": "hs_9600", "grupo": "hserial", "fuente": "hsersetup B9600_4,%000", "bits": 31, "palabras": [55, 13657, 10179, 7680]},
+{"nombre": "hs_2400", "grupo": "hserial", "fuente": "hsersetup B2400_4,%000", "bits": 39, "palabras": [63, 13660, 416, 12510]},
+{"nombre": "hs_16", "grupo": "hserial", "fuente": "hsersetup B9600_16,%000", "bits": 39, "palabras": [63, 13660, 416, 12510]},
+{"nombre": "hs_num", "grupo": "hserial", "fuente": "hsersetup 207,%000", "bits": 31, "palabras": [55, 13659, 4035, 7680]},
+{"nombre": "hs_var", "grupo": "hserial", "fuente": "hsersetup w1,%000", "bits": 28, "palabras": [52, 13638, 9755], "cola": [[3, 12288]]},
+{"nombre": "hs_off", "grupo": "hserial", "fuente": "hsersetup off", "bits": 24, "palabras": [48, 13649, 8636]},
+{"nombre": "ho_1", "grupo": "hserial", "fuente": "hserout 0,(\"A\")", "bits": 32, "palabras": [56, 13713, 9233, 12032]},
+{"nombre": "ho_3", "grupo": "hserial", "fuente": "hserout 0,(\"AB\",b1)", "bits": 55, "palabras": [79, 13713, 9239, 2121, 1591], "cola": [[5, 8192]]},
+{"nombre": "ho_num", "grupo": "hserial", "fuente": "hserout 0,(#w1,13,10)", "bits": 47, "palabras": [71, 13712, 6775, 5840, 14208]},
+{"nombre": "ho_brk", "grupo": "hserial", "fuente": "hserout 1,(b1)", "bits": 29, "palabras": [53, 13714, 4493, 14336]},
+{"nombre": "hi_1", "grupo": "hserial", "fuente": "hserin b1", "bits": 22, "palabras": [46, 13672, 14064]},
+{"nombre": "hi_w", "grupo": "hserial", "fuente": "hserin w1", "bits": 22, "palabras": [46, 13677, 1776]},
+{"nombre": "hs_m2", "grupo": "hserial", "fuente": "hsersetup B9600_4,%010", "bits": 34, "palabras": [58, 13657, 10194, 7104]}
 ]
