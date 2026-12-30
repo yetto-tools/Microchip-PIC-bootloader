@@ -87,6 +87,24 @@ port_write:
         call    (hw_port_write) & 0x7FF
         movlp   0
         return
+op_pulsout:
+        movlp   8
+        goto    (hw_op_pulsout) & 0x7FF
+op_pulsin:
+        movlp   8
+        goto    (hw_op_pulsin) & 0x7FF
+op_count:
+        movlp   8
+        goto    (hw_op_count) & 0x7FF
+op_button:
+        movlp   8
+        goto    (hw_op_button) & 0x7FF
+op_sound:
+        movlp   8
+        goto    (hw_op_sound) & 0x7FF
+op_pullup:
+        movlp   8
+        goto    (hw_op_pullup) & 0x7FF
 
 platform:
         movlp   8

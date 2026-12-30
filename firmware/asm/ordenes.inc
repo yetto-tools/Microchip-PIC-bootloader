@@ -493,6 +493,14 @@ op_look:
         movwf   hiL
         movf    valH, W
         movwf   hiH
+        movlw   3
+        xorwf   ifbits, W
+        IFZ
+        goto    op_button
+        movlw   6
+        xorwf   ifbits, W
+        IFZ
+        goto    op_count
         movlw   7
         xorwf   ifbits, W
         IFZ
@@ -665,6 +673,11 @@ op_extended:
         xorwf   loH, W
         IFNZ
         goto    op_halt         ; las demás colas empiezan también por 0x6
+        movf    loL, W
+        andlw   0xFC
+        xorlw   0x8C            ; 0x68C-0x68E: pullup
+        IFZ
+        goto    op_pullup
         movlw   low 0x618
         xorwf   loL, W
         IFZ

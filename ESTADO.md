@@ -91,6 +91,8 @@ Con el montaje de `serie-2-cables.svg`, `C.1` queda unida al punto A y `basicas`
 
 **`input`, `output`, `reverse`, `pinsB/C` y `dirsB/C`** (solo ensamblador): referencia del 20M2 en `pruebas/programas/pines.esperado`. **En el PIC** (30-12-2026) coincide salvo dos lecturas de `B.1` en `pines.bas`: tras `high`, `input`, `output` el original lee 0 y este 1; tras `let pinsB = %00100010` el original lee 32 y este 34. Mismo zócalo, así que no es la placa; la causa en el original está sin estudiar. El resto de la batería no tiene regresiones (`C.1` sigue unida al punto A). `pullup` queda pendiente (el compilador la convierte en escrituras a registros).
 
+**`pulsout`, `pauseus`, `pulsin`, `count`, `button`, `sound` y `pullup`** (solo ensamblador, en `firmware/asm/pulsos.inc`): pasan `pruebas/emu_pulsos.py` en el emulador. Referencias del 20M2 en `pruebas/programas/boton.20m2.txt` y `pulsos_entrada.20m2.txt`; las salidas se miden con `pruebas/medir_pulsos.py pulsos_salida`. **Falta probarlas en el PIC.**
+
 Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 
 ### El 20M2 tiene dos programas internos

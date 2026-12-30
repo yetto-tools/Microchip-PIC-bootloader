@@ -1,0 +1,97 @@
+"""pulsout, pulsin, count, button, sound y pullup en el emulador (emu_asm.py).
+
+No hay compilador de por medio: el programa se arma con los bits capturados y se
+pone directamente en la Flash. Con el reloj de 16 MHz una instrucción es un tick
+de Timer1 (0,25 us), así que los tiempos del emulador valen como los del chip.
+
+Uso:  python pruebas/emu_pulsos.py
+"""
+import sys
+
+from emu_asm import SLOT0, build, leer_hex, Pic
+
+C2 = "1011010"                                  # operando pata C.2
+FIN = "011011"
+BOTON = "11010" "0011" + C2 + "1001" "11000000101" "11000000011" "0100100" "1000" + "0" * 14
+
+
+def correr(hexa, ordenes, onda=None, ms=100):
+    """onda(t) = nivel de RC6 como entrada. Devuelve (pic, flancos escritos en RC6)."""
+    class Con(Pic):
+        def get(self, a):
+            if a == 0x0E and onda:
+                return onda(self.t) << 6
+            return super().get(a)
+
+        def put(self, a, v):
+            if a == 0x10E and (v ^ self.ram[a]) & 0x40:
+                flancos.append(self.t)
+            super().put(a, v)
+
+    flancos = []
+    bits = "".join(ordenes) + FIN
+    palabras = [len(bits) + 24] + [int(bits[i:i + 14].ljust(14, "0"), 2) for i in range(0, len(bits), 14)]
+    pic = Con(leer_hex(hexa))
+    pic.flash[SLOT0:SLOT0 + len(palabras)] = palabras
+    fin = (ms + 30) * 4000                      # 30 ms de ventana de arranque
+    while pic.t < fin:
+        pic.paso()
+    return pic, flancos
+
+
+def b(pic, n):
+    return pic.get(0xA0 + n)
+
+
+def w(pic, n):
+    return b(pic, 2 * n) | b(pic, 2 * n + 1) << 8
+
+
+fallos = 0
+
+
+def ver(nombre, valor, esperado, margen=0):
+    global fallos
+    bien = abs(valor - esperado) <= margen
+    fallos += not bien
+    print(f"{'bien ' if bien else 'FALLO'} {nombre}: {valor} (esperado {esperado} ±{margen})")
+
+
+def main():
+    hexa = build.ensamblar()
+    pulsout = "01000" + C2 + "1110000001111101000"
+    _, f = correr(hexa, [pulsout], ms=60)
+    ver("pulsout 1000: flancos", len(f), 2)
+    ver("pulsout 1000: us", (f[1] - f[0]) // 4 if len(f) > 1 else 0, 10000, 100)
+
+    pulsin = "01001" + C2 + "1001" "0110100"           # pulsin C.2,1,w1
+    pic, _ = correr(hexa, [pulsin], onda=lambda t: int(t % 20000 < 4936), ms=80)
+    ver("pulsin 1234 us", w(pic, 1), 123, 3)
+    pic, _ = correr(hexa, [pulsin], onda=lambda t: 0, ms=800)
+    ver("pulsin sin señal", w(pic, 1), 0)
+
+    count = "11010" "0110" + C2 + "11001100100" "0110110"  # count C.2,100,w2
+    pic, _ = correr(hexa, [count], onda=lambda t: int(t % 2000 < 1000), ms=250)
+    ver("count 100 ms a 2 kHz", w(pic, 2), 200, 2)
+
+    pic, _ = correr(hexa, [BOTON, BOTON], onda=lambda t: 1)
+    ver("button pulsado dos veces (b2)", b(pic, 2), 4)
+    pic, _ = correr(hexa, [BOTON], onda=lambda t: 0)
+    ver("button suelto (b2)", b(pic, 2), 0)
+
+    sonido = "10010" + C2 + "11000110010" "11001100100" "0"   # sound C.2,(100,50)
+    _, f = correr(hexa, [sonido], ms=1000)
+    medios = sorted(y - x for x, y in zip(f, f[1:]))
+    ver("sound 100: semiperiodo us", medios[len(medios) // 2] // 4 if medios else 0, 1764, 60)
+    ver("sound 50: duración ms", (f[-1] - f[0]) // 4000 if f else 0, 800, 30)
+
+    pull = "11111" "11010001101" "1" "1010010"            # WPUB = 2
+    pic, _ = correr(hexa, [pull])
+    ver("pullup: WPUB", pic.ram[0x20D], 2)
+    ver("pullup: WPUA sin tocar", pic.ram[0x20C], 0)
+    print(f"{fallos} fallos")
+    return 1 if fallos else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

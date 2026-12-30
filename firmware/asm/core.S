@@ -361,8 +361,8 @@ rs_run: call    pc_lt_len
         goto    op_bad
         goto    op_bad
         goto    op_readadc      ; 07
-        goto    op_bad
-        goto    op_bad
+        goto    op_pulsout      ; 08
+        goto    op_pulsin       ; 09
         goto    op_let          ; 0A
         goto    op_read         ; 0B
         goto    op_write        ; 0C
@@ -371,7 +371,7 @@ rs_run: call    pc_lt_len
         goto    op_pause        ; 0F
         goto    op_random       ; 10
         goto    op_bad
-        goto    op_bad
+        goto    op_sound        ; 12
         goto    op_serout       ; 13
         goto    op_serin        ; 14
         goto    op_math         ; 15

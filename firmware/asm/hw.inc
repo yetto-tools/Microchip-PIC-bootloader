@@ -270,6 +270,8 @@ pw_next:
         goto    pw_bit
         return
 
+#include "pulsos.inc"
+
 ; --- EEPROM y Flash ----------------------------------------------------------
 ee_wait:
         movlb   3
@@ -1391,6 +1393,11 @@ hw_main:
         call    set_clock
         FAR0    run_reset
 mn_clock:
+        movlb   4               ; sin pull-ups hasta que el programa las pida
+        clrf    WPUA & 0x7F
+        clrf    WPUB & 0x7F
+        clrf    WPUC & 0x7F
+        movlb   0
         clrf    dirC6
         FAR0    program_tasks
         call    set_clock

@@ -83,6 +83,14 @@ hw_pin_write:
         movlw   0
         call    count
         return
+hw_op_pulsout:
+hw_op_pulsin:
+hw_op_count:
+hw_op_button:
+hw_op_sound:
+hw_op_pullup:
+        movlp   0
+        goto    (op_halt) & 0x7FF
 hw_pin_dir:
         return
 hw_port_read:
