@@ -89,7 +89,7 @@ Con el `.hex` corregido, `frecuencias` y `basicas` salen iguales: **los 19 progr
 
 Con el montaje de `serie-2-cables.svg`, `C.1` queda unida al punto A y `basicas` no puede usarla como salida: poner 1k en serie entre la pata 9 y el punto A.
 
-**`input`, `output`, `reverse`, `pinsB/C` y `dirsB/C`** (solo ensamblador): referencia del 20M2 en `pruebas/programas/pines.esperado`. **Falta probarlo en el PIC.** `pullup` queda pendiente (el compilador la convierte en escrituras a registros).
+**`input`, `output`, `reverse`, `pinsB/C` y `dirsB/C`** (solo ensamblador): referencia del 20M2 en `pruebas/programas/pines.esperado`. **En el PIC** (30-12-2026) coincide salvo dos lecturas de `B.1` en `pines.bas`: tras `high`, `input`, `output` el original lee 0 y este 1; tras `let pinsB = %00100010` el original lee 32 y este 34. Mismo zócalo, así que no es la placa; la causa en el original está sin estudiar. El resto de la batería no tiene regresiones (`C.1` sigue unida al punto A). `pullup` queda pendiente (el compilador la convierte en escrituras a registros).
 
 Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 
