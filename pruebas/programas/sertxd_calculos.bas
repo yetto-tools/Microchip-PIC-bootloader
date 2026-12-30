@@ -1,3 +1,5 @@
+' la pausa da tiempo a abrir el puerto tras la descarga
+pause 500
 main:
 let w10=12345
 let b0=3
