@@ -255,15 +255,13 @@ ms_wn:  incf    FSR1L, F
         incf    msL, F
         IFZ
         incf    msH, F
-        movf    speed, W
-        call    second_lo
-        xorwf   msL, W
-        IFNZ
-        return
+        movf    speed, W        ; >=: al cambiar setfreq el contador puede
+        call    second_lo       ; quedar ya por encima del límite nuevo
+        subwf   msL, W
         movf    speed, W
         call    second_hi
-        xorwf   msH, W
-        IFNZ
+        subwfb  msH, W
+        IFNC
         return
         clrf    msL
         clrf    msH
