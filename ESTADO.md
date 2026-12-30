@@ -101,7 +101,7 @@ Con el montaje de `serie-2-cables.svg`, `C.1` queda unida al punto A y `basicas`
 
 **`setint`** (solo ensamblador, `firmware/asm/setint.inc`): medido en el 20M2 con `pruebas/programas/setint.bas` (`setint.20m2.txt`): se mira entre órdenes y en las pausas, que se cortan; se desarma al entrar; no se anida. Pasa en el emulador. **En el PIC** (30-12-2026): misma secuencia que el 20M2; batería sin regresiones. `C.1` sale de `basicas`: está unida al punto A y la pelea con el adaptador del PC la hacía fallar.
 
-**`hsersetup`, `hserout` y `hserin`** (solo ensamblador, `firmware/asm/hserial.inc`): con la UART del chip (`C.0` y `B.6`). Referencia del 20M2 en bucle en `pruebas/programas/hserial.20m2.txt`. Pasa en el emulador. Con `setfreq` posterior el original cambia los baudios y aquí no. **En el PIC** (30-12-2026): las diez líneas iguales a las del 20M2.
+**`hsersetup`, `hserout` y `hserin`** (solo ensamblador, `firmware/asm/hserial.inc`): con la UART del chip (`C.0` y `B.6`). Referencia del 20M2 en bucle en `pruebas/programas/hserial.20m2.txt`. Pasa en el emulador. Con `setfreq` posterior el original cambia los baudios y aquí no. **En el PIC** (30-12-2026): las diez líneas iguales a las del 20M2. Con ese mismo firmware, la batería completa sale igual: 20 de 20.
 
 Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 
