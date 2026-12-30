@@ -83,6 +83,8 @@ hw_pin_write:
         movlw   0
         call    count
         return
+hw_op_nap:
+hw_op_bod:
 hw_op_pulsout:
 hw_op_pulsin:
 hw_op_count:

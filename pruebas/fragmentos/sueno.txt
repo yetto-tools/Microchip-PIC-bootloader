@@ -1,0 +1,12 @@
+sl_servo|servo B.1,150
+sl_servo7|servo B.7,75
+sl_servov|servo B.3,b1
+sl_spos|servo B.1,150;servopos B.1,200
+sl_sposv|servo B.2,b1;servopos B.2,b2
+sl_sleep|sleep 1
+sl_sleepv|sleep w1
+sl_nap|nap 0
+sl_nap5|nap 5
+sl_napv|nap b1
+sl_dsl|disablebod
+sl_ebod|enablebod

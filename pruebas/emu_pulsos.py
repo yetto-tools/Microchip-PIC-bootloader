@@ -89,6 +89,11 @@ def main():
     pic, _ = correr(hexa, [pull])
     ver("pullup: WPUB", pic.ram[0x20D], 2)
     ver("pullup: WPUA sin tocar", pic.ram[0x20C], 0)
+    nap = "11101" "11000000011" "1"                        # nap 3
+    pic, _ = correr(hexa, [nap])
+    ver("nap 3: ms dormido (31 kHz)", pic.dormido // 31, 132, 2)
+    pic, _ = correr(hexa, ["11101" "11000000010" "0"])     # sleep 2
+    ver("sleep 2: ms dormido (31 kHz)", pic.dormido // 31, 4228, 20)
     print(f"{fallos} fallos")
     return 1 if fallos else 0
 

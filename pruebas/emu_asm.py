@@ -44,6 +44,7 @@ class Pic:
         self.tx = []                # flancos de RA0: (t, nivel)
         self.lat_cambios = 0
         self.ee_libre = 0
+        self.dormido = 0
         self.bucle, self.msT, self.vuelta = set(), 0, 0
         self.reset()
 
@@ -177,6 +178,9 @@ class Pic:
             if sub == 0:
                 if d:
                     self.put(a, self.w)             # movwf
+                elif op == 0x0063:                  # sleep: solo con watchdog
+                    if self.ram[0x97] & 1:
+                        self.dormido += 32 << (self.ram[0x97] >> 1 & 31)    # en ciclos de 31 kHz
                 elif op == 0x0001:
                     self.reset()
                 elif op == 0x0008:

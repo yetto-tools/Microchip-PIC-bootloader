@@ -6,8 +6,10 @@
 PROCESSOR 16F1829
 #include <xc.inc>
 
-CONFIG FOSC = INTOSC, WDTE = OFF, PWRTE = ON, MCLRE = OFF, CP = OFF, CPD = OFF
-        CONFIG BOREN = ON, CLKOUTEN = OFF, IESO = OFF, FCMEN = OFF
+#undef  SWDTEN                  ; xc.inc los define como bits y aquí son valores
+#undef  SBODEN
+CONFIG FOSC = INTOSC, WDTE = SWDTEN, PWRTE = ON, MCLRE = OFF, CP = OFF, CPD = OFF
+        CONFIG BOREN = SBODEN, CLKOUTEN = OFF, IESO = OFF, FCMEN = OFF
         CONFIG WRT = OFF, PLLEN = OFF, STVREN = ON, BORV = LO, LVP = OFF
 
 SLOT0   EQU 0x1440              ; dos programas: primera palabra = bits + 24
@@ -382,7 +384,7 @@ rs_run: call    pc_lt_len
         goto    op_look         ; 1A
         goto    op_return       ; 1B
         goto    op_bad
-        goto    op_bad
+        goto    op_nap          ; 1D: sleep y nap
         goto    op_bad
         goto    op_extended     ; 1F
 

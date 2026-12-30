@@ -105,6 +105,12 @@ op_sound:
 op_pullup:
         movlp   8
         goto    (hw_op_pullup) & 0x7FF
+op_nap:
+        movlp   8
+        goto    (hw_op_nap) & 0x7FF
+op_bod:
+        movlp   8
+        goto    (hw_op_bod) & 0x7FF
 
 platform:
         movlp   8

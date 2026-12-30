@@ -339,8 +339,13 @@ op_end: movlw   3               ; si pc + 3 <= longitud hay subcódigo
         goto    end_reset
         movlw   0xFE
         andwf   valL, W
-        IFNZ
+        IFZ
+        goto    end_disc
+        xorlw   2               ; 010 disablebod, 011 enablebod
+        IFZ
+        goto    op_bod
         goto    op_bad          ; end
+end_disc:
         clrf    discon
         btfss   valL, 0
         incf    discon, F

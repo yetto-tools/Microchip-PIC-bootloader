@@ -287,5 +287,17 @@
 {"nombre": "pu_pull1", "grupo": "pulsos", "fuente": "pullup %00000001", "bits": 72, "palabras": [96, 16291, 3375, 14903, 2036, 7558, 15360]},
 {"nombre": "pu_pull2", "grupo": "pulsos", "fuente": "pullup %00000010", "bits": 72, "palabras": [96, 16291, 3407, 14903, 2036, 7558, 15360]},
 {"nombre": "pu_pullf", "grupo": "pulsos", "fuente": "pullup %1111111111111111", "bits": 90, "palabras": [114, 16291, 3614, 16291, 7920, 16291, 12031, 7104]},
-{"nombre": "pu_pon", "grupo": "pulsos", "fuente": "pullup on", "bits": 90, "palabras": [114, 16291, 3614, 16291, 7935, 16291, 12031, 7104]}
+{"nombre": "pu_pon", "grupo": "pulsos", "fuente": "pullup on", "bits": 90, "palabras": [114, 16291, 3614, 16291, 7935, 16291, 12031, 7104]},
+{"nombre": "sl_servo", "grupo": "sueno", "fuente": "servo B.1,150", "bits": 31, "palabras": [55, 13459, 10595, 7680]},
+{"nombre": "sl_servo7", "grupo": "sueno", "fuente": "servo B.7,75", "bits": 34, "palabras": [58, 13461, 15510, 7104]},
+{"nombre": "sl_servov", "grupo": "sueno", "fuente": "servo B.3,b1", "bits": 31, "palabras": [55, 13460, 12851, 7680]},
+{"nombre": "sl_spos", "grupo": "sueno", "fuente": "servo B.1,150\nservopos B.1,200", "bits": 56, "palabras": [80, 13459, 10598, 9373, 9307], "cola": [[5, 12288]]},
+{"nombre": "sl_sposv", "grupo": "sueno", "fuente": "servo B.2,b1\nservopos B.2,b2", "bits": 56, "palabras": [80, 13460, 8758, 9380, 4699], "cola": [[5, 12288]]},
+{"nombre": "sl_sleep", "grupo": "sueno", "fuente": "sleep 1", "bits": 16, "palabras": [40, 15142, 15360]},
+{"nombre": "sl_sleepv", "grupo": "sueno", "fuente": "sleep w1", "bits": 20, "palabras": [44, 14952, 7104]},
+{"nombre": "sl_nap", "grupo": "sueno", "fuente": "nap 0", "bits": 16, "palabras": [40, 15126, 15360]},
+{"nombre": "sl_nap5", "grupo": "sueno", "fuente": "nap 5", "bits": 19, "palabras": [43, 15190, 14208]},
+{"nombre": "sl_napv", "grupo": "sueno", "fuente": "nap b1", "bits": 20, "palabras": [44, 14919, 7104]},
+{"nombre": "sl_dsl", "grupo": "sueno", "fuente": "disablebod", "bits": 14, "palabras": [38, 6811], "cola": [[2, 12288]]},
+{"nombre": "sl_ebod", "grupo": "sueno", "fuente": "enablebod", "bits": 14, "palabras": [38, 6875], "cola": [[2, 12288]]}
 ]

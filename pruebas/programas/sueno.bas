@@ -1,0 +1,30 @@
+' Duracion de nap y sleep: un pulso en C.2 antes y despues de cada uno.
+#picaxe 20m2
+    low C.2
+    pause 2000
+    pulsout C.2,100
+    nap 0
+    pulsout C.2,100
+    nap 1
+    pulsout C.2,100
+    nap 2
+    pulsout C.2,100
+    nap 3
+    pulsout C.2,100
+    nap 4
+    pulsout C.2,100
+    nap 5
+    pulsout C.2,100
+    nap 6
+    pulsout C.2,100
+    nap 7
+    pulsout C.2,100
+    nap 8
+    pulsout C.2,100
+    sleep 1
+    pulsout C.2,100
+    sleep 2
+    pulsout C.2,100
+    sleep 3
+    pulsout C.2,100
+    sertxd("fin",13,10)

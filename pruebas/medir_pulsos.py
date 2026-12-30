@@ -25,7 +25,7 @@ def main():
             sys.exit(r.stdout[-400:])
         vcd = tmp / "x.vcd"
         subprocess.run(["pwsh", "-NoProfile", "-File", str(HERE.parent / "analyzer/capture.ps1"),
-                        "-Port", "COM4", "-Seconds", "19", "-Output", str(vcd)],
+                        "-Port", "COM4", "-Seconds", sys.argv[2] if len(sys.argv) > 2 else "19", "-Output", str(vcd)],
                        capture_output=True, timeout=120)
         senales = load(str(vcd))[0]
     flancos = senales["B"]
