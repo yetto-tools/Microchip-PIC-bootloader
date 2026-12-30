@@ -97,6 +97,8 @@ Con el montaje de `serie-2-cables.svg`, `C.1` queda unida al punto A y `basicas`
 
 **`servo` y `servopos`** (solo ensamblador, `firmware/asm/servo.inc`): medido en el 20M2 (valor × 10 µs cada 20,05 ms; `high` y `low` lo detienen; con `setfreq` el original cambia la señal y aquí no). Hecho con la interrupción del Timer0; pasa en el emulador. En el 20M2, acabar un programa con servos en marcha puede bloquear la siguiente descarga. **En el PIC** (30-12-2026): anchos y periodo iguales a los del 20M2 (750/1499/2251/101/2559 µs cada 20,08 ms) y `low` lo detiene; `nap` y `sleep` duran un 8 % más (el watchdog no está calibrado), medidos con `pruebas/programas/sueno_serie.bas`; batería sin regresiones. La primera descarga tras grabar el PIC se cortó una vez y no se repitió.
 
+**`inc`, `dec`, `swap`, `not`, `bit0`–`bit31`, `bintoascii` y `bcdtoascii`** no necesitan órdenes propias (se compilan como `let`): `pruebas/programas/varios.bas` sale bien en el PIC (30-12-2026). El esperado está calculado a mano, no medido en el 20M2.
+
 Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 
 ### El 20M2 tiene dos programas internos
