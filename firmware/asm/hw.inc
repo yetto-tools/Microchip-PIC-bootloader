@@ -275,6 +275,8 @@ pw_next:
 #include "pulsos.inc"
 #include "servo.inc"
 #include "setint.inc"
+#include "hserial.inc"
+#include "sueno.inc"
 
 ; --- EEPROM y Flash ----------------------------------------------------------
 ee_wait:
@@ -746,6 +748,19 @@ so_n:   lsrf    sByte, F
 ; W = byte por la pata opin, modo omode: T reposa en alto y N en bajo
 hw_serial_put:
         movwf   sByte
+        incf    opin, F         ; 0xFE: hserout
+        incf    opin, F
+        IFZ
+        goto    hp_uart
+        decf    opin, F
+        decf    opin, F
+        goto    sp_bits
+hp_uart:
+        decf    opin, F
+        decf    opin, F
+        movf    sByte, W
+        goto    hs_put
+sp_bits:
         call    bit_mode
         movf    opin, W
         call    pin_find
@@ -1366,6 +1381,7 @@ pe_row: movlw   31
 ; --- arranque y bucle principal ----------------------------------------------
 pins_safe:
         call    sv_off
+        call    hs_off
         call    hw_pwm_stop
         movlb   1
         movlw   0x16            ; RA1, RA2, RA4; RA0 sigue de salida serie

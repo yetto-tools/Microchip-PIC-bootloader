@@ -42,6 +42,41 @@ def correr(hexa, ordenes, onda=None, ms=100, pata=(0x10E, 0x40), bit=6, cola="")
     return pic, flancos
 
 
+def uart(hexa, ordenes, ms=40):
+    """La UART con la salida unida a la entrada y su cola de 2 bytes."""
+    enviados, cola, oerr = [], [], [False]
+
+    class Con(Pic):
+        def get(self, a):
+            if a == 0x11:
+                return 0x10 | (0x20 if cola else 0)
+            if a == 0x199:
+                return cola.pop(0) if cola else 0
+            if a == 0x19D:
+                return self.ram[a] | (2 if oerr[0] else 0)
+            return super().get(a)
+
+        def put(self, a, v):
+            if a == 0x19A:
+                enviados.append(v & 0xFF)
+                if len(cola) < 2:
+                    cola.append(v & 0xFF)
+                else:
+                    oerr[0] = True
+                return
+            if a == 0x19D and not v & 0x10:
+                oerr[0] = False
+            super().put(a, v)
+
+    bits = "".join(ordenes) + FIN
+    palabras = [len(bits) + 24] + [int(bits[i:i + 14].ljust(14, "0"), 2) for i in range(0, len(bits), 14)]
+    pic = Con(leer_hex(hexa))
+    pic.flash[SLOT0:SLOT0 + len(palabras)] = palabras
+    while pic.t < (ms + 30) * 4000:
+        pic.paso()
+    return pic, enviados, pic.ram[0x19B] | pic.ram[0x19C] << 8
+
+
 def b(pic, n):
     return pic.get(0xA0 + n)
 
@@ -130,6 +165,18 @@ def main():
         pic, _ = correr(hexa, antes + rutina, onda=nivel, ms=900, bit=7, cola=cola)
         ver(f"{nombre}: la rutina (b2)", b(pic, 2), 1)
         ver(f"{nombre}: la pausa se corta (b1)", b(pic, 1), 1)
+    # puerto serie por hardware en bucle: hsersetup 9600, hserout "ABC", tres hserin
+    def clase(c):
+        return "11010" + c
+    hs = clase("1010") + "11001100111" "1" "1000"
+    out = clase("1100") + "1000" + "".join("110" f"{v:08b}" "0" + m for v, m in ((65, "1"), (66, "1"), (67, "0")))
+    pic, tx, baud = uart(hexa, [hs, out, clase("1011") + "0100011", clase("1011") + "0100100",
+                                clase("1011") + "0100101"])
+    ver("hsersetup 9600: divisor", baud, 415)
+    ver("hserout: bytes enviados", int.from_bytes(bytes(tx), "big"), 0x414243)
+    ver("hserin: primero", b(pic, 1), 65)
+    ver("hserin: segundo", b(pic, 2), 66)
+    ver("hserin: el tercero se perdió", b(pic, 3), 0)
     print(f"{fallos} fallos")
     return 1 if fallos else 0
 

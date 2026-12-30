@@ -99,6 +99,8 @@ El cargador guarda hasta 3584 bytes de imagen en `0x1900`–`0x1FFF`, más la fi
 
 `setint` es `11100` + entrada (operando) + máscara (operando) + 1 bit (`1` = `not`); `or` lo convierte el compilador en `not` con la entrada invertida y `off` es máscara 0. La dirección de `interrupt:` son los 16 bits que siguen al programa: `11` y la posición + 22.
 
+`hsersetup`, `hserin` y `hserout` son `11010` con clase `1010`, `1011` y `1100`. `hsersetup`: divisor (operando, el de 4 MHz o el de la frecuencia del programa; `0` = `off`), `1`, modo (operando; bit 1 invierte la salida). `hserin`: el código de la variable, sin marca de operando; lee un byte. `hserout`: `break` (operando) y, por dato, valor (operando), bit `#` y bit «hay más».
+
 ## Sin confirmar
 
 - Que `8A` sea la versión: coincide con el «v8.A» que muestra PE6.

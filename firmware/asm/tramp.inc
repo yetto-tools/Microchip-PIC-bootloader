@@ -106,10 +106,10 @@ op_pullup:
         movlp   8
         goto    (hw_op_pullup) & 0x7FF
 op_nap:
-        movlp   8
+        PAGESEL (hw_op_nap)
         goto    (hw_op_nap) & 0x7FF
 op_bod:
-        movlp   8
+        PAGESEL (hw_op_bod)
         goto    (hw_op_bod) & 0x7FF
 op_servo:
         movlp   8
@@ -122,6 +122,9 @@ int_off:
         call    (it_off) & 0x7FF
         movlp   0
         return
+op_hser:
+        movlp   8
+        goto    (hw_op_hser) & 0x7FF
 
 platform:
         movlp   8

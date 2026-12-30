@@ -493,6 +493,11 @@ op_look:
         call    take
         movf    valL, W
         movwf   ifbits          ; clase
+        movlw   10              ; 0xA-0xC: hsersetup, hserin y hserout
+        subwf   ifbits, W
+        sublw   2
+        IFC
+        goto    op_hser
         call    operand
         movf    valL, W         ; clave
         movwf   hiL
