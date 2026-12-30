@@ -270,5 +270,22 @@
 {"nombre": "io_outl", "grupo": "pines", "fuente": "output B.1,B.2,C.7", "bits": 48, "palabras": [72, 2344, 9508, 4858, 7104]},
 {"nombre": "io_inv", "grupo": "pines", "fuente": "input b0", "bits": 22, "palabras": [46, 2116, 5872]},
 {"nombre": "io_dirsBC", "grupo": "pines", "fuente": "let dirsB = 1\nlet dirsC = 2", "bits": 41, "palabras": [65, 5432, 1362, 12471], "cola": [[4, 8192]]},
-{"nombre": "io_pull", "grupo": "pines", "fuente": "pullup %00000101", "bits": 72, "palabras": [96, 16291, 3375, 14903, 2036, 7574, 15360]}
+{"nombre": "io_pull", "grupo": "pines", "fuente": "pullup %00000101", "bits": 72, "palabras": [96, 16291, 3375, 14903, 2036, 7574, 15360]},
+{"nombre": "pu_out", "grupo": "pulsos", "fuente": "pulsout B.1,1000", "bits": 34, "palabras": [58, 4412, 1000, 7104]},
+{"nombre": "pu_outv", "grupo": "pulsos", "fuente": "pulsout C.2,w1", "bits": 26, "palabras": [50, 4456, 13423]},
+{"nombre": "pu_in1", "grupo": "pulsos", "fuente": "pulsin C.3,1,w1", "bits": 29, "palabras": [53, 4974, 5773, 14336]},
+{"nombre": "pu_in0", "grupo": "pulsos", "fuente": "pulsin B.6,0,w2", "bits": 29, "palabras": [53, 4954, 1741, 14336]},
+{"nombre": "pu_cnt", "grupo": "pulsos", "fuente": "count C.3,1000,w1", "bits": 48, "palabras": [72, 13526, 15879, 13364, 7104]},
+{"nombre": "pu_cntv", "grupo": "pulsos", "fuente": "count b0,w2,w3", "bits": 38, "palabras": [62, 13508, 4531, 8636]},
+{"nombre": "pu_btn", "grupo": "pulsos", "fuente": "button C.3,0,200,100,b2,1,fin\nfin:", "bits": 73, "palabras": [97, 13430, 14553, 1636, 4680, 715, 7680]},
+{"nombre": "pu_btn2", "grupo": "pulsos", "fuente": "button B.6,1,255,0,b3,0,fin\nfin:", "bits": 66, "palabras": [90, 13429, 10719, 15397, 8197, 2492]},
+{"nombre": "pu_snd", "grupo": "pulsos", "fuente": "sound B.2,(100,50)", "bits": 41, "palabras": [65, 9547, 1625, 9271], "cola": [[4, 8192]]},
+{"nombre": "pu_snd2", "grupo": "pulsos", "fuente": "sound B.2,(100,50,b1,b2)", "bits": 58, "palabras": [82, 9547, 1625, 9362, 1126, 15360]},
+{"nombre": "pu_us", "grupo": "pulsos", "fuente": "pauseus 100", "bits": 29, "palabras": [53, 4475, 3213, 14336]},
+{"nombre": "pu_usv", "grupo": "pulsos", "fuente": "pauseus w1", "bits": 26, "palabras": [50, 4472, 13423]},
+{"nombre": "pu_pull", "grupo": "pulsos", "fuente": "pullup %00000000", "bits": 69, "palabras": [93, 16291, 3199, 4536, 16291, 11319], "cola": [[6, 8192]]},
+{"nombre": "pu_pull1", "grupo": "pulsos", "fuente": "pullup %00000001", "bits": 72, "palabras": [96, 16291, 3375, 14903, 2036, 7558, 15360]},
+{"nombre": "pu_pull2", "grupo": "pulsos", "fuente": "pullup %00000010", "bits": 72, "palabras": [96, 16291, 3407, 14903, 2036, 7558, 15360]},
+{"nombre": "pu_pullf", "grupo": "pulsos", "fuente": "pullup %1111111111111111", "bits": 90, "palabras": [114, 16291, 3614, 16291, 7920, 16291, 12031, 7104]},
+{"nombre": "pu_pon", "grupo": "pulsos", "fuente": "pullup on", "bits": 90, "palabras": [114, 16291, 3614, 16291, 7935, 16291, 12031, 7104]}
 ]
