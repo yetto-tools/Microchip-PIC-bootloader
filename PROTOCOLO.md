@@ -97,6 +97,8 @@ Los 512 bytes viajan en las páginas 5 (direcciones 0–255) y 6 (256–511) de 
 
 El cargador guarda hasta 3584 bytes de imagen en `0x1900`–`0x1FFF`, más la fila del mapa de tareas. Borra la primera fila al empezar y la escribe tras recibir el `69`, así que una descarga cortada deja el chip sin programa. Los 256 bytes de datos (la orden `eeprom` del programa) se graban en la EEPROM del PIC, byte `i` en la dirección `i`.
 
+`setint` es `11100` + entrada (operando) + máscara (operando) + 1 bit (`1` = `not`); `or` lo convierte el compilador en `not` con la entrada invertida y `off` es máscara 0. La dirección de `interrupt:` son los 16 bits que siguen al programa: `11` y la posición + 22.
+
 ## Sin confirmar
 
 - Que `8A` sea la versión: coincide con el «v8.A» que muestra PE6.

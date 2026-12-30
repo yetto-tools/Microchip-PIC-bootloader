@@ -32,7 +32,7 @@ def ensamblar(carpeta=SALIDA):
     carpeta.mkdir(exist_ok=True)
     revisar_saltos()
     r = subprocess.run([str(XC8 / "pic-as/bin/pic-as.exe"), "-mcpu=16F1829", f"-mdfp={DFP}",
-                        "-Wl,-presetVec=0h", "-Wl,-pintVec=4h", "-Wl,-pcode=8h", "-Wl,-pcode1=800h",
+                        "-Wl,-presetVec=0h", "-Wl,-pintVec=4h", "-Wl,-pcode=8h", "-Wl,-pcode1=800h", "-Wl,-pcode2=1000h",
                         "-Wl,-ptasksrow=1420h", "-Wl,-pstore=1440h", "-Wl,-pstore1=18E0h", f"-Wl,-Map={carpeta / 'asm20m2.map'}",
                         f"-I{AQUI}", "-o", str(carpeta / "asm20m2.elf"), str(AQUI / "core.S")],
                        cwd=carpeta, capture_output=True, text=True)
@@ -40,7 +40,7 @@ def ensamblar(carpeta=SALIDA):
     if r.returncode or not hexa.exists() or "overflow" in r.stderr:
         sys.exit("pic-as falló:\n" + (r.stdout + r.stderr)[-3000:])
     mapa = (carpeta / "asm20m2.map").read_text(errors="replace")
-    for nombre, tope in (("code", 0x800), ("code1", 0x1420)):
+    for nombre, tope in (("code", 0x800), ("code1", 0x1000), ("code2", 0x1420)):
         m = re.search(rf"^\s+{nombre}\s+([0-9A-F]+)\s+[0-9A-F]+\s+([0-9A-F]+)\s", mapa, re.M)
         inicio, largo = int(m[1], 16), int(m[2], 16)
         if inicio + largo > tope:

@@ -274,6 +274,7 @@ pw_next:
 
 #include "pulsos.inc"
 #include "servo.inc"
+#include "setint.inc"
 
 ; --- EEPROM y Flash ----------------------------------------------------------
 ee_wait:
@@ -1407,6 +1408,7 @@ mn_clock:
         movlb   0
         clrf    dirC6
         call    sv_off
+        call    it_off
         FAR0    program_tasks
         call    set_clock
         clrf    highMs
@@ -1446,5 +1448,6 @@ mn_step:
         movf    boot, F
         IFNZ
         goto    mn_loop
+        call    it_check
         FAR0    run_step
         goto    mn_loop

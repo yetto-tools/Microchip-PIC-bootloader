@@ -11,7 +11,7 @@ sv_rem:  DS 2                   ; pasos que faltan para el siguiente flanco
 sv_sum:  DS 2                   ; pasos gastados en esta vuelta
 sv_val:  DS 8
 
-PSECT code1
+PSECT code2,class=CODE,delta=2  ; la interrupción, en la página 2
 sv_lat: brw                     ; byte bajo del LAT de B.n (banco 2)
         retlw   0x0C            ; B.0 = RA1
         retlw   0x0C            ; B.1 = RA2
@@ -138,6 +138,7 @@ sv_at:  movwf   FSR0H
         movwf   FSR1H
         return
 
+PSECT code1
 ; Timer0 a 2 us por paso con cualquiera de los dos relojes
 sv_prescale:
         movlb   1
@@ -167,7 +168,7 @@ sv_stop:
         IFNC
         return
         movf    sIdle, W
-        call    sv_of
+        call    mask_of
         movlb   9
         andwf   sv_mask, W
         IFZ
@@ -204,7 +205,7 @@ hw_op_servo:
         btfsc   valL, 0
         goto    o2_done         ; servopos: solo el valor
         movf    dest, W
-        call    sv_of
+        call    mask_of
         movwf   sByte
         movlb   9
         andwf   sv_mask, W
@@ -233,7 +234,7 @@ hw_op_servo:
         movlb   9
 sv_add: movlb   0
         movf    dest, W
-        call    sv_of
+        call    mask_of
         movlb   9
         iorwf   sv_mask, F
         movlb   0

@@ -114,6 +114,14 @@ op_bod:
 op_servo:
         movlp   8
         goto    (hw_op_servo) & 0x7FF
+op_setint:
+        movlp   8
+        goto    (hw_op_setint) & 0x7FF
+int_off:
+        movlp   8
+        call    (it_off) & 0x7FF
+        movlp   0
+        return
 
 platform:
         movlp   8

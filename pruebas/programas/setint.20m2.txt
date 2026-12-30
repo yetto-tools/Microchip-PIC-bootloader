@@ -1,0 +1,21 @@
+A
+i1
+r
+B 1
+C 1
+i2
+r
+D 2
+i3
+r
+i4
+r
+i5
+r
+i6
+r
+E 6
+F
+i7
+r
+G 7

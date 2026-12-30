@@ -1,0 +1,9 @@
+si_off|setint off;end;interrupt:;return
+si_c|setint %00000010,%00000010;end;interrupt:;return
+si_c5|setint %00100000,0;end;interrupt:;return
+si_cC|setint %00001000,%00001000,C;end;interrupt:;return
+si_not|setint not %00000010,%00000010;end;interrupt:;return
+si_or|setint or %00000110,%00000110;end;interrupt:;return
+si_ornot|setint ornot %00000110,%00000110;end;interrupt:;return
+si_and|setint and %00000110,%00000100;end;interrupt:;return
+si_var|setint b1,b2;end;interrupt:;return

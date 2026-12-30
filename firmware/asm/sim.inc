@@ -85,6 +85,9 @@ hw_pin_write:
         return
 hw_isr:
         retfie
+it_off:
+        return
+hw_op_setint:
 hw_op_servo:
 hw_op_nap:
 hw_op_bod:

@@ -15,12 +15,12 @@ FIN = "011011"
 BOTON = "11010" "0011" + C2 + "1001" "11000000101" "11000000011" "0100100" "1000" + "0" * 14
 
 
-def correr(hexa, ordenes, onda=None, ms=100, pata=(0x10E, 0x40)):
+def correr(hexa, ordenes, onda=None, ms=100, pata=(0x10E, 0x40), bit=6, cola=""):
     """onda(t) = nivel de RC6 como entrada. Devuelve (pic, flancos escritos en RC6)."""
     class Con(Pic):
         def get(self, a):
             if a == 0x0E and onda:
-                return onda(self.t) << 6
+                return onda(self.t) << bit
             return super().get(a)
 
         def put(self, a, v):
@@ -31,6 +31,9 @@ def correr(hexa, ordenes, onda=None, ms=100, pata=(0x10E, 0x40)):
     flancos = []
     bits = "".join(ordenes) + FIN
     palabras = [len(bits) + 24] + [int(bits[i:i + 14].ljust(14, "0"), 2) for i in range(0, len(bits), 14)]
+    if cola:                                    # tras el programa (interrupt:)
+        todo = bits + cola
+        palabras = [len(bits) + 24] + [int(todo[i:i + 14].ljust(14, "0"), 2) for i in range(0, len(todo), 14)]
     pic = Con(leer_hex(hexa))
     pic.flash[SLOT0:SLOT0 + len(palabras)] = palabras
     fin = (ms + 30) * 4000                      # 30 ms de ventana de arranque
@@ -112,6 +115,21 @@ def main():
     ver("low para el servo: pulsos", len(f) // 2, 26, 1)
     _, f = correr(hexa, [srv(1), pausa], ms=150, pata=(0x10C, 4))
     ver("servo 1: ancho us", max(anchos(f), default=0), 20, 20)
+    # setint %10,%10 : pause 3000 : inc b1 : end : interrupt: inc b2 : return
+    def inc(var):
+        return "10101" "1001" + var + "0011" "0"
+
+    def setint(no):
+        return "11100" "11000000010" "11000000010" + no
+    antes = [None, "01111" "111" "0000101110111000", inc("0100011"), "01101111"]
+    for no, nivel, nombre in (("0", lambda t: int(t > 2_000_000), "setint en plena pausa"),
+                              ("1", lambda t: int(t < 2_000_000), "setint not")):
+        antes[0] = setint(no)
+        rutina = [inc("0100100"), "11011"]
+        cola = "11" + f"{len(''.join(antes)) + 22:014b}"
+        pic, _ = correr(hexa, antes + rutina, onda=nivel, ms=900, bit=7, cola=cola)
+        ver(f"{nombre}: la rutina (b2)", b(pic, 2), 1)
+        ver(f"{nombre}: la pausa se corta (b1)", b(pic, 1), 1)
     print(f"{fallos} fallos")
     return 1 if fallos else 0
 

@@ -299,5 +299,15 @@
 {"nombre": "sl_nap5", "grupo": "sueno", "fuente": "nap 5", "bits": 19, "palabras": [43, 15190, 14208]},
 {"nombre": "sl_napv", "grupo": "sueno", "fuente": "nap b1", "bits": 20, "palabras": [44, 14919, 7104]},
 {"nombre": "sl_dsl", "grupo": "sueno", "fuente": "disablebod", "bits": 14, "palabras": [38, 6811], "cola": [[2, 12288]]},
-{"nombre": "sl_ebod", "grupo": "sueno", "fuente": "enablebod", "bits": 14, "palabras": [38, 6875], "cola": [[2, 12288]]}
+{"nombre": "sl_ebod", "grupo": "sueno", "fuente": "enablebod", "bits": 14, "palabras": [38, 6875], "cola": [[2, 12288]]},
+{"nombre": "si_ret", "grupo": "setint", "fuente": "setint %00000010,%00000010\nend\ninterrupt:\nreturn", "bits": 39, "palabras": [63, 14666, 9327, 14046], "cola": [[4, 100]]},
+{"nombre": "si_ret2", "grupo": "setint", "fuente": "setint %00000010,%00000010\nb0=1\nend\ninterrupt:\ninc b0\nreturn", "bits": 76, "palabras": [100, 14666, 9300, 10395, 15050, 2267, 7104], "cola": [[7, 4224]]},
+{"nombre": "si_off", "grupo": "setint", "fuente": "setint off\nend\ninterrupt:\nreturn", "bits": 33, "palabras": [57, 14608, 7158, 14208], "cola": [[4, 5632]]},
+{"nombre": "si_c", "grupo": "setint", "fuente": "setint %00000010,%00000010\nend\ninterrupt:\nreturn", "bits": 39, "palabras": [63, 14666, 9327, 14046], "cola": [[4, 100]]},
+{"nombre": "si_c5", "grupo": "setint", "fuente": "setint %00100000,0\nend\ninterrupt:\nreturn", "bits": 40, "palabras": [64, 14728, 2103, 15215], "cola": [[4, 51]]},
+{"nombre": "si_cC", "grupo": "setint", "fuente": "setint %00001000,%00001000,C\nend\ninterrupt:\nreturn", "bits": 39, "palabras": [63, 14690, 12399, 14046], "cola": [[4, 100]]},
+{"nombre": "si_not", "grupo": "setint", "fuente": "setint not %00000010,%00000010\nend\ninterrupt:\nreturn", "bits": 39, "palabras": [63, 14666, 9583, 14046], "cola": [[4, 100]]},
+{"nombre": "si_or", "grupo": "setint", "fuente": "setint or %00000110,%00000110\nend\ninterrupt:\nreturn", "bits": 43, "palabras": [67, 14782, 6870, 16237, 14342], "cola": [[5, 12288]]},
+{"nombre": "si_and", "grupo": "setint", "fuente": "setint and %00000110,%00000100\nend\ninterrupt:\nreturn", "bits": 39, "palabras": [63, 14682, 10351, 14046], "cola": [[4, 100]]},
+{"nombre": "si_var", "grupo": "setint", "fuente": "setint b1,b2\nend\ninterrupt:\nreturn", "bits": 41, "palabras": [65, 14406, 4635, 15799], "cola": [[4, 8218]]}
 ]

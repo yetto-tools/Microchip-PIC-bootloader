@@ -6,7 +6,8 @@
 PROCESSOR 16F1829
 #include <xc.inc>
 
-#undef  SWDTEN                  ; xc.inc los define como bits y aquí son valores
+#undef  SWDTEN
+; (xc.inc los define como bits y en CONFIG son valores)
 #undef  SBODEN
 CONFIG FOSC = INTOSC, WDTE = SWDTEN, PWRTE = ON, MCLRE = OFF, CP = OFF, CPD = OFF
         CONFIG BOREN = SBODEN, CLKOUTEN = OFF, IESO = OFF, FCMEN = OFF
@@ -83,7 +84,11 @@ resetVec:
         goto    start
 
 PSECT intVec,class=CODE,delta=2
-        movlp   8               ; la interrupción (servo) está en la página 1
+#ifdef SIM
+        movlp   8
+#else
+        movlp   16              ; la interrupción (servo) está en la página 2
+#endif
         goto    (hw_isr) & 0x7FF
 
 PSECT code,class=CODE,delta=2
@@ -387,7 +392,7 @@ rs_run: call    pc_lt_len
         goto    op_goto         ; 19
         goto    op_look         ; 1A
         goto    op_return       ; 1B
-        goto    op_bad
+        goto    op_setint       ; 1C
         goto    op_nap          ; 1D: sleep y nap
         goto    op_bad
         goto    op_extended     ; 1F

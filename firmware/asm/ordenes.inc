@@ -740,6 +740,7 @@ ex_run: call    operand
         movlw   1
         andwf   valL, W
         movwf   slot
+        call    int_off
         call    start_slot
         goto    done
 
