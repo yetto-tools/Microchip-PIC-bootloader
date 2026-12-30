@@ -602,8 +602,16 @@ var_read:
         movwf   valH
         return
 vr_byte:
+        movf    vcode, W        ; índice 0 y 1: pinsB, pinsC, dirsB y dirsC
+        andlw   0x0E
+        IFZ
+        goto    vr_port
         call    var_fsr
         movf    INDF0, W
+        movwf   valL
+        return
+vr_port:
+        call    port_read
         movwf   valL
         return
 vr_low: clrf    valL
@@ -723,6 +731,10 @@ var_write:
         movwi   FSR0++
         return
 vw_byte:
+        movf    vcode, W
+        andlw   0x0E
+        IFZ
+        goto    port_write
         call    var_fsr
         movf    valL, W
         movwf   INDF0

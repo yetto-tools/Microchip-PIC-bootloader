@@ -21,6 +21,7 @@ elL:    DS 1        ; milisegundos esperados en serin
 elH:    DS 1
 highMs: DS 1        ; milisegundos seguidos con la línea de descarga en alto
 boot:   DS 1
+dirC6:  DS 1        ; C.6 es solo entrada, pero dirsC recuerda su bit 6
 
 #define RXBIT   PORTA, 5        // pin 2, invertido: reposo en 0
 
@@ -171,6 +172,103 @@ hw_pin_read:
         IFNZ
         retlw   1
         retlw   0
+
+; input (1), output (2) y reverse (3) de la pata en valL: solo cambia TRIS
+hw_pin_dir:
+        movwf   sByte
+        movf    valL, W
+        call    pin_find
+        IFNC
+        return
+        call    to_tris
+        movf    sMask, W
+        btfss   sByte, 1
+        goto    pd_in           ; 01
+        btfsc   sByte, 0
+        goto    pd_rev          ; 11
+        comf    sMask, W
+        andwf   INDF1, F
+        return
+pd_in:  iorwf   INDF1, F
+        return
+pd_rev: xorwf   INDF1, F
+        return
+
+; pinsB, pinsC, dirsB y dirsC: las patas de un puerto PICAXE están repartidas
+; por varios puertos del PIC, así que van una a una. vcode: bit0 = C, bit6 = dirs.
+; En dirs un 1 es salida.
+hw_port_read:
+        clrf    sByte
+        movlw   8
+        movwf   sCnt
+pr_bit: decf    sCnt, W         ; pata = 7..0, +8 en el puerto C
+        btfsc   vcode, 0
+        addlw   8
+        lslf    sByte, F
+        btfsc   vcode, 6
+        goto    pr_dir
+        call    pin_in
+        movf    INDF1, W
+        andwf   sMask, W
+        IFNZ
+        bsf     sByte, 0
+        goto    pr_next
+pr_dir: call    pin_find
+        IFC
+        goto    pr_tris
+        btfsc   dirC6, 0
+        bsf     sByte, 0
+        goto    pr_next
+pr_tris:
+        call    to_tris
+        movf    INDF1, W
+        andwf   sMask, W
+        IFZ
+        bsf     sByte, 0
+pr_next:
+        decfsz  sCnt, F
+        goto    pr_bit
+        movf    sByte, W
+        return
+
+hw_port_write:
+        movf    valL, W
+        movwf   sByte
+        movlw   8
+        movwf   sCnt
+pw_bit: decf    sCnt, W
+        btfsc   vcode, 0
+        addlw   8
+        call    pin_find
+        IFC
+        goto    pw_pin
+        btfss   vcode, 6        ; C.6 es solo entrada
+        goto    pw_next
+        clrf    dirC6
+        btfsc   sByte, 7
+        incf    dirC6, F
+        goto    pw_next
+pw_pin: btfsc   vcode, 6
+        goto    pw_tris
+        call    to_lat
+        btfss   sByte, 7
+        goto    pw_clear
+        goto    pw_one
+pw_tris:
+        call    to_tris
+        btfsc   sByte, 7        ; dirs: 1 = salida = TRIS a 0
+        goto    pw_clear
+pw_one: movf    sMask, W
+        iorwf   INDF1, F
+        goto    pw_next
+pw_clear:
+        comf    sMask, W
+        andwf   INDF1, F
+pw_next:
+        lslf    sByte, F
+        decfsz  sCnt, F
+        goto    pw_bit
+        return
 
 ; --- EEPROM y Flash ----------------------------------------------------------
 ee_wait:
@@ -1293,6 +1391,7 @@ hw_main:
         call    set_clock
         FAR0    run_reset
 mn_clock:
+        clrf    dirC6
         FAR0    program_tasks
         call    set_clock
         clrf    highMs

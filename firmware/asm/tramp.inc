@@ -72,6 +72,21 @@ chip_reset:
         call    (hw_chip_reset) & 0x7FF
         movlp   0
         return
+pin_dir:
+        movlp   8
+        call    (hw_pin_dir) & 0x7FF
+        movlp   0
+        return
+port_read:
+        movlp   8
+        call    (hw_port_read) & 0x7FF
+        movlp   0
+        return
+port_write:
+        movlp   8
+        call    (hw_port_write) & 0x7FF
+        movlp   0
+        return
 
 platform:
         movlp   8

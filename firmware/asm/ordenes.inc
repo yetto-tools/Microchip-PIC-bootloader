@@ -154,7 +154,7 @@ op_pause:
         movwi   FSR1++
         goto    done
 
-; toggle, o suspend (111), resume (110) y restart (101) con el mismo código
+; toggle, input, output, reverse, o suspend (111), resume (110) y restart (101) con el mismo código
 op_toggle:
         call    operand
         movf    valL, W
@@ -162,9 +162,20 @@ op_toggle:
         movlw   3
         call    take
         movf    valL, F
-        IFNZ
+        IFZ
+        goto    tg_pin
+        movlw   4
+        subwf   valL, W
+        IFC
         goto    tg_task
+        movf    valL, W         ; 1 input, 2 output, 3 reverse
+        movwf   flags
         movf    dest, W
+        movwf   valL
+        movf    flags, W
+        call    pin_dir
+        goto    done
+tg_pin: movf    dest, W
         movwf   valL
         movlw   2
         call    pin_write

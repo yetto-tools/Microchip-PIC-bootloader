@@ -14,3 +14,10 @@ io_dirsv|let dirsC = b1
 io_leeB|b0 = pinsB
 io_leeC|b0 = pinsC
 io_leeD|b0 = dirsC
+io_rev|reverse B.1
+io_revv|reverse b0
+io_outl|output B.1,B.2,C.7
+io_inv|input b0
+io_dirsBC|let dirsB = 1;let dirsC = 2
+io_pull|pullup %00000101
+io_pullv|pullup b0

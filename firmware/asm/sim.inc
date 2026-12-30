@@ -83,6 +83,12 @@ hw_pin_write:
         movlw   0
         call    count
         return
+hw_pin_dir:
+        return
+hw_port_read:
+        retlw   0
+hw_port_write:
+        return
 hw_pin_read:
         retlw   0
 
