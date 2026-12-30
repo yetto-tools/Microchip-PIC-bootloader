@@ -95,7 +95,7 @@ Con el montaje de `serie-2-cables.svg`, `C.1` queda unida al punto A y `basicas`
 
 **`nap`, `sleep`, `disablebod` y `enablebod`** (solo ensamblador): medidos en el 20M2 con `pruebas/programas/sueno.bas` (`nap n` = 16 ms × 2ⁿ, `sleep n` = n × 2,03 s) y hechos con el watchdog; `sleep 0` duerme para siempre (sin medir). Cambian la configuración (`WDTE`, `BOREN`). **Falta probarlos en el PIC.** 
 
-**`servo` y `servopos`** (solo ensamblador, `firmware/asm/servo.inc`): medido en el 20M2 (valor × 10 µs cada 20,05 ms; `high` y `low` lo detienen; con `setfreq` el original cambia la señal y aquí no). Hecho con la interrupción del Timer0; pasa en el emulador. En el 20M2, acabar un programa con servos en marcha puede bloquear la siguiente descarga. **Falta probarlo en el PIC.**
+**`servo` y `servopos`** (solo ensamblador, `firmware/asm/servo.inc`): medido en el 20M2 (valor × 10 µs cada 20,05 ms; `high` y `low` lo detienen; con `setfreq` el original cambia la señal y aquí no). Hecho con la interrupción del Timer0; pasa en el emulador. En el 20M2, acabar un programa con servos en marcha puede bloquear la siguiente descarga. **En el PIC** (30-12-2026): anchos y periodo iguales a los del 20M2 (750/1499/2251/101/2559 µs cada 20,08 ms) y `low` lo detiene; `nap` y `sleep` duran un 8 % más (el watchdog no está calibrado), medidos con `pruebas/programas/sueno_serie.bas`; batería sin regresiones. La primera descarga tras grabar el PIC se cortó una vez y no se repitió.
 
 Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 
