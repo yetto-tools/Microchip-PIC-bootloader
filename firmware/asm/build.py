@@ -14,8 +14,23 @@ from simular import DFP, XC8    # noqa: E402
 SALIDA = AQUI.parents[1] / "build"
 
 
+def revisar_saltos():
+    """Un salto condicional solo salta una instrucción: delante de una macro
+    (FAR0 son dos) ejecutaría la mitad."""
+    for ruta in AQUI.glob("*.[Si]*"):
+        anterior = ""
+        for n, linea in enumerate(ruta.read_text(encoding="utf-8").splitlines(), 1):
+            orden = (linea.split(";")[0].split() or [""])[0]
+            if not orden:
+                continue
+            if orden == "FAR0" and anterior.startswith(("IF", "SKIP", "btfs", "decfsz", "incfsz")):
+                sys.exit(f"{ruta.name}:{n}: salto condicional delante de FAR0")
+            anterior = orden
+
+
 def ensamblar(carpeta=SALIDA):
     carpeta.mkdir(exist_ok=True)
+    revisar_saltos()
     r = subprocess.run([str(XC8 / "pic-as/bin/pic-as.exe"), "-mcpu=16F1829", f"-mdfp={DFP}",
                         "-Wl,-presetVec=0h", "-Wl,-pcode=2h", "-Wl,-pcode1=800h",
                         "-Wl,-ptasksrow=1420h", "-Wl,-pstore=1440h", "-Wl,-pstore1=18E0h", f"-Wl,-Map={carpeta / 'asm20m2.map'}",

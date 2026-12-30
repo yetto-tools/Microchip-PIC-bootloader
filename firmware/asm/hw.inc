@@ -1429,6 +1429,7 @@ mn_boot:
         goto    mn_clock
 mn_step:
         movf    boot, F
-        IFZ
+        IFNZ
+        goto    mn_loop
         FAR0    run_step
         goto    mn_loop
