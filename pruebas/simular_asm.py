@@ -40,7 +40,7 @@ def ensamblar(caso, carpeta):
     inc += ["PSECT code", "entrada:", "        DW " + ",".join(map(str, entrada))]
     (carpeta / "programa.inc").write_text("\n".join(inc) + "\n", encoding="ascii")
     r = subprocess.run([str(XC8 / "pic-as/bin/pic-as.exe"), "-mcpu=16F1829", f"-mdfp={DFP}", "-DSIM",
-                        "-Wl,-presetVec=0h", "-Wl,-pcode=2h", "-Wl,-pcode1=800h", "-Wl,-pstore=1440h", "-Wl,-ptab=1D80h", f"-Wl,-pfinv={FIN:X}h",
+                        "-Wl,-presetVec=0h", "-Wl,-pintVec=4h", "-Wl,-pcode=8h", "-Wl,-pcode1=800h", "-Wl,-pstore=1440h", "-Wl,-ptab=1D80h", f"-Wl,-pfinv={FIN:X}h",
                         f"-Wl,-Map={caso['nombre']}.map", "-o", f"{caso['nombre']}.elf", "core.S"],
                        cwd=carpeta, capture_output=True, text=True)
     if r.returncode or not (carpeta / f"{caso['nombre']}.hex").exists():

@@ -15,7 +15,7 @@ FIN = "011011"
 BOTON = "11010" "0011" + C2 + "1001" "11000000101" "11000000011" "0100100" "1000" + "0" * 14
 
 
-def correr(hexa, ordenes, onda=None, ms=100):
+def correr(hexa, ordenes, onda=None, ms=100, pata=(0x10E, 0x40)):
     """onda(t) = nivel de RC6 como entrada. Devuelve (pic, flancos escritos en RC6)."""
     class Con(Pic):
         def get(self, a):
@@ -24,7 +24,7 @@ def correr(hexa, ordenes, onda=None, ms=100):
             return super().get(a)
 
         def put(self, a, v):
-            if a == 0x10E and (v ^ self.ram[a]) & 0x40:
+            if a == pata[0] and (v ^ self.ram[a]) & pata[1]:
                 flancos.append(self.t)
             super().put(a, v)
 
@@ -94,6 +94,24 @@ def main():
     ver("nap 3: ms dormido (31 kHz)", pic.dormido // 31, 132, 2)
     pic, _ = correr(hexa, ["11101" "11000000010" "0"])     # sleep 2
     ver("sleep 2: ms dormido (31 kHz)", pic.dormido // 31, 4228, 20)
+    def srv(v, pos=0):                              # servo B.1,v (pos 1: servopos)
+        return "11010" "0100" "1001" "110" f"{v:08b}" + str(pos)
+
+    def anchos(f):
+        return [(y - x) // 4 for x, y in zip(f[::2], f[1::2])]
+
+    pausa = "01111" "1110000000111110100"           # pause 500
+    _, f = correr(hexa, [srv(100), pausa], ms=150, pata=(0x10C, 4))
+    altos = sorted(anchos(f))
+    periodos = sorted((y - x) // 4 for x, y in zip(f[::2], f[2::2]))
+    ver("servo 100: ancho us", altos[len(altos) // 2] if altos else 0, 1000, 12)
+    ver("servo: periodo us", periodos[len(periodos) // 2] if periodos else 0, 20050, 60)
+    _, f = correr(hexa, [srv(100), srv(200, 1), pausa], ms=150, pata=(0x10C, 4))
+    ver("servopos 200: ancho us", anchos(f)[-1] if f else 0, 2000, 12)
+    _, f = correr(hexa, [srv(100), pausa, "00001" "1001", pausa], ms=900, pata=(0x10C, 4))   # low B.1
+    ver("low para el servo: pulsos", len(f) // 2, 26, 1)
+    _, f = correr(hexa, [srv(1), pausa], ms=150, pata=(0x10C, 4))
+    ver("servo 1: ancho us", max(anchos(f), default=0), 20, 20)
     print(f"{fallos} fallos")
     return 1 if fallos else 0
 

@@ -93,7 +93,9 @@ Con el montaje de `serie-2-cables.svg`, `C.1` queda unida al punto A y `basicas`
 
 **`pulsout`, `pauseus`, `pulsin`, `count`, `button`, `sound` y `pullup`** (solo ensamblador, en `firmware/asm/pulsos.inc`): pasan `pruebas/emu_pulsos.py` en el emulador. Referencias del 20M2 en `pruebas/programas/boton.20m2.txt` y `pulsos_entrada.20m2.txt`; las salidas se miden con `pruebas/medir_pulsos.py pulsos_salida`. **En el PIC** (30-12-2026): `button` idéntica en los seis casos; `pulsin` y `count` iguales; `pulsout` sale unos 12-23 µs más corto que en el original; `pauseus` menos (el intérprete tarda ~1,1 ms menos entre órdenes); tonos de `sound` a menos del 1 % salvo la nota 127 (63 frente a 70 µs); batería sin regresiones. `pullup` sin medir en el chip.
 
-**`nap`, `sleep`, `disablebod` y `enablebod`** (solo ensamblador): medidos en el 20M2 con `pruebas/programas/sueno.bas` (`nap n` = 16 ms × 2ⁿ, `sleep n` = n × 2,03 s) y hechos con el watchdog; `sleep 0` duerme para siempre (sin medir). Cambian la configuración (`WDTE`, `BOREN`). **Falta probarlos en el PIC.** `servo`: capturado, sin implementar (necesita interrupciones).
+**`nap`, `sleep`, `disablebod` y `enablebod`** (solo ensamblador): medidos en el 20M2 con `pruebas/programas/sueno.bas` (`nap n` = 16 ms × 2ⁿ, `sleep n` = n × 2,03 s) y hechos con el watchdog; `sleep 0` duerme para siempre (sin medir). Cambian la configuración (`WDTE`, `BOREN`). **Falta probarlos en el PIC.** 
+
+**`servo` y `servopos`** (solo ensamblador, `firmware/asm/servo.inc`): medido en el 20M2 (valor × 10 µs cada 20,05 ms; `high` y `low` lo detienen; con `setfreq` el original cambia la señal y aquí no). Hecho con la interrupción del Timer0; pasa en el emulador. En el 20M2, acabar un programa con servos en marcha puede bloquear la siguiente descarga. **Falta probarlo en el PIC.**
 
 Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 

@@ -82,6 +82,10 @@ PSECT resetVec,class=CODE,delta=2
 resetVec:
         goto    start
 
+PSECT intVec,class=CODE,delta=2
+        movlp   8               ; la interrupción (servo) está en la página 1
+        goto    (hw_isr) & 0x7FF
+
 PSECT code,class=CODE,delta=2
 
 start:

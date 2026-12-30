@@ -83,6 +83,9 @@ hw_pin_write:
         movlw   0
         call    count
         return
+hw_isr:
+        retfie
+hw_op_servo:
 hw_op_nap:
 hw_op_bod:
 hw_op_pulsout:

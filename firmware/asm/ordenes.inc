@@ -502,6 +502,10 @@ op_look:
         xorwf   ifbits, W
         IFZ
         goto    op_button
+        movlw   4
+        xorwf   ifbits, W
+        IFZ
+        goto    op_servo
         movlw   6
         xorwf   ifbits, W
         IFZ

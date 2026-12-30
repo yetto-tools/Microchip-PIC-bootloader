@@ -56,11 +56,16 @@ class Pic:
         self.pila = []
         self.latch = {}
         self.ram[0x8C] = self.ram[0x8D] = self.ram[0x8E] = 0xFF
+        self.ram[0x95] = 0xFF
+        self.sombra = None
+        self.t0 = 0
 
     # --- memoria ---
     def get(self, a):
         """a = dirección de datos tradicional (banco*128 + desplazamiento)."""
         o, banco = a & 0x7F, a >> 7
+        if o == 11:                 # INTCON, igual en todos los bancos
+            return self.ram[0x0B]
         if o >= 0x70:
             return self.common[o - 0x70]
         if o < 12:
@@ -108,6 +113,8 @@ class Pic:
                 self.w = v
             elif o == 10:
                 self.pclath = v & 0x7F
+            elif o == 11:
+                self.ram[0x0B] = v
         elif a in (0x10C, 0x10D, 0x10E):
             if a == 0x10C and (v ^ self.ram[a]) & 1:
                 self.tx.append((self.t, v & 1))
@@ -164,7 +171,22 @@ class Pic:
         self.put(self.lineal(self.fsr[i]), v)
 
     # --- CPU ---
+    def timer0(self):
+        opc = self.ram[0x95]
+        ps = 1 if opc & 8 else 2 << (opc & 7)
+        while self.t - self.t0 >= ps:
+            self.t0 += ps
+            self.ram[0x15] = self.ram[0x15] + 1 & 0xFF
+            if not self.ram[0x15]:
+                self.ram[0x0B] |= 4
+        if self.ram[0x0B] & 0xA4 == 0xA4:       # GIE, TMR0IE y TMR0IF
+            self.sombra = (self.w, self.status, self.bsr, self.pclath, list(self.fsr))
+            self.pila.append(self.pc)
+            self.pc = 4
+            self.ram[0x0B] &= ~0x80
+
     def paso(self):
+        self.timer0()
         op = self.flash[self.pc]
         self.pc += 1
         self.t += 1
@@ -185,6 +207,10 @@ class Pic:
                     self.reset()
                 elif op == 0x0008:
                     self.pc = self.pila.pop()
+                elif op == 0x0009:                  # retfie
+                    self.pc = self.pila.pop()
+                    self.w, self.status, self.bsr, self.pclath, self.fsr = self.sombra
+                    self.ram[0x0B] |= 0x80
                 elif op == 0x000A:                  # callw
                     self.pila.append(self.pc)
                     self.pc = self.pclath << 8 | self.w

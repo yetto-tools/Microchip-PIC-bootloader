@@ -111,6 +111,9 @@ op_nap:
 op_bod:
         movlp   8
         goto    (hw_op_bod) & 0x7FF
+op_servo:
+        movlp   8
+        goto    (hw_op_servo) & 0x7FF
 
 platform:
         movlp   8

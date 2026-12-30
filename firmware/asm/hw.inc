@@ -124,6 +124,8 @@ to_lat: movlw   0x0C
 hw_pin_write:
         movwf   sByte
         movf    valL, W
+        call    sv_stop         ; high, low y toggle paran el servo
+        movf    valL, W
         call    pin_find
         IFNC
         return
@@ -271,6 +273,7 @@ pw_next:
         return
 
 #include "pulsos.inc"
+#include "servo.inc"
 
 ; --- EEPROM y Flash ----------------------------------------------------------
 ee_wait:
@@ -279,13 +282,16 @@ ee_wait:
         goto    $-1
         return
 
-unlock: movlw   0x55
+unlock: bcf     INTCON, 7       ; la secuencia no admite interrupciones
+        movlw   0x55
         movwf   EECON2
         movlw   0xAA
         movwf   EECON2
         bsf     EECON1, 1
         nop
         nop
+        btfsc   INTCON, 5
+        bsf     INTCON, 7
         return
 
 ; W = dirección -> W
@@ -568,7 +574,7 @@ set_clock:
         movlb   0
         movlw   0x11
         movwf   T1CON
-        return
+        goto    sv_prescale
 sc_slow:
         movlb   1
         movlw   0x78
@@ -576,7 +582,7 @@ sc_slow:
         movlb   0
         movlw   0x01
         movwf   T1CON
-        return
+        goto    sv_prescale
 
 ; setfreq: m8, m16 y m32 usan 32 MHz y solo cambian los tiempos
 hw_set_speed:
@@ -1358,6 +1364,7 @@ pe_row: movlw   31
 
 ; --- arranque y bucle principal ----------------------------------------------
 pins_safe:
+        call    sv_off
         call    hw_pwm_stop
         movlb   1
         movlw   0x16            ; RA1, RA2, RA4; RA0 sigue de salida serie
@@ -1399,6 +1406,7 @@ mn_clock:
         clrf    WPUC & 0x7F
         movlb   0
         clrf    dirC6
+        call    sv_off
         FAR0    program_tasks
         call    set_clock
         clrf    highMs

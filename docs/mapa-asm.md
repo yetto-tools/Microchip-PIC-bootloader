@@ -23,6 +23,7 @@ Cada `table` son dos mitades de 256 bytes (las páginas 5 y 6 de la descarga) co
 | común (`070`–`07F`) | lo más usado; visible desde cualquier banco |
 | lineal `2050`–`224F` | los 512 bytes del usuario; `b0` es `2050` |
 | lineal `2250`–`22CF` | pilas de las tareas |
+| lineal `22D0`–`22DD` | estado de los servos (banco 9) |
 | lineal `23E0`–`23EF` | cifras de `sertxd` y profundidad de las pilas |
 
 ## Slots, medido en el 20M2
