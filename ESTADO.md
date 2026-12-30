@@ -72,13 +72,16 @@ Portado todo `picaxe_run.h` a `firmware/asm/` (`core.S`, `ordenes.inc`; `sim.inc
 
 Capa de hardware y descarga en `hw.inc`; `python firmware/asm/build.py` genera `build/asm20m2.hex`: **2849 palabras** (1863 + 986), frente a 4950 en C. `python pruebas/emu_asm.py` emula el chip y hace de PE6: `v10`, `q1`, `k_control` y `c_cmp` descargan, se graban y envían por `sertxd` lo esperado. **Sin probar:** descarga de más de una página, `serin`, `serout`, patas, ADC, PWM y todo en el chip real.
 
-**En el chip (30-12-2026):** `comparar.ps1` da 16 de 19 iguales y `sertxd_calculos` igual al repetirlo. `frecuencias` se quedaba sin respuesta al pasar a `m16` (el contador de `time` se comparaba con «igual», no con «mayor o igual»): corregido, **falta grabarlo**. `basicas` difiere en `C.1`, que estaba cableada a la prueba de `serin`. Velocidad, sin medir aún en el original:
+**En el chip (30-12-2026):** `comparar.ps1` da 16 de 19 iguales y `sertxd_calculos` igual al repetirlo. `frecuencias` se quedaba sin respuesta al pasar a `m16` (el contador de `time` se comparaba con «igual», no con «mayor o igual»): corregido, **falta grabarlo**. `basicas` difiere en `C.1`, que estaba cableada a la prueba de `serin`. Velocidad, medida con `medir.ps1`:
 
 | `velocidad.bas` | ciclo vacío 10000 | cálculo 3000 | `toggle` 3000 | `if`+`gosub` 3000 | `pause 5000` |
 | --- | --- | --- | --- | --- | --- |
 | PIC, asm | 4,48 s | 3,34 s | 2,04 s | 6,05 s | 5,00 s |
+| 20M2 original | 16,71 s | 11,22 s | 6,50 s | 18,84 s | 5,00 s |
 
-Es en buena parte una traducción del C. Pendiente de rediseñar para rendimiento (empezando por la lectura bit a bit del programa), después de medir en el chip.
+El PIC va **3 a 3,7 veces más rápido** que el original (con dos tareas, unas 2 veces: ciclo 4,07 contra 8,00 s y cálculo 2,86 contra 5,08 s). Para el 1:1 no hace falta optimizar velocidad sino espacio; igualar la velocidad del original queda por decidir.
+
+Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 
 ### El 20M2 tiene dos programas internos
 
