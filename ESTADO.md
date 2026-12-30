@@ -85,6 +85,10 @@ Con el `.hex` corregido, `frecuencias` y `basicas` salen iguales: **los 19 progr
 
 **Dos slots, `run` y una `table` por slot** (30-12-2026): protocolo medido en el original (`docs/mapa-asm.md`, `pruebas/capturas/slots.json`). `python pruebas/emu_asm.py slots` reproduce las dos descargas capturadas y da la misma salida que el 20M2; la batería del simulador sigue en 130 de 130. **En el PIC:** `slots_datos_0/1.bas` dan la misma salida que el original y la batería da 18 de 19 (`sertxd_calculos` contado al releerlo). `basicas` difiere solo en `C.1`, con lecturas que cambian entre pasadas (`1000`, `0000`): parece cable en esa pata, como la vez anterior, que sin él salió igual. El firmware ocupa 3030 palabras de 5152.
 
+**`serin` y `serout` en el PIC** (`python pruebas/probar_serin_2400.py pic-asm`, 2400 baudios): 12 de 12 correctos, como el original (la versión en C dio 11 de 12). Falta 4800, ADC y PWM.
+
+Con el montaje de `serie-2-cables.svg`, `C.1` queda unida al punto A y `basicas` no puede usarla como salida: poner 1k en serie entre la pata 9 y el punto A.
+
 Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 
 ### El 20M2 tiene dos programas internos
