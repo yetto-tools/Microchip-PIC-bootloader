@@ -81,6 +81,8 @@ Capa de hardware y descarga en `hw.inc`; `python firmware/asm/build.py` genera `
 
 El PIC va **3 a 3,7 veces más rápido** que el original (con dos tareas, unas 2 veces: ciclo 4,07 contra 8,00 s y cálculo 2,86 contra 5,08 s). Para el 1:1 no hace falta optimizar velocidad sino espacio; igualar la velocidad del original queda por decidir.
 
+Con el `.hex` corregido, `frecuencias` y `basicas` salen iguales: **los 19 programas coinciden con el original**. `grande_1968_bytes.bas` se descarga sin errores (LED por confirmar). Sin probar en el chip: `serin`, `serout`, ADC y PWM.
+
 Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 
 ### El 20M2 tiene dos programas internos
