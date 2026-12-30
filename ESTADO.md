@@ -83,7 +83,7 @@ El PIC va **3 a 3,7 veces más rápido** que el original (con dos tareas, unas 2
 
 Con el `.hex` corregido, `frecuencias` y `basicas` salen iguales: **los 19 programas coinciden con el original**. `grande_1968_bytes.bas` se descarga sin errores (LED por confirmar). Sin probar en el chip: `serin`, `serout`, ADC y PWM.
 
-**Dos slots, `run` y una `table` por slot** (30-12-2026): protocolo medido en el original (`docs/mapa-asm.md`, `pruebas/capturas/slots.json`). `python pruebas/emu_asm.py slots` reproduce las dos descargas capturadas y da la misma salida que el 20M2; la batería del simulador sigue en 130 de 130. **Falta probarlo en el PIC.** El firmware ocupa 3030 palabras de 5152.
+**Dos slots, `run` y una `table` por slot** (30-12-2026): protocolo medido en el original (`docs/mapa-asm.md`, `pruebas/capturas/slots.json`). `python pruebas/emu_asm.py slots` reproduce las dos descargas capturadas y da la misma salida que el 20M2; la batería del simulador sigue en 130 de 130. **En el PIC:** `slots_datos_0/1.bas` dan la misma salida que el original y la batería da 18 de 19 (`sertxd_calculos` contado al releerlo). `basicas` difiere solo en `C.1`, con lecturas que cambian entre pasadas (`1000`, `0000`): parece cable en esa pata, como la vez anterior, que sin él salió igual. El firmware ocupa 3030 palabras de 5152.
 
 Es en buena parte una traducción del C. Pendiente de rediseñar para que ocupe menos.
 
