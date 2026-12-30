@@ -6,9 +6,15 @@
 ; --- Flash del programa ------------------------------------------------------
 ; valH:valL = palabra número valH:valL del programa
 flash_word:
-        movlw   low STORE
+        movlw   low SLOT0
         addwf   valL, F
-        movlw   high STORE
+        movlw   high SLOT0
+        addwfc  valH, F
+        btfss   slot, 0
+        goto    flash_abs
+        movlw   low SLOTSZ
+        addwf   valL, F
+        movlw   high SLOTSZ
         addwfc  valH, F
 ; valH:valL = palabra de Flash en la dirección valH:valL
 flash_abs:
@@ -31,18 +37,51 @@ flash_abs:
         movlb   0
         return
 
-; table empieza en la última palabra de la página 4: dirección xH:xL (mód. 512)
+; valL = byte xH:xL (módulo 512) de la table del slot. La table es una ristra de
+; bits, así que se lee con el mismo lector del programa y luego se vuelve.
 table_read:
-        movf    xL, W
+        movf    pcL, W
+        movwf   rL
+        movf    pcH, W
+        movwf   rH
+        movlw   low TAB0
+        movwf   adrL
+        movlw   high TAB0
+        movwf   adrH
+        btfss   slot, 0
+        goto    tr_half
+        movlw   low TABSZ
+        addwf   adrL, F
+        movlw   high TABSZ
+        addwfc  adrH, F
+tr_half:
+        btfss   xH, 0
+        goto    tr_bit
+        movlw   160
+        addwf   adrL, F
+        movlw   0
+        addwfc  adrH, F
+tr_bit: movf    xL, W           ; bit = byte * 8
         movwf   valL
-        movf    xH, W
-        andlw   0x01
+        clrf    valH
+        lslf    valL, F
+        rlf     valH, F
+        lslf    valL, F
+        rlf     valH, F
+        lslf    valL, F
+        rlf     valH, F
+        call    seek_at
+        call    take8
+        movf    valL, W
+        movwf   flags
+        movf    rL, W
+        movwf   valL
+        movf    rH, W
         movwf   valH
-        movlw   low (SLOT - 1)
-        addwf   valL, F
-        movlw   high (SLOT - 1)
-        addwfc  valH, F
-        goto    flash_word
+        call    seek
+        movf    flags, W
+        movwf   valL
+        return
 
 ; valH:valL -= 22
 sub22:  movlw   22
@@ -603,6 +642,14 @@ op_extended:
         movwf   loL
         movf    valH, W
         movwf   loH
+        movlw   high 0x674      ; run
+        xorwf   loH, W
+        IFNZ
+        goto    op_halt
+        movlw   low 0x674
+        xorwf   loL, W
+        IFZ
+        goto    ex_run
         movlw   high 0x618
         xorwf   loH, W
         IFNZ
@@ -653,6 +700,14 @@ ex_duty:
         movlw   74
         call    skip
         call    pwm_duty        ; pata en dest, ciclo en hi
+        goto    done
+
+; run: variables y patas siguen; lo demás empieza de nuevo
+ex_run: call    operand
+        movlw   1
+        andwf   valL, W
+        movwf   slot
+        call    start_slot
         goto    done
 
 ex_time:

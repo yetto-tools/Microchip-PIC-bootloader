@@ -14,7 +14,7 @@ from pathlib import Path
 
 from simular import DFP, HERE, MPLABX, VARS, XC8
 
-FIN = 0x14B0
+FIN = 0x1000
 
 
 def ensamblar(caso, carpeta):
@@ -24,15 +24,23 @@ def ensamblar(caso, carpeta):
         palabras[i] = v
     for i, w in caso.get("cola", []):            # tabla de retornos
         poner(i, w)
-    for a, v in caso.get("tabla", {}).items():   # datos table
-        poner(1279 + int(a), v)
+    bits = [0] * 4096                            # table: dos mitades empaquetadas
+    for a, v in caso.get("tabla", {}).items():
+        a = int(a)
+        bits[a * 8:a * 8 + 8] = [v >> (7 - i) & 1 for i in range(8)]
+    tabla = []
+    for mitad in (bits[:2048], bits[2048:]):
+        ws = [int("".join(map(str, mitad[i:i + 14])).ljust(14, "0"), 2) for i in range(0, 2048, 14)]
+        tabla += ws + [0] * (160 - len(ws))
     entrada = [ord(x) for x in caso.get("entrada", "")] + [0]
     inc = [f"TASKS_MASK EQU {caso.get('tareas', 0)}", "PSECT store,class=CODE,delta=2"]
     inc += ["        DW " + ",".join(map(str, palabras[i:i + 8])) for i in range(0, len(palabras), 8)]
+    inc += ["PSECT tab,class=CODE,delta=2"]
+    inc += ["        DW " + ",".join(map(str, tabla[i:i + 8])) for i in range(0, len(tabla), 8)]
     inc += ["PSECT code", "entrada:", "        DW " + ",".join(map(str, entrada))]
     (carpeta / "programa.inc").write_text("\n".join(inc) + "\n", encoding="ascii")
     r = subprocess.run([str(XC8 / "pic-as/bin/pic-as.exe"), "-mcpu=16F1829", f"-mdfp={DFP}", "-DSIM",
-                        "-Wl,-presetVec=0h", "-Wl,-pcode=2h", "-Wl,-pstore=14C0h", f"-Wl,-pfinv={FIN:X}h",
+                        "-Wl,-presetVec=0h", "-Wl,-pcode=2h", "-Wl,-pcode1=800h", "-Wl,-pstore=1440h", "-Wl,-ptab=1D80h", f"-Wl,-pfinv={FIN:X}h",
                         f"-Wl,-Map={caso['nombre']}.map", "-o", f"{caso['nombre']}.elf", "core.S"],
                        cwd=carpeta, capture_output=True, text=True)
     if r.returncode or not (carpeta / f"{caso['nombre']}.hex").exists():
@@ -56,7 +64,8 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         carpeta = Path(tmp)
         for f in (HERE.parent / "firmware/asm").iterdir():
-            shutil.copy(f, carpeta)
+            if f.is_file():
+                shutil.copy(f, carpeta)
         guion = ["Device PIC16F1829", "Hwtool SIM"]
         for k, c in enumerate(lista):
             ensamblar(c, carpeta)

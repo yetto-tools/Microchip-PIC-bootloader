@@ -17,7 +17,7 @@ import build    # noqa: E402
 
 BIT = 833           # ticks de 0,25 us a 4800 baudios
 MS = 4000
-STORE, TASKS_AT = 0x14C0, 0x14A0
+SLOT0 = 0x1440
 
 
 def leer_hex(ruta):
@@ -44,7 +44,7 @@ class Pic:
         self.tx = []                # flancos de RA0: (t, nivel)
         self.lat_cambios = 0
         self.ee_libre = 0
-        self.bucle, self.msT, self.vuelta = -1, 0, 0
+        self.bucle, self.msT, self.vuelta = set(), 0, 0
         self.reset()
 
     def reset(self):
@@ -351,7 +351,7 @@ class Pic:
         while self.t < hasta:
             for _ in range(200):
                 self.paso()
-                if self.pc == self.bucle:
+                if self.pc in self.bucle:
                     self.saltar_espera()
             if fin and fin():
                 return True
@@ -360,9 +360,9 @@ class Pic:
     def saltar_espera(self):
         """Una vuelta corta del bucle principal es que todo está en pausa:
         adelanta el reloj hasta el milisegundo siguiente."""
-        if self.t - self.vuelta < 200 and not self.rx:
+        if self.t - self.vuelta < 200:
             falta = ((self.ram[self.msT] | self.ram[self.msT + 1] << 8) - self.t) & 0xFFFF
-            if falta < MS:
+            if falta < MS and (not self.rx or self.rx[0][0] > self.t + falta):
                 self.t += falta
         self.vuelta = self.t
 
@@ -400,24 +400,29 @@ class Pic:
         return bytes(bytes_)
 
 
-def descargar(pic, imagen, datos):
+def descargar(pic, envio):
+    """envio = todo lo que manda el PC, desde AA (slot 0) o A8 (slot 1)."""
+    marca_saludo = pic.t
     pic.rx.append((pic.t + 100 * MS, 1))        # el editor busca el chip
-    assert pic.correr(pic.t + 600 * MS, lambda: len(pic.recibidos()) >= 66), "no hay saludo"
-    saludo = pic.recibidos()
-    assert saludo[:66] == b"\xF0" * 64 + b"\xA5\x8A", f"saludo {saludo[:8].hex()}…"
+    visto = lambda: pic.recibidos(marca_saludo + 100 * MS)
+    assert pic.correr(pic.t + 3000 * MS, lambda: b"\xF0" * 64 + b"\xA5\x8A" in visto()), "no hay saludo"
     pic.rx.append((pic.t + MS, 0))
-    t = pic.enviar(0xAA, pic.t + 5 * MS)
-    t = pic.enviar(0, t + MS)                   # N = 0 bloques extra
-    marca, ecos = t, 0
-    for n, byte in enumerate(imagen + datos):
+    t = pic.enviar(envio[0], pic.t + 5 * MS)
+    t = pic.enviar(envio[1], t + MS)            # N bloques extra
+    cuerpo = envio[2:-1] if envio[0] == 0xAA else envio[2:]
+    marca = t
+    for n, byte in enumerate(cuerpo):
         pic.enviar(byte, max(t, pic.t) + 7 * MS)    # la EEPROM tarda 5 ms
-        ecos += 1
-        assert pic.correr(pic.t + 100 * MS, lambda: len(pic.recibidos(marca)) >= ecos), f"sin eco en el byte {n}"
-        eco = pic.recibidos(marca)[-1]
+        antes = len(pic.tx)
+        assert pic.correr(pic.t + 100 * MS, lambda: len(pic.recibidos(marca)) >= 1), f"sin eco en el byte {n}"
+        eco = pic.recibidos(marca)[0]
         assert eco == byte, f"eco {eco:#04x} en el byte {n}, iba {byte:#04x}"
-        t = pic.t + BIT
-    pic.enviar(0x69, pic.t + 2 * BIT)
-    pic.correr(pic.t + 40 * MS)
+        marca = t = pic.t + BIT
+    if envio[0] == 0xAA:
+        pic.enviar(0x69, pic.t + 2 * BIT)
+    fin = pic.t + 12 * BIT
+    pic.correr(fin)
+    return fin
 
 
 def imagen_de(caso):
@@ -432,31 +437,57 @@ def imagen_de(caso):
     return img + [0] * (512 - len(img))
 
 
+def slots(hexa, simbolos):
+    """Las dos descargas capturadas al 20M2 (capturar_slot.py) deben dar la misma
+    salida que en él: variables compartidas, una table por slot y EEPROM común."""
+    capturas = json.loads((HERE / "capturas/slots.json").read_text())
+    pic = nuevo(hexa, simbolos)
+    pic.correr(50 * MS)
+    descargar(pic, bytes.fromhex(capturas["datos0"]["pc"]))
+    marca = descargar(pic, bytes.fromhex(capturas["datos1"]["pc"]))
+    esperada = b"s1 0 22 77\r\ns0 1 11 77\r\ns1 2 22 77\r\ns0 3 11 77\r\n"
+    pic.correr(pic.t + 40000 * MS, lambda: len(pic.recibidos(marca)) >= len(esperada))
+    salida = pic.recibidos(marca)[:len(esperada)]
+    assert salida == esperada, f"serie {salida!r}"
+
+
+def nuevo(hexa, simbolos):
+    pic = Pic(leer_hex(hexa))
+    pic.bucle = {simbolos["mn_loop"], simbolos["wr_loop"]}
+    pic.msT = simbolos["msT"]
+    return pic
+
+
+def normal(hexa, simbolos, caso):
+    pic = nuevo(hexa, simbolos)
+    esperada = caso["espera"]["serie"].encode("latin-1")
+    pic.correr(50 * MS)
+    marca = descargar(pic, bytes([0xAA, 0] + imagen_de(caso) + [10, 20, 30] + [0] * 253 + [0x69]))
+    todo = lambda: pic.recibidos(marca)
+    pic.correr(pic.t + 40000 * MS, lambda: len(todo()) >= len(esperada) and esperada)
+    vistos = [pic.get(0xA0 + k) if k < 80 else 0 for k in map(int, caso["espera"]["vars"])]
+    assert vistos == list(caso["espera"]["vars"].values()), f"variables {vistos}"
+    salida = todo()[:len(esperada)]
+    pic.correr(pic.t + 20 * MS)                  # la última fila tarda en escribirse
+    guardado = pic.flash[SLOT0:SLOT0 + len(caso["palabras"])]
+    assert guardado == caso["palabras"], "la Flash no tiene el programa"
+    assert salida == esperada, f"serie {salida!r} / {esperada!r}"
+
+
 def main():
     hexa = build.ensamblar()
     casos = {c["nombre"]: c for c in json.loads((HERE / "variantes.json").read_text(encoding="utf-8"))}
     simbolos = {p[0]: int(p[1], 16) for p in
                 (l.split() for l in hexa.with_suffix(".sym").read_text().splitlines())
-                if len(p) > 1 and p[0] in ("mn_loop", "msT")}
-    nombres = sys.argv[1:] or ["v1", "v10", "t1", "q1"]
+                if len(p) > 1 and p[0] in ("mn_loop", "msT", "wr_loop")}
+    nombres = sys.argv[1:] or ["v1", "v10", "t1", "q1", "slots"]
     fallos = 0
     for nombre in nombres:
-        caso, pic = casos[nombre], Pic(leer_hex(hexa))
-        pic.bucle, pic.msT = simbolos["mn_loop"], simbolos["msT"]
-        esperada = caso["espera"]["serie"].encode("latin-1")
         try:
-            pic.correr(50 * MS)
-            descargar(pic, imagen_de(caso), [10, 20, 30] + [0] * 253)
-            marca = pic.tx[-1][0] if pic.tx else 0
-            guardado = pic.flash[STORE:STORE + len(caso["palabras"])]
-            assert guardado == caso["palabras"], "la Flash no tiene el programa"
-            # la salida empieza nada más escribir la última fila
-            todo = lambda: pic.recibidos()[66 + 768:]
-            pic.correr(pic.t + 40000 * MS, lambda: len(todo()) >= len(esperada) and esperada)
-            vistos = [pic.get(0xA0 + k) if k < 80 else 0 for k in map(int, caso["espera"]["vars"])]
-            assert vistos == list(caso["espera"]["vars"].values()), f"variables {vistos}"
-            salida = todo()[:len(esperada)]
-            assert salida == esperada, f"serie {salida!r} / {esperada!r}"
+            if nombre == "slots":
+                slots(hexa, simbolos)
+            else:
+                normal(hexa, simbolos, casos[nombre])
             print(f"bien  {nombre}")
         except AssertionError as e:
             fallos += 1

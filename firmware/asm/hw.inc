@@ -4,7 +4,7 @@
 ; El intérprete está en la página 0 y esto en la 1: desde la 0 se entra por los
 ; saltos cortos de abajo, y desde aquí se vuelve con FAR0.
 
-TASKS_AT EQU STORE - 32         ; fila con el mapa de tareas
+TASKS_AT EQU 0x1420             ; fila: mapa de tareas del slot 0 y del 1
 MS      EQU 4000                ; ticks de Timer1 en 1 ms
 ROW     EQU 0x2050              ; la descarga usa el principio de la RAM del
 FIRST   EQU 0x2090              ; usuario: el programa está parado
@@ -24,86 +24,11 @@ boot:   DS 1
 
 #define RXBIT   PORTA, 5        // pin 2, invertido: reposo en 0
 
-FAR0    MACRO   destino
-        movlp   0
-        call    destino
-        movlp   8
-        ENDM
-
-; --- página 0: entradas ------------------------------------------------------
-PSECT code
-pin_write:
-        movlp   8
-        call    (hw_pin_write) & 0x7FF
-        movlp   0
-        return
-pin_read:
-        movlp   8
-        call    (hw_pin_read) & 0x7FF
-        movlp   0
-        return
-serial_out:
-        movlp   8
-        call    (hw_serial_out) & 0x7FF
-        movlp   0
-        return
-serial_put:
-        movlp   8
-        call    (hw_serial_put) & 0x7FF
-        movlp   0
-        return
-serial_get:
-        movlp   8
-        call    (hw_serial_get) & 0x7FF
-        movlp   0
-        return
-data_read:
-        movlp   8
-        call    (hw_data_read) & 0x7FF
-        movlp   0
-        return
-data_write:
-        movlp   8
-        call    (hw_data_write) & 0x7FF
-        movlp   0
-        return
-adc_read:
-        movlp   8
-        call    (hw_adc_read) & 0x7FF
-        movlp   0
-        return
-pwm_start:
-        movlp   8
-        call    (hw_pwm_start) & 0x7FF
-        movlp   0
-        return
-pwm_duty:
-        movlp   8
-        call    (hw_pwm_duty) & 0x7FF
-        movlp   0
-        return
-pwm_stop:
-        movlp   8
-        call    (hw_pwm_stop) & 0x7FF
-        movlp   0
-        return
-set_speed:
-        movlp   8
-        call    (hw_set_speed) & 0x7FF
-        movlp   0
-        return
-chip_reset:
-        movlp   8
-        call    (hw_chip_reset) & 0x7FF
-        movlp   0
-        return
-
-platform:
-        movlp   8
-        goto    (hw_main) & 0x7FF
+#include "tramp.inc"
 
 program_tasks:                  ; W = un bit por tarea; 0 = sin tareas
         movlw   low TASKS_AT
+        addwf   slot, W
         movwf   valL
         movlw   high TASKS_AT
         movwf   valH
@@ -111,10 +36,12 @@ program_tasks:                  ; W = un bit por tarea; 0 = sin tareas
         movf    valL, W
         return
 
-; Sin programa hasta la primera descarga
+; Sin programas hasta la primera descarga
 PSECT tasksrow,class=CODE,delta=2
-        DW      0
+        DW      0, 0
 PSECT store,class=CODE,delta=2
+        DW      0
+PSECT store1,class=CODE,delta=2
         DW      0
 
 ; --- página 1 ----------------------------------------------------------------
@@ -871,6 +798,7 @@ toH     EQU xH
 wait_rx:
         movwf   sIdle
         call    ms_restart
+GLOBAL  wr_loop
 wr_loop:
         movlw   0
         btfsc   RXBIT
@@ -945,28 +873,40 @@ row_fsr:
         movwf   FSR0H
         return
 
-; valH:valL = STORE + página*256 + W
-page_addr:
+; valH:valL = comienzo del programa del slot
+slot_base:
+        movlw   low SLOT0
         movwf   valL
-        movf    dest, W
+        movlw   high SLOT0
         movwf   valH
-        movlw   low STORE
+        btfss   slot, 0
+        return
+        movlw   low SLOTSZ
         addwf   valL, F
-        movlw   high STORE
+        movlw   high SLOTSZ
         addwfc  valH, F
         return
 
 dPage   EQU dest
 dAtL    EQU hiL
 dAtH    EQU hiH
-dFirst  EQU flags
+dFirst  EQU flags               ; primer byte de la página
 dHigh   EQU ifbits
 dNext   EQU loL                 ; primer byte de la página siguiente
-dTasks  EQU loH
+dStart  EQU loH                 ; número de bloques extra
+; Las pilas de tareas no se usan durante la descarga: empaquetado de table
+wL      EQU tpc+0
+wH      EQU tpc+1
+wBits   EQU tpc+2               ; bits en w
+wWord   EQU tpc+3               ; palabras de la mitad ya completas
+wByte   EQU tpc+4
+dTask0  EQU tpc+5
 
-; Los N bloques extra llegan del último al primero; la página 0 llega al final.
-; La palabra k de una página son sus bytes 2k+1 y 2k+2; la última toma el byte
-; bajo del primer byte de la página siguiente, que ya llegó.
+; La descarga empieza por AA (slot 0) o A8 (slot 1) y el número N de bloques
+; extra, que llegan del último al primero; la página 0 llega al final. Las
+; páginas 0 a 4 son el programa: la palabra k son sus bytes 2k+1 y 2k+2. Las
+; páginas 5 y 6 son table: sus bytes pares. El slot 0 sigue con 256 bytes de
+; EEPROM y 69; el slot 1 termina en la imagen.
 download:
         call    bit_4800
         movlw   64
@@ -993,8 +933,18 @@ dl_hello:
         return
         movf    sByte, W
         xorlw   0xAA
+        IFZ
+        goto    dl_slot0
+        movf    sByte, W
+        xorlw   0xA8
         IFNZ
         return
+        movlw   1
+        goto    dl_slot
+dl_slot0:
+        movlw   0
+dl_slot:
+        movwf   slot
         movlw   100
         movwf   toL
         clrf    toH
@@ -1006,22 +956,9 @@ dl_hello:
         IFC
         return
         movf    sByte, W
-        movwf   dPage           ; bloques extra
-        ; las páginas 4 y 5 acaban con el primer byte de la mitad siguiente de
-        ; table: si esta no llega, hay que conservarlo
+        movwf   dPage
+        movwf   dStart
         clrf    dNext
-        movlw   4
-        subwf   dPage, W
-        IFNC
-        goto    dl_first_page
-        movlw   255
-        call    page_addr
-        FAR0    flash_abs
-        movf    valL, W
-        movwf   dNext
-dl_first_page:
-        movf    dPage, W
-        movwf   dTasks          ; recuerda cuál es la primera en llegar
 dl_page:
         call    rx500
         IFNC
@@ -1030,16 +967,22 @@ dl_page:
         movwf   dFirst
         ; escribir en Flash detiene la CPU: va siempre antes del eco
         movf    dPage, W
-        xorwf   dTasks, W
+        xorwf   dStart, W
         IFNZ
         goto    dl_echo_first
-        movlw   low STORE
-        movwf   valL
-        movlw   high STORE
-        movwf   valH
+        call    slot_base
         bcf     STATUS, 0
-        call    flash_row       ; invalida el programa anterior
+        call    flash_row       ; invalida el programa anterior del slot
 dl_echo_first:
+        movlw   5
+        subwf   dPage, W
+        IFNC
+        goto    dl_send_first
+        clrf    wBits           ; página de table: su byte 0 es el primero
+        clrf    wWord
+        movf    dFirst, W
+        call    pack
+dl_send_first:
         movf    dFirst, W
         call    send
         movlw   1
@@ -1050,6 +993,24 @@ dl_byte:
         call    rx500
         IFNC
         return
+        movlw   5
+        subwf   dPage, W
+        IFNC
+        goto    dl_program
+        btfsc   dAtL, 0         ; table: solo los bytes pares
+        goto    dl_tab_odd
+        movf    sByte, W
+        call    pack
+        goto    dl_echo
+dl_tab_odd:
+        movlw   0xFF            ; el 511 cierra la mitad
+        xorwf   dAtL, W
+        IFNZ
+        goto    dl_echo
+        btfsc   dAtH, 0
+        call    pack_end
+        goto    dl_echo
+dl_program:
         btfss   dAtL, 0
         goto    dl_even
         movlw   0x3F
@@ -1076,6 +1037,15 @@ dl_even:
 dl_word:
         movf    dHigh, W
         movwf   valH
+        movlw   4               ; en un slot caben 1184 palabras
+        xorwf   dPage, W
+        IFNZ
+        goto    dl_keep
+        movlw   160
+        subwf   rL, W
+        IFC
+        goto    dl_echo
+dl_keep:
         movlw   0x1F
         andwf   rL, W
         movwf   rH              ; hueco en la fila
@@ -1104,9 +1074,12 @@ dl_flush:
         xorwf   rH, W
         IFNZ
         goto    dl_echo
+        call    slot_base
         movlw   31
         subwf   rL, W
-        call    page_addr
+        addwf   valL, F
+        movf    dPage, W
+        addwfc  valH, F
         clrw
         call    row_fsr
         bsf     STATUS, 0
@@ -1127,8 +1100,8 @@ dl_echo:
         decf    dPage, F
         goto    dl_page
 dl_data:
-        movf    dFirst, W       ; primer byte de la imagen: un bit por tarea
-        movwf   dTasks
+        btfsc   slot, 0         ; el slot 1 no trae EEPROM
+        goto    dl_commit
         clrf    dAtL            ; 256 bytes de EEPROM
 dl_ee:  call    rx500
         IFNC
@@ -1149,6 +1122,17 @@ dl_ee:  call    rx500
         xorlw   0x69
         IFNZ
         return
+dl_commit:
+        ; mapa de tareas: se conserva el del otro slot
+        movlw   low TASKS_AT
+        movwf   valL
+        movlw   high TASKS_AT
+        movwf   valH
+        btfss   slot, 0
+        incf    valL, F
+        FAR0    flash_abs
+        movf    valL, W
+        movwf   dTask0
         movlw   low ROW
         movwf   FSR0L
         movlw   high ROW
@@ -1161,10 +1145,17 @@ dl_zero:
         movwi   FSR0++
         decfsz  tn, F
         goto    dl_zero
-        movlw   low ROW
-        movwf   FSR0L
-        movf    dTasks, W
+        movf    slot, W         ; palabra del otro slot
+        xorlw   1
+        call    row_fsr
+        movf    dTask0, W
         movwf   INDF0
+        movf    slot, W
+        call    row_fsr
+        movf    dFirst, W       ; primer byte de la imagen: un bit por tarea
+        movwf   INDF0
+        clrw
+        call    row_fsr
         movlw   low TASKS_AT
         movwf   valL
         movlw   high TASKS_AT
@@ -1173,12 +1164,97 @@ dl_zero:
         call    flash_row
         movlw   32              ; la fila que valida el programa
         call    row_fsr
-        movlw   low STORE
-        movwf   valL
-        movlw   high STORE
-        movwf   valH
+        call    slot_base
         bsf     STATUS, 0
         goto    flash_row
+
+; --- empaquetado de table ----------------------------------------------------
+; Añade el byte W a la ristra de bits de la mitad en curso (página 5 o 6).
+pack:   movwf   wByte
+        movlw   8
+        movwf   tn
+pk_bit: lslf    wByte, F
+        rlf     wL, F
+        rlf     wH, F
+        incf    wBits, F
+        movlw   14
+        xorwf   wBits, W
+        IFZ
+        call    pack_word       ; conserva tn
+        decfsz  tn, F
+        goto    pk_bit
+        return
+
+; guarda la palabra completa; cada 32 escribe la fila
+pack_word:
+        clrf    wBits
+        movlw   31
+        andwf   wWord, W
+        call    row_fsr
+        movf    wL, W
+        movwi   FSR0++
+        movf    wH, W
+        movwi   FSR0++
+        incf    wWord, F
+        movlw   31
+        andwf   wWord, W
+        IFNZ
+        return
+        movf    tn, W
+        movwf   rH
+        movlw   32
+        call    pack_row
+        movf    rH, W
+        movwf   tn
+        return
+
+; escribe la fila de row en la palabra wWord - W de la mitad
+pack_row:
+        subwf   wWord, W
+        movwf   valL
+        clrf    valH
+        movlw   6               ; la segunda mitad empieza 160 palabras después
+        xorwf   dPage, W
+        IFNZ
+        goto    pr_tab
+        movlw   160
+        addwf   valL, F
+        IFC
+        incf    valH, F
+pr_tab: movlw   low TAB0
+        addwf   valL, F
+        movlw   high TAB0
+        addwfc  valH, F
+        btfss   slot, 0
+        goto    pr_write
+        movlw   low TABSZ
+        addwf   valL, F
+        movlw   high TABSZ
+        addwfc  valH, F
+pr_write:
+        clrw
+        call    row_fsr
+        bsf     STATUS, 0
+        goto    flash_row
+
+; completa la última palabra y escribe la fila a medias
+pack_end:
+pe_pad: movf    wBits, F
+        IFZ
+        goto    pe_row
+        lslf    wL, F
+        rlf     wH, F
+        incf    wBits, F
+        movlw   14
+        xorwf   wBits, W
+        IFNZ
+        goto    pe_pad
+        call    pack_word
+pe_row: movlw   31
+        andwf   wWord, W
+        IFZ
+        return
+        goto    pack_row
 
 ; --- arranque y bucle principal ----------------------------------------------
 pins_safe:

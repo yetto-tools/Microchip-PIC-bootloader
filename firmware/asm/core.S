@@ -10,11 +10,14 @@ CONFIG FOSC = INTOSC, WDTE = OFF, PWRTE = ON, MCLRE = OFF, CP = OFF, CPD = OFF
         CONFIG BOREN = ON, CLKOUTEN = OFF, IESO = OFF, FCMEN = OFF
         CONFIG WRT = OFF, PLLEN = OFF, STVREN = ON, BORV = LO, LVP = OFF
 
-STORE   EQU 0x14C0              ; primera palabra del programa: bits + 24
-SLOT    EQU 1280                ; palabras de un slot
+SLOT0   EQU 0x1440              ; dos programas: primera palabra = bits + 24
+SLOTSZ  EQU 0x4A0               ; 1184 palabras cada uno
+TAB0    EQU 0x1D80              ; una table por slot, empaquetada: dos mitades
+TABSZ   EQU 0x140               ; de 256 bytes en filas propias (160 palabras)
 VARS    EQU 0x50                ; b0: dirección lineal 0x2050 (banco 1)
 STACKS  EQU 0x2250              ; 8 tareas x 8 retornos de 2 bytes
 NTASK   EQU 8
+TDEPTH  EQU 0x23E8              ; profundidad de la pila de cada tarea
 
 #define SKIPZ   btfsc STATUS, 2
 #define IFZ     btfsc STATUS, 2
@@ -58,7 +61,6 @@ susp:   DS 1
 tick:   DS 1
 tpc:    DS NTASK*2
 twait:  DS NTASK*2
-tdepth: DS NTASK
 swapL:  DS 1        ; variable temporal de swap
 swapH:  DS 1
 secL:   DS 1        ; time
@@ -72,6 +74,7 @@ discon: DS 1
 speed:  DS 1
 opin:   DS 1        ; serout: pata (0xFF = sertxd) y modo
 omode:  DS 1
+slot:   DS 1        ; programa en curso: 0 o 1
 
 PSECT resetVec,class=CODE,delta=2
 resetVec:
@@ -102,8 +105,6 @@ run_reset:
         clrf    speed
         clrf    bpL
         clrf    bpH
-        clrf    susp
-        clrf    tick
         movlw   0x20            ; borra los 512 bytes del usuario
         movwf   FSR0H
         movlw   VARS
@@ -114,6 +115,10 @@ rr_clr: clrw
         movwi   FSR0++
         decfsz  tn, F
         goto    rr_clr
+; Sin tocar variables ni patas: pilas, tareas y posición del slot («run»)
+start_slot:
+        clrf    susp
+        clrf    tick
         clrf    valL            ; longitud = primera palabra - 24
         clrf    valH
         call    flash_word
@@ -188,7 +193,11 @@ wait_fsr:
         goto    f1_bank0
 depth_fsr:
         movf    task, W
-        addlw   low tdepth
+        addlw   low TDEPTH
+        movwf   FSR1L
+        movlw   high TDEPTH
+        movwf   FSR1H
+        return
 f1_bank0:
         movwf   FSR1L
         clrf    FSR1H
@@ -467,10 +476,18 @@ seek:   movf    valL, W
         movwf   pcL
         movf    valH, W
         movwf   pcH
-        movlw   low (STORE + 1)
+        movlw   low (SLOT0 + 1)
         movwf   adrL
-        movlw   high (STORE + 1)
+        movlw   high (SLOT0 + 1)
         movwf   adrH
+        btfss   slot, 0
+        goto    seek_at
+        movlw   low SLOTSZ
+        addwf   adrL, F
+        movlw   high SLOTSZ
+        addwfc  adrH, F
+; bit valH:valL a partir de la palabra adrH:adrL
+seek_at:
 sk_896: movlw   low 896         ; de 64 en 64 palabras
         subwf   valL, W
         movwf   tmp

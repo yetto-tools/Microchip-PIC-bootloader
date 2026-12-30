@@ -18,14 +18,14 @@ def ensamblar(carpeta=SALIDA):
     carpeta.mkdir(exist_ok=True)
     r = subprocess.run([str(XC8 / "pic-as/bin/pic-as.exe"), "-mcpu=16F1829", f"-mdfp={DFP}",
                         "-Wl,-presetVec=0h", "-Wl,-pcode=2h", "-Wl,-pcode1=800h",
-                        "-Wl,-ptasksrow=14A0h", "-Wl,-pstore=14C0h", f"-Wl,-Map={carpeta / 'asm20m2.map'}",
+                        "-Wl,-ptasksrow=1420h", "-Wl,-pstore=1440h", "-Wl,-pstore1=18E0h", f"-Wl,-Map={carpeta / 'asm20m2.map'}",
                         f"-I{AQUI}", "-o", str(carpeta / "asm20m2.elf"), str(AQUI / "core.S")],
                        cwd=carpeta, capture_output=True, text=True)
     hexa = carpeta / "asm20m2.hex"
     if r.returncode or not hexa.exists() or "overflow" in r.stderr:
         sys.exit("pic-as falló:\n" + (r.stdout + r.stderr)[-3000:])
     mapa = (carpeta / "asm20m2.map").read_text(errors="replace")
-    for nombre, tope in (("code", 0x800), ("code1", 0x14A0)):
+    for nombre, tope in (("code", 0x800), ("code1", 0x1420)):
         m = re.search(rf"^\s+{nombre}\s+([0-9A-F]+)\s+[0-9A-F]+\s+([0-9A-F]+)\s", mapa, re.M)
         inicio, largo = int(m[1], 16), int(m[2], 16)
         if inicio + largo > tope:

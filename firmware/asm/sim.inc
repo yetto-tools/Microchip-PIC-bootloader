@@ -11,6 +11,12 @@ msecs   EQU SIMV + 6            ; 2
 EE      EQU 0x2380              ; 64 bytes de EEPROM
 
 #include "programa.inc"
+#include "tramp.inc"
+
+program_tasks:
+        retlw   TASKS_MASK
+
+PSECT code1,class=CODE,delta=2
 
 fsr_simv:                       ; FSR0 -> SIMV + W
         addlw   low SIMV
@@ -19,7 +25,7 @@ fsr_simv:                       ; FSR0 -> SIMV + W
         movwf   FSR0H
         return
 
-platform:
+hw_main:
         movlw   0               ; borra los contadores y la EEPROM simulada
         call    fsr_simv
         movlw   80
@@ -38,14 +44,14 @@ pf_clr: clrw
         movwi   FSR0++
         movlw   30
         movwi   FSR0++
-        call    run_reset
+        FAR0    run_reset
 ; hasta 5000 órdenes o 40000 ms
 pf_loop:
         movf    lenL, W
         iorwf   lenH, W
         IFZ
         goto    pf_end
-        call    run_step
+        FAR0    run_step
         IFNC
         goto    pf_idle
         movlw   4
@@ -55,7 +61,7 @@ pf_loop:
         goto    pf_loop
         goto    pf_end
 pf_idle:
-        call    run_ms
+        FAR0    run_ms
         movlw   6
         call    count
         xorlw   high 40000
@@ -73,14 +79,14 @@ count:  call    fsr_simv
         movf    INDF0, W
         return
 
-pin_write:
+hw_pin_write:
         movlw   0
         call    count
         return
-pin_read:
+hw_pin_read:
         retlw   0
 
-serial_out:                     ; byte en W
+hw_serial_out:                     ; byte en W
         movwf   tmp
         movlw   2
         call    fsr_simv
@@ -106,20 +112,20 @@ hex1:   andlw   0x0F            ; W = cifra hexadecimal
         IFC
         addlw   'A' - '0' - 10
         addlw   '0' + 10
-        goto    serial_out
+        goto    hw_serial_out
 
-serial_put:                     ; 'o', pata, modo, byte
+hw_serial_put:                     ; 'o', pata, modo, byte
         movwf   hiH
         movlw   'o'
-        call    serial_out
+        call    hw_serial_out
         movf    opin, W
         call    hex1
         movf    omode, W
         call    hex1
         movf    hiH, W
-        goto    serial_out
+        goto    hw_serial_out
 
-serial_get:                     ; el texto de «entrada»; al acabarse, plazo o descarga
+hw_serial_get:                     ; el texto de «entrada»; al acabarse, plazo o descarga
         movlw   3
         call    fsr_simv
         movf    INDF0, W
@@ -129,7 +135,7 @@ serial_get:                     ; el texto de «entrada»; al acabarse, plazo o 
         movwf   valH
         IFC
         incf    valH, F
-        call    flash_abs
+        FAR0    flash_abs
         movf    valL, F
         IFZ
         goto    sg_end
@@ -146,7 +152,7 @@ sg_end: movf    hiL, W
         retlw   2
         retlw   0
 
-data_read:                      ; W = dirección -> W
+hw_data_read:                      ; W = dirección -> W
         movwf   tmp
         movlw   200
         xorwf   tmp, W
@@ -168,7 +174,7 @@ data_read:                      ; W = dirección -> W
         movf    INDF0, W
         return
 
-data_write:                     ; W = dirección, valL = valor
+hw_data_write:                     ; W = dirección, valL = valor
         movwf   tmp
         andlw   0xC0
         IFNZ
@@ -182,7 +188,7 @@ data_write:                     ; W = dirección, valL = valor
         movwf   INDF0
         return
 
-adc_read:                       ; pata * 61 + 5
+hw_adc_read:                       ; pata * 61 + 5
         movf    valL, W
         movwf   tmp
         movlw   5
@@ -206,9 +212,9 @@ hex3:                           ; hi como 3 cifras
         movf    hiL, W
         goto    hex1
 
-pwm_start:                      ; 'P', pata, periodo, ciclo, temporizador
+hw_pwm_start:                      ; 'P', pata, periodo, ciclo, temporizador
         movlw   'P'
-        call    serial_out
+        call    hw_serial_out
         movf    dest, W
         call    hex1
         swapf   flags, W
@@ -219,28 +225,26 @@ pwm_start:                      ; 'P', pata, periodo, ciclo, temporizador
         movf    loL, W
         goto    hex1
 
-pwm_duty:
+hw_pwm_duty:
         movlw   'D'
-        call    serial_out
+        call    hw_serial_out
         movf    dest, W
         call    hex1
         goto    hex3
 
-pwm_stop:
+hw_pwm_stop:
         return
 
-set_speed:
+hw_set_speed:
         movlw   'F'
-        call    serial_out
+        call    hw_serial_out
         movf    speed, W
         addlw   '0'
-        goto    serial_out
+        goto    hw_serial_out
 
-chip_reset:
+hw_chip_reset:
+        movlp   0
         goto    run_reset
-
-program_tasks:
-        retlw   TASKS_MASK
 
         PSECT finv,class=CODE,delta=2
 fin:    goto    fin

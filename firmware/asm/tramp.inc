@@ -1,0 +1,78 @@
+; El intérprete está en la página 0 y la plataforma en la 1: desde la 0 se entra
+; por estos saltos cortos, y desde la 1 se vuelve con FAR0.
+FAR0    MACRO   destino
+        movlp   0
+        call    destino
+        movlp   8
+        ENDM
+
+PSECT code
+pin_write:
+        movlp   8
+        call    (hw_pin_write) & 0x7FF
+        movlp   0
+        return
+pin_read:
+        movlp   8
+        call    (hw_pin_read) & 0x7FF
+        movlp   0
+        return
+serial_out:
+        movlp   8
+        call    (hw_serial_out) & 0x7FF
+        movlp   0
+        return
+serial_put:
+        movlp   8
+        call    (hw_serial_put) & 0x7FF
+        movlp   0
+        return
+serial_get:
+        movlp   8
+        call    (hw_serial_get) & 0x7FF
+        movlp   0
+        return
+data_read:
+        movlp   8
+        call    (hw_data_read) & 0x7FF
+        movlp   0
+        return
+data_write:
+        movlp   8
+        call    (hw_data_write) & 0x7FF
+        movlp   0
+        return
+adc_read:
+        movlp   8
+        call    (hw_adc_read) & 0x7FF
+        movlp   0
+        return
+pwm_start:
+        movlp   8
+        call    (hw_pwm_start) & 0x7FF
+        movlp   0
+        return
+pwm_duty:
+        movlp   8
+        call    (hw_pwm_duty) & 0x7FF
+        movlp   0
+        return
+pwm_stop:
+        movlp   8
+        call    (hw_pwm_stop) & 0x7FF
+        movlp   0
+        return
+set_speed:
+        movlp   8
+        call    (hw_set_speed) & 0x7FF
+        movlp   0
+        return
+chip_reset:
+        movlp   8
+        call    (hw_chip_reset) & 0x7FF
+        movlp   0
+        return
+
+platform:
+        movlp   8
+        goto    (hw_main) & 0x7FF
