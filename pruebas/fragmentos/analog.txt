@@ -1,0 +1,24 @@
+an_temp|readinternaltemp IT_4V5,0,b1
+an_tempof|readinternaltemp IT_4V0,5,b2
+an_tempw|readinternaltemp IT_RAW_L,0,w1
+an_cal|calibadc b1
+an_calw|calibadc w1
+an_cal10|calibadc10 w1
+an_fvr|fvrsetup FVR2048
+an_fvr1|fvrsetup FVR1024
+an_fvr4|fvrsetup FVR4096
+an_fvroff|fvrsetup off
+an_adc0|adcsetup = 0
+an_adc1|adcsetup = 1
+an_adcv|adcsetup = w1
+an_adcfvr|adcsetup = 1;fvrsetup FVR2048
+an_dac|dacsetup $80
+an_dacx|dacsetup $C8
+an_dacl|daclevel 10
+an_daclv|daclevel b1
+an_rdac|readdac b1
+an_rdac10|readdac10 w1
+an_radc|readadc B.1,b1
+an_radc10|readadc10 C.2,w1
+an_cfreq|calibfreq 5
+an_cfreqn|calibfreq -3

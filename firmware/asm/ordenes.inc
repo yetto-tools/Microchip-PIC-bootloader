@@ -723,7 +723,7 @@ op_extended:
         movlw   low 0x6B3       ; C.5
         xorwf   loL, W
         IFNZ
-        goto    op_halt
+        goto    op_reg          ; escribir o leer un registro
 ex_duty:
         movlw   37
         call    skip

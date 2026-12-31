@@ -125,6 +125,13 @@ int_off:
 op_hser:
         movlp   8
         goto    (hw_op_hser) & 0x7FF
+adcsetup:
+        PAGESEL (an_adcsetup)
+        call    (an_adcsetup) & 0x7FF
+        movlp   0
+        return
+op_reg: PAGESEL (an_reg)
+        goto    (an_reg) & 0x7FF
 
 platform:
         movlp   8

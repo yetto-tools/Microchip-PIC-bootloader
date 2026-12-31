@@ -13,7 +13,9 @@ Niveles de comprobación usados abajo:
 
 ## Para continuar (ensamblador, rama `feat/asm`)
 
-**Siguiente, ya decidido (30-12-2026): el grupo analógico** — `readinternaltemp`, `calibadc`, `calibadc10`, `fvrsetup`, `adcsetup`, `dacsetup`, `daclevel`, `readdac`. No necesita componentes y de paso prueba el ADC en el chip.
+**Grupo analógico** (31-12-2026, `firmware/asm/analog.inc`): `calibadc`, `calibadc10`, `readdac`, `fvrsetup`, `dacsetup`, `daclevel`, `adcsetup` y `calibfreq` positivo. Referencia en `pruebas/programas/analog.20m2.txt`. Pasa en el emulador; **falta probarlo en el PIC**. Faltan `readinternaltemp` (conversión aparte del compilador, clase `1101`) y `calibfreq` negativo (compila distinto, sin analizar). Se corrigió un fallo de `readadc`: elegía el canal con el banco equivocado y en el chip habría leído uno al azar; `pruebas/bancos.py` lo vigila al compilar.
+
+**Plan anterior:** — `readinternaltemp`, `calibadc`, `calibadc10`, `fvrsetup`, `adcsetup`, `dacsetup`, `daclevel`, `readdac`. No necesita componentes y de paso prueba el ADC en el chip.
 
 Órdenes que el 20M2 admite (comprobado con `picaxe20m2.exe -s`) y el cargador aún no tiene:
 

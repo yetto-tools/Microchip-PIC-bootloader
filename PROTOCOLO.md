@@ -101,6 +101,8 @@ El cargador guarda hasta 3584 bytes de imagen en `0x1900`–`0x1FFF`, más la fi
 
 `hsersetup`, `hserin` y `hserout` son `11010` con clase `1010`, `1011` y `1100`. `hsersetup`: divisor (operando, el de 4 MHz o el de la frecuencia del programa; `0` = `off`), `1`, modo (operando; bit 1 invierte la salida). `hserin`: el código de la variable, sin marca de operando; lee un byte. `hserout`: `break` (operando) y, por dato, valor (operando), bit `#` y bit «hay más».
 
+`readadc` con canal 29, 30 o 31 es el sensor de temperatura, `readdac` y `calibadc`. `fvrsetup`, `dacsetup`, `daclevel` y `calibfreq` son escrituras de registro: `11111`, `11` bits (`0x600` + banco·32 + posición), `1` y el operando; con `0` y una variable, lectura. `adcsetup` es `let` sobre la variable `0x7F`.
+
 ## Sin confirmar
 
 - Que `8A` sea la versión: coincide con el «v8.A» que muestra PE6.

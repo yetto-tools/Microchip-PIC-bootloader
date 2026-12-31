@@ -50,4 +50,5 @@ def ensamblar(carpeta=SALIDA):
 
 
 if __name__ == "__main__":
+    subprocess.run([sys.executable, str(AQUI.parents[1] / "pruebas" / "bancos.py")], check=True)
     print(ensamblar())

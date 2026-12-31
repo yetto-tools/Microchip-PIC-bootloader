@@ -1,0 +1,27 @@
+fvr2048 54 215
+fvr1024 53 215
+fvr4096 54 216
+dac 0 0 2
+dac 10 80 320
+dac 20 159 638
+dac 30 239 958
+dac off 0
+pines 255 29
+adc 0 254 13
+adc 1 253 13
+adc 2 251 13
+adc 3 247 5
+adc 4 239 13
+adc 5 223 13
+adc 6 191 13
+adc 7 255 13
+adc 8 255 13
+adc 9 255 13
+adc 10 255 1
+adc 11 255 5
+adc 12 255 5
+adc 13 255 5
+adc 14 255 5
+adc 15 255 5
+adc0 255 5
+tras readadc 251

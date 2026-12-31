@@ -89,6 +89,8 @@ it_off:
         return
 hw_op_setint:
 hw_op_hser:
+an_reg:
+an_adcsetup:
 hw_op_servo:
 hw_op_nap:
 hw_op_bod:

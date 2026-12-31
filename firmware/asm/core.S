@@ -720,6 +720,10 @@ var_write:
         goto    vw_low
         btfss   vcode, 4
         goto    vw_byte
+        movlw   0x7F            ; adcsetup
+        xorwf   vcode, W
+        IFZ
+        goto    adcsetup
         movlw   0x71
         xorwf   vcode, W
         IFZ

@@ -277,6 +277,7 @@ pw_next:
 #include "setint.inc"
 #include "hserial.inc"
 #include "sueno.inc"
+#include "analog.inc"
 
 ; --- EEPROM y Flash ----------------------------------------------------------
 ee_wait:
@@ -397,9 +398,13 @@ hw_adc_read:
         clrf    valH
         movlw   0xF0
         andwf   sByte, W
-        IFNZ
+        IFZ
+        goto    ar_pin
+        movlp   16
+        call    (an_intern) & 0x7FF
+        movlp   8
         return
-        movf    sByte, W
+ar_pin: movf    sByte, W
         call    adc_channel
         movwf   sIdle
         xorlw   0xFF
@@ -417,13 +422,13 @@ hw_adc_read:
         call    to_ansel
         movf    sMask, W
         iorwf   INDF1, F
-        movlb   1
-        movlw   0xA0            ; justificado a la derecha, Fosc/32, VDD
-        movwf   ADCON1
         lslf    sIdle, F
         lslf    sIdle, W
         iorlw   1
-        movwf   ADCON0
+        movlb   1
+        movwf   ADCON0          ; canal y encendido
+        movlw   0xA0            ; justificado a la derecha, Fosc/32, VDD
+        movwf   ADCON1
         movlw   27              ; 20 us para el condensador de muestreo
         movwf   tn
         decfsz  tn, F
@@ -1380,6 +1385,9 @@ pe_row: movlw   31
 
 ; --- arranque y bucle principal ----------------------------------------------
 pins_safe:
+        movlp   16
+        call    (an_off) & 0x7FF
+        movlp   8
         call    sv_off
         call    hs_off
         call    hw_pwm_stop
