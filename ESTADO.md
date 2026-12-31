@@ -11,6 +11,26 @@ Niveles de comprobación usados abajo:
 | **Simulador** | Solo en el simulador de MPLAB (`pruebas/simular.py`) |
 | **Sin probar** | El código existe y nada lo ha ejercitado |
 
+## Para continuar (ensamblador, rama `feat/asm`)
+
+**Siguiente, ya decidido (30-12-2026): el grupo analógico** — `readinternaltemp`, `calibadc`, `calibadc10`, `fvrsetup`, `adcsetup`, `dacsetup`, `daclevel`, `readdac`. No necesita componentes y de paso prueba el ADC en el chip.
+
+Órdenes que el 20M2 admite (comprobado con `picaxe20m2.exe -s`) y el cargador aún no tiene:
+
+| Grupo | Órdenes | Para probarlo |
+| --- | --- | --- |
+| Analógico | las de arriba | nada |
+| Depuración | `debug` | nada |
+| Sonido | `play`, `tune` | analizador; zumbador para oírlo |
+| Potencia y lógica | `hpwm`, `srlatch`, `calibfreq`, `touch`, `touch16` | analizador |
+| Infrarrojos | `irin`, `irout`, `infraout` | LED y receptor IR |
+| Sensores y bus | `readtemp`, `readtemp12`, `readowsn`, `hi2c…`, `i2cslave` | DS18B20 y memoria I²C |
+| Teclado | `kbin`, `kbled` | teclado PS/2 |
+
+El 20M2 no tiene `settimer`, `shiftin`, `shiftout`, `owin`, `owout`, `uniin`, `pwm` ni SPI por hardware.
+
+Sin probar en el chip: ADC, PWM, `serin` a 4800, `pullup`, `disablebod`/`enablebod`. La página 1 del código está casi llena: lo nuevo va en `code2` (página 2).
+
 ## Alcanzado
 
 ### Descarga y memoria
