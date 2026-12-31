@@ -442,9 +442,7 @@ ar_pin: movf    sByte, W
         movwf   valH
         clrf    ADCON0
         movlb   0
-        comf    sMask, W
-        andwf   INDF1, F        ; vuelve a ser digital
-        return
+        return                  ; la pata queda analógica, como en el 20M2
 
 ; --- PWM ---------------------------------------------------------------------
 ; B.1 = CCP3 con Timer2, C.2 = CCP4 con Timer4, C.3 = CCP2 y C.5 = CCP1 con
