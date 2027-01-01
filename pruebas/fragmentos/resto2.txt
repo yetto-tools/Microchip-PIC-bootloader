@@ -1,0 +1,8 @@
+cf_5|calibfreq 5
+cf_0|calibfreq 0
+cf_31|calibfreq 31
+cf_n5|calibfreq -5
+cf_n31|calibfreq -31
+cf_two|calibfreq 5;high B.1
+sr_ser|serin C.5,N4800,b1
+sr_rx|serrxd b1

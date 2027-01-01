@@ -190,6 +190,26 @@ def main():
         pic, _ = correr(hexa, antes + rutina, onda=nivel, ms=900, bit=7, cola=cola)
         ver(f"{nombre}: la rutina (b2)", b(pic, 2), 1)
         ver(f"{nombre}: la pausa se corta (b1)", b(pic, 1), 1)
+    # serrxd b1: llega 0x5A a 4800 invertido por la entrada de descarga (RA5)
+    srx = "1010010111011101000011111111111111111111111000000000101100001000110011011"[:-len(FIN)]
+    niveles = [1] + [1 - (0x5A >> i & 1) for i in range(8)] + [0]
+
+    class Rx(Pic):
+        def get(self, a):
+            v = super().get(a)
+            if a == 0x0C:
+                i = int((self.t - 60 * 4000) / (4000000 / 4800))
+                v = v & ~0x20 | (niveles[i] << 5 if 0 <= self.t - 60 * 4000 and i < 10 else 0)
+            return v
+
+    pic = Rx(leer_hex(hexa))
+    bits = srx + FIN
+    palabras = [len(bits) + 24] + [int(bits[i:i + 14].ljust(14, "0"), 2) for i in range(0, len(bits), 14)]
+    pic.flash[SLOT0:SLOT0 + len(palabras)] = palabras
+    while pic.t < 110 * 4000:
+        pic.paso()
+    ver("serrxd b1", b(pic, 1), 0x5A)
+
     # puerto serie por hardware en bucle: hsersetup 9600, hserout "ABC", tres hserin
     def clase(c):
         return "11010" + c

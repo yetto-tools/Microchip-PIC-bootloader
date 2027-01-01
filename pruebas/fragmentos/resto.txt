@@ -1,0 +1,14 @@
+sr_1|serrxd b1
+sr_to|serrxd [1000,fin],b1
+sr_w|serrxd ("A"),b1,#w1
+en_t|enabletime
+dis_t|disabletime
+pow_b|let b1 = b2 ^ 2
+pow_w|let w1 = w2 ^ w3
+dbg|debug
+cf_n|calibfreq -3
+cf_n2|calibfreq -1
+cf_v|calibfreq b1
+it_b|readinternaltemp IT_4V5,0,b1
+it_w|readinternaltemp IT_4V5,0,w1
+it_off|readinternaltemp IT_4V5,3,b1

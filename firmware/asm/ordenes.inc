@@ -938,6 +938,8 @@ op_serin:
         andlw   0x07
         movwf   omode
         movlw   0xFF
+        btfsc   valL, 7         ; serrxd: lee la entrada de descarga
+        movwf   opin
         movwf   hiL
         movwf   hiH
         call    take1

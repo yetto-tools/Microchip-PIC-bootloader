@@ -13,6 +13,8 @@ Niveles de comprobación usados abajo:
 
 ## Para continuar (ensamblador, rama `feat/asm`)
 
+**`serrxd`** (31-12-2026): es un `serin` en `C.5` con el bit 7 del modo puesto y lee la entrada de descarga. Pasa en el emulador; falta en el PIC. `calibfreq` negativo (el compilador lo calcula), `enabletime`/`disabletime` y `^` no necesitaban cambios.
+
 **`tune` y `play`** (`firmware/asm/tune.inc`): el compilador convierte `play` en un `tune` con las notas dentro del programa, así que el cargador no guarda melodías. Referencia del 20M2 en `pruebas/programas/tune.20m2.txt` y `tune2.20m2.txt`. **Medido en el PIC** (31-12-2026): las 22 notas y los silencios coinciden con el 20M2, con menos de 5 µs de diferencia en el semiperiodo y menos de 7 ms en las duraciones.
 
 **Grupo analógico** (31-12-2026, `firmware/asm/analog.inc`): `calibadc`, `calibadc10`, `readdac`, `fvrsetup`, `dacsetup`, `daclevel`, `adcsetup` y `calibfreq` positivo. Referencia en `pruebas/programas/analog.20m2.txt`. **En el PIC** (31-12-2026) los valores salen iguales al 20M2 (±2 de conversión) y `adcsetup` apaga las mismas patas. La única diferencia, que `readadc` devolvía la pata a digital, está corregida y probada en el PIC. Con ese firmware, batería completa 20 de 20. Faltan `readinternaltemp` (conversión aparte del compilador, clase `1101`) y `calibfreq` negativo (compila distinto, sin analizar). Se corrigió un fallo de `readadc`: elegía el canal con el banco equivocado y en el chip habría leído uno al azar; `pruebas/bancos.py` lo vigila al compilar.

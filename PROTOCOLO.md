@@ -105,6 +105,8 @@ El cargador guarda hasta 3584 bytes de imagen en `0x1900`–`0x1FFF`, más la fi
 
 `tune` es el código `00011`: pata, velocidad, un operando siempre `0` y, por nota, valor (operando) y bit «hay más». Nota: bits 7-6 duración (negra, corchea, redonda, blanca), 5-4 octava (central, aguda, grave, aguda), 3-0 nota (`12`-`15` silencio). La negra dura velocidad × 65,8 ms y detrás de cada nota hay 1/8 de silencio. `play` es un `tune`.
 
+`serrxd` es un `serin` con pata `13` y modo `0x87`: el bit 7 indica la entrada de descarga. `calibfreq` escribe `OSCTUNE` y añade `pause 2`.
+
 ## Sin confirmar
 
 - Que `8A` sea la versión: coincide con el «v8.A» que muestra PE6.

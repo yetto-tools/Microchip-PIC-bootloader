@@ -157,10 +157,14 @@ pin_in: movwf   tmp
         IFNZ
         goto    pi_other
         movlw   8
+pi_porta:
         movwf   sMask
         clrf    FSR1L
         goto    to_port
 pi_other:
+        movlw   0x20            ; 0xFF: la entrada de descarga, RA5 (serrxd)
+        btfsc   tmp, 7
+        goto    pi_porta
         movf    tmp, W
         andlw   0x0F
         call    pin_find
