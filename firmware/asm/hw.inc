@@ -278,6 +278,7 @@ pw_next:
 #include "hserial.inc"
 #include "sueno.inc"
 #include "analog.inc"
+#include "tune.inc"
 
 ; --- EEPROM y Flash ----------------------------------------------------------
 ee_wait:

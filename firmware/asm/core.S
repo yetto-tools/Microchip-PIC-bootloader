@@ -367,7 +367,7 @@ rs_run: call    pc_lt_len
         goto    op_high         ; 00
         goto    op_low          ; 01
         goto    op_bad
-        goto    op_bad
+        goto    op_tune         ; 03
         goto    op_toggle       ; 04
         goto    op_bad
         goto    op_bad

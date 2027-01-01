@@ -1,0 +1,4 @@
+t=  0.673 s  dura    263.3 ms  semiperiodo   948.0 us
+t=  1.267 s  dura    263.2 ms  semiperiodo   948.0 us
+t=  1.862 s  dura    263.2 ms  semiperiodo   948.0 us
+t=  2.457 s  dura    263.3 ms  semiperiodo   948.0 us

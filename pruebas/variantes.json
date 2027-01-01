@@ -346,5 +346,13 @@
 {"nombre": "an_radc", "grupo": "analog", "fuente": "readadc B.1,b1", "bits": 23, "palabras": [47, 3876, 7032]},
 {"nombre": "an_radc10", "grupo": "analog", "fuente": "readadc10 C.2,w1", "bits": 26, "palabras": [50, 3946, 13423]},
 {"nombre": "an_cfreq", "grupo": "analog", "fuente": "calibfreq 5", "bits": 42, "palabras": [66, 16270, 3415, 13467], "cola": [[4, 12288]]},
-{"nombre": "an_cfreqn", "grupo": "analog", "fuente": "calibfreq -3", "bits": 127, "palabras": [151, 6537, 2539, 9230, 2281, 9470, 3630, 3049, 3268, 9325, 14336]}
+{"nombre": "an_cfreqn", "grupo": "analog", "fuente": "calibfreq -3", "bits": 127, "palabras": [151, 6537, 2539, 9230, 2281, 9470, 3630, 3049, 3268, 9325, 14336]},
+{"nombre": "tu_1", "grupo": "sonido", "fuente": "tune C.2,4,($40)", "bits": 41, "palabras": [65, 1898, 10521, 55], "cola": [[4, 8192]]},
+{"nombre": "tu_1b", "grupo": "sonido", "fuente": "tune C.2,4,($41)", "bits": 41, "palabras": [65, 1898, 10521, 311], "cola": [[4, 8192]]},
+{"nombre": "tu_vel", "grupo": "sonido", "fuente": "tune C.2,9,($40)", "bits": 41, "palabras": [65, 1898, 13081, 55], "cola": [[4, 8192]]},
+{"nombre": "tu_pata", "grupo": "sonido", "fuente": "tune B.1,4,($40)", "bits": 38, "palabras": [62, 1845, 2248, 444]},
+{"nombre": "tu_3", "grupo": "sonido", "fuente": "tune C.2,4,($00,$2C,$40)", "bits": 58, "palabras": [82, 1898, 10513, 12647, 2054, 15360]},
+{"nombre": "tu_var", "grupo": "sonido", "fuente": "tune C.2,b1,($40)", "bits": 42, "palabras": [66, 1896, 9100, 8219], "cola": [[4, 12288]]},
+{"nombre": "play0", "grupo": "sonido", "fuente": "play C.2,0", "bits": 321, "palabras": [345, 1898, 10008, 10210, 8122, 7911, 15107, 10942, 2552, 10222, 10169, 16066, 14851, 8830, 2555, 2028, 5040, 3819, 15271, 5589, 15123, 11278, 12474, 55], "cola": [[24, 8192]]},
+{"nombre": "play1", "grupo": "sonido", "fuente": "play B.1,1", "bits": 432, "palabras": [456, 1844, 14505, 10870, 2473, 10870, 2473, 11235, 4840, 4951, 5612, 5971, 5356, 4939, 4818, 13627, 748, 8019, 5356, 4947, 5356, 4947, 6086, 9680, 9902, 11224, 11942, 10712, 9918, 12203, 10612, 111]}
 ]

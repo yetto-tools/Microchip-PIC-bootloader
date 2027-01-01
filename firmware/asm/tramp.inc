@@ -132,6 +132,9 @@ adcsetup:
         return
 op_reg: PAGESEL (an_reg)
         goto    (an_reg) & 0x7FF
+op_tune:
+        PAGESEL (hw_op_tune)
+        goto    (hw_op_tune) & 0x7FF
 
 platform:
         movlp   8

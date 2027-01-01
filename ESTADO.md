@@ -13,6 +13,8 @@ Niveles de comprobación usados abajo:
 
 ## Para continuar (ensamblador, rama `feat/asm`)
 
+**`tune` y `play`** (`firmware/asm/tune.inc`): el compilador convierte `play` en un `tune` con las notas dentro del programa, así que el cargador no guarda melodías. Referencia del 20M2 en `pruebas/programas/tune.20m2.txt` y `tune2.20m2.txt`. Pasa en el emulador; **falta medirlo en el PIC**.
+
 **Grupo analógico** (31-12-2026, `firmware/asm/analog.inc`): `calibadc`, `calibadc10`, `readdac`, `fvrsetup`, `dacsetup`, `daclevel`, `adcsetup` y `calibfreq` positivo. Referencia en `pruebas/programas/analog.20m2.txt`. **En el PIC** (31-12-2026) los valores salen iguales al 20M2 (±2 de conversión) y `adcsetup` apaga las mismas patas. La única diferencia, que `readadc` devolvía la pata a digital, está corregida y probada en el PIC. Con ese firmware, batería completa 20 de 20. Faltan `readinternaltemp` (conversión aparte del compilador, clase `1101`) y `calibfreq` negativo (compila distinto, sin analizar). Se corrigió un fallo de `readadc`: elegía el canal con el banco equivocado y en el chip habría leído uno al azar; `pruebas/bancos.py` lo vigila al compilar.
 
 **Plan anterior:** — `readinternaltemp`, `calibadc`, `calibadc10`, `fvrsetup`, `adcsetup`, `dacsetup`, `daclevel`, `readdac`. No necesita componentes y de paso prueba el ADC en el chip.

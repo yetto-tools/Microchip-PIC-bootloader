@@ -1,0 +1,9 @@
+tu_1|tune C.2,4,($40)
+tu_1b|tune C.2,4,($41)
+tu_vel|tune C.2,9,($40)
+tu_pata|tune B.1,4,($40)
+tu_3|tune C.2,4,($00,$2C,$40)
+tu_var|tune C.2,b1,($40)
+play0|play C.2,0
+play1|play B.1,1
+playv|play C.2,b1

@@ -123,6 +123,31 @@ def main():
     ver("sound 100: semiperiodo us", medios[len(medios) // 2] // 4 if medios else 0, 1764, 60)
     ver("sound 50: duración ms", (f[-1] - f[0]) // 4000 if f else 0, 800, 30)
 
+    def tune(vel, *notas):                          # tune C.2,vel,(notas)
+        lit = lambda v: "110" f"{v:08b}"
+        return ("00011" + C2 + lit(vel) + "1000" +
+                "".join(lit(n) + ("1" if i < len(notas) - 1 else "0") for i, n in enumerate(notas)))
+
+    def tonos(f):                                   # (inicio ms, duración ms, medio periodo us)
+        g = []
+        for t in f:
+            if not g or t - g[-1][-1] > 8000:
+                g.append([])
+            g[-1].append(t)
+        return [(x[0] / 4000, (x[-1] - x[0]) / 4000, sorted(b - a for a, b in zip(x, x[1:]))[len(x) // 2] / 4)
+                for x in g]
+
+    _, f = correr(hexa, [tune(4, 0x00, 0x49, 0x10, 0x20, 0x0C, 0x80, 0xC0)], ms=3500)
+    n = tonos(f)
+    ver("tune: tonos (el silencio no suena)", len(n), 6)
+    if len(n) == 6:
+        for i, (nombre, dura, medio) in enumerate((("do negra", 263, 948), ("la corchea", 132, 568),
+                ("do agudo", 263, 474), ("do grave", 263, 1896), ("do redonda", 1053, 948),
+                ("do blanca", 527, 948))):
+            ver(f"tune {nombre}: ms", round(n[i][1]), dura, 4)
+            ver(f"tune {nombre}: semiperiodo us", round(n[i][2]), medio, 2)
+        ver("tune: silencio tras la negra ms", round(n[1][0] - n[0][0] - n[0][1]), 33, 3)
+        ver("tune: silencio $0C ms", round(n[4][0] - n[3][0] - n[3][1]), 33 + 263 + 33, 6)
     pull = "11111" "11010001101" "1" "1010010"            # WPUB = 2
     pic, _ = correr(hexa, [pull])
     ver("pullup: WPUB", pic.ram[0x20D], 2)

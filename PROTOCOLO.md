@@ -103,6 +103,8 @@ El cargador guarda hasta 3584 bytes de imagen en `0x1900`–`0x1FFF`, más la fi
 
 `readadc` con canal 29, 30 o 31 es el sensor de temperatura, `readdac` y `calibadc`. `fvrsetup`, `dacsetup`, `daclevel` y `calibfreq` son escrituras de registro: `11111`, `11` bits (`0x600` + banco·32 + posición), `1` y el operando; con `0` y una variable, lectura. `adcsetup` es `let` sobre la variable `0x7F`.
 
+`tune` es el código `00011`: pata, velocidad, un operando siempre `0` y, por nota, valor (operando) y bit «hay más». Nota: bits 7-6 duración (negra, corchea, redonda, blanca), 5-4 octava (central, aguda, grave, aguda), 3-0 nota (`12`-`15` silencio). La negra dura velocidad × 65,8 ms y detrás de cada nota hay 1/8 de silencio. `play` es un `tune`.
+
 ## Sin confirmar
 
 - Que `8A` sea la versión: coincide con el «v8.A» que muestra PE6.
