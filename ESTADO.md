@@ -13,7 +13,7 @@ Niveles de comprobación usados abajo:
 
 ## Para continuar (ensamblador, rama `feat/asm`)
 
-**`serrxd`** (31-12-2026): es un `serin` en `C.5` con el bit 7 del modo puesto y lee la entrada de descarga. Pasa en el emulador; falta en el PIC. `calibfreq` negativo (el compilador lo calcula), `enabletime`/`disabletime` y `^` no necesitaban cambios.
+**`serrxd`** (31-12-2026): es un `serin` en `C.5` con el bit 7 del modo puesto y lee la entrada de descarga. Pasa en el emulador. **En el PIC** (02-01-2027): `python pruebas/probar_serrxd.py pic-asm` recibe bien `0x5A`, `0x55` y `0xC8`; el 20M2 original da la misma respuesta (`serrxd.bas`, mismo día). `calibfreq` negativo (el compilador lo calcula), `enabletime`/`disabletime` y `^` no necesitaban cambios.
 
 **`tune` y `play`** (`firmware/asm/tune.inc`): el compilador convierte `play` en un `tune` con las notas dentro del programa, así que el cargador no guarda melodías. Referencia del 20M2 en `pruebas/programas/tune.20m2.txt` y `tune2.20m2.txt`. **Medido en el PIC** (31-12-2026): las 22 notas y los silencios coinciden con el 20M2, con menos de 5 µs de diferencia en el semiperiodo y menos de 7 ms en las duraciones.
 
@@ -25,9 +25,8 @@ Niveles de comprobación usados abajo:
 
 | Grupo | Órdenes | Para probarlo |
 | --- | --- | --- |
-| Analógico | las de arriba | nada |
+| Analógico | `readinternaltemp` | nada |
 | Depuración | `debug` | nada |
-| Sonido | `play`, `tune` | analizador; zumbador para oírlo |
 | Potencia y lógica | `hpwm`, `srlatch`, `calibfreq`, `touch`, `touch16` | analizador |
 | Infrarrojos | `irin`, `irout`, `infraout` | LED y receptor IR |
 | Sensores y bus | `readtemp`, `readtemp12`, `readowsn`, `hi2c…`, `i2cslave` | DS18B20 y memoria I²C |
@@ -35,7 +34,7 @@ Niveles de comprobación usados abajo:
 
 El 20M2 no tiene `settimer`, `shiftin`, `shiftout`, `owin`, `owout`, `uniin`, `pwm` ni SPI por hardware.
 
-Sin probar en el chip: ADC, PWM, `serin` a 4800, `pullup`, `disablebod`/`enablebod`. La página 1 del código está casi llena: lo nuevo va en `code2` (página 2).
+Sin probar en el chip con el cargador en ensamblador: PWM, `serin` a 4800, `pullup`, `disablebod`/`enablebod`. La página 1 del código está casi llena: lo nuevo va en `code2` (página 2).
 
 ## Alcanzado
 
@@ -119,7 +118,7 @@ Con el montaje de `serie-2-cables.svg`, `C.1` queda unida al punto A y `basicas`
 
 **`pulsout`, `pauseus`, `pulsin`, `count`, `button`, `sound` y `pullup`** (solo ensamblador, en `firmware/asm/pulsos.inc`): pasan `pruebas/emu_pulsos.py` en el emulador. Referencias del 20M2 en `pruebas/programas/boton.20m2.txt` y `pulsos_entrada.20m2.txt`; las salidas se miden con `pruebas/medir_pulsos.py pulsos_salida`. **En el PIC** (30-12-2026): `button` idéntica en los seis casos; `pulsin` y `count` iguales; `pulsout` sale unos 12-23 µs más corto que en el original; `pauseus` menos (el intérprete tarda ~1,1 ms menos entre órdenes); tonos de `sound` a menos del 1 % salvo la nota 127 (63 frente a 70 µs); batería sin regresiones. `pullup` sin medir en el chip.
 
-**`nap`, `sleep`, `disablebod` y `enablebod`** (solo ensamblador): medidos en el 20M2 con `pruebas/programas/sueno.bas` (`nap n` = 16 ms × 2ⁿ, `sleep n` = n × 2,03 s) y hechos con el watchdog; `sleep 0` duerme para siempre (sin medir). Cambian la configuración (`WDTE`, `BOREN`). **Falta probarlos en el PIC.** 
+**`nap`, `sleep`, `disablebod` y `enablebod`** (solo ensamblador): medidos en el 20M2 con `pruebas/programas/sueno.bas` (`nap n` = 16 ms × 2ⁿ, `sleep n` = n × 2,03 s) y hechos con el watchdog; `sleep 0` duerme para siempre (sin medir). Cambian la configuración (`WDTE`, `BOREN`). En el PIC duran un 8 % más que en el 20M2 (ver `servo`, más abajo).
 
 **`servo` y `servopos`** (solo ensamblador, `firmware/asm/servo.inc`): medido en el 20M2 (valor × 10 µs cada 20,05 ms; `high` y `low` lo detienen; con `setfreq` el original cambia la señal y aquí no). Hecho con la interrupción del Timer0; pasa en el emulador. En el 20M2, acabar un programa con servos en marcha puede bloquear la siguiente descarga. **En el PIC** (30-12-2026): anchos y periodo iguales a los del 20M2 (750/1499/2251/101/2559 µs cada 20,08 ms) y `low` lo detiene; `nap` y `sleep` duran un 8 % más (el watchdog no está calibrado), medidos con `pruebas/programas/sueno_serie.bas`; batería sin regresiones. La primera descarga tras grabar el PIC se cortó una vez y no se repitió.
 
